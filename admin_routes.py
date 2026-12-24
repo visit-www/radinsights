@@ -4285,3 +4285,33 @@ def forbidden(e):
 @admin_bp.errorhandler(404)
 def not_found(e):
     return jsonify({'error': 'Endpoint not found'}), 404
+
+
+# ---------------------------------------------------------------------------
+# Growth dashboard (admin) + post writer: routes attach to admin_bp on import.
+# Imported here so they register before the app registers admin_bp.
+# ---------------------------------------------------------------------------
+@admin_bp.app_context_processor
+def _growth_template_context():
+    """Site-wide announcement banner set on the Growth page. Any error -> no banner."""
+    try:
+        from growth import get_setting
+        banner = get_setting('site_banner') or {}
+        link = (banner.get('link') or '').strip()
+        if link and not (link.startswith('/') and not link.startswith('//')) and not link.startswith('https://'):
+            link = ''
+        return {'growth_site_banner': {'enabled': bool(banner.get('enabled')),
+                                       'text': (banner.get('text') or '')[:300], 'link': link},
+                'growth_welcome_text': get_setting('welcome_banner_text')}
+    except Exception:
+        return {'growth_site_banner': None, 'growth_welcome_text': None}
+
+
+try:
+    import growth_routes  # noqa: F401,E402
+except Exception as _growth_err:  # never take the admin blueprint down
+    logger.error('Growth routes not loaded: %s', _growth_err)
+try:
+    import growth_posts  # noqa: F401,E402
+except Exception as _gp_err:
+    logger.error('Growth post writer not loaded: %s', _gp_err)

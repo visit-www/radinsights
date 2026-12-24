@@ -1,0 +1,1301 @@
+{% extends "base.html" %}
+{% block title %}Growth Dashboard - RadInsights Admin{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block mobile_breadcrumb %}
+    <li class="breadcrumb-item"><a href="/admin" class="text-white">Admin</a></li>
+    <li class="breadcrumb-item active text-white" aria-current="page">
+        <i class="fas fa-seedling me-1"></i>Growth
+    </li>
+{% endblock %}
+
+{% block content %}
+<div class="growth-container container mt-4 mb-5">
+    <nav aria-label="breadcrumb" class="mb-3 d-none d-md-block">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/"><i class="fas fa-home"></i> Home</a></li>
+            <li class="breadcrumb-item"><a href="/admin"><i class="fas fa-cog"></i> Admin Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page"><i class="fas fa-seedling"></i> Growth</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="growth-title mb-0"><i class="fas fa-seedling me-2"></i>Growth Dashboard</h1>
+        <a href="/admin" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Admin Dashboard</a>
+    </div>
+    <p class="growth-muted mb-4">Who signs up, where they come from, and what they do next. Every control below starts at today's behaviour.</p>
+
+    <!-- Section jump nav -->
+    <ul class="nav growth-jump mb-4 rounded-4">
+        <li class="nav-item"><a class="nav-link" href="#sec-funnel"><i class="fas fa-filter me-1"></i>Funnel</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-sources"><i class="fas fa-route me-1"></i>Where users come from</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-controls"><i class="fas fa-sliders-h me-1"></i>Controls</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-people"><i class="fas fa-user-friends me-1"></i>People to talk to</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-posts"><i class="fas fa-pen-nib me-1"></i>Post writer</a></li>
+    </ul>
+
+    <!-- ===================== 1. FUNNEL ===================== -->
+    <section id="sec-funnel" class="card card-brand growth-card mb-4">
+        <div class="card-brand-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h2 class="card-brand-title mb-0"><i class="fas fa-filter me-2"></i>Funnel</h2>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Date range">
+                <button type="button" class="btn btn-outline-secondary growth-range-btn" data-days="7">7 days</button>
+                <button type="button" class="btn btn-outline-secondary growth-range-btn active" data-days="30">30 days</button>
+                <button type="button" class="btn btn-outline-secondary growth-range-btn" data-days="90">90 days</button>
+            </div>
+        </div>
+        <div class="card-brand-body">
+            <div class="growth-state" id="funnel-state"></div>
+            <div id="funnel-body" class="d-none">
+                <div class="d-flex flex-wrap gap-2 mb-3" id="bot-badges"></div>
+                <div id="funnel-bars" class="mb-4"></div>
+                <div class="row g-3">
+                    <div class="col-12 col-lg-8">
+                        <h3 class="growth-subtitle">Weekly (last 12 weeks)</h3>
+                        <div class="growth-chart-wrap"><canvas id="weeklyChart" aria-label="Weekly sign-ups chart" role="img"></canvas></div>
+                        <div class="growth-muted small mt-1 d-none" id="weekly-empty">No sign-ups in the last 12 weeks.</div>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <h3 class="growth-subtitle">Revenue</h3>
+                        <div id="revenue-box"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== 2. SOURCES ===================== -->
+    <section id="sec-sources" class="card card-brand growth-card mb-4">
+        <div class="card-brand-header">
+            <h2 class="card-brand-title mb-0"><i class="fas fa-route me-2"></i>Where users come from</h2>
+        </div>
+        <div class="card-brand-body">
+            <div class="growth-state" id="sources-state"></div>
+            <div id="sources-body" class="d-none">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle growth-table">
+                        <thead>
+                            <tr><th>Source</th><th>Campaign</th><th class="text-end">Sign-ups</th><th class="text-end">Real</th><th class="text-end">Used AI</th><th class="text-end">Paid</th></tr>
+                        </thead>
+                        <tbody id="sources-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <h3 class="growth-subtitle mt-4">Link builder</h3>
+            <p class="growth-muted small">Make a tracked link for a post. Sign-ups from it show up in the table above under its source and campaign.</p>
+            <div class="row g-2">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label class="form-label small" for="lb-page">Page</label>
+                    <select class="form-select form-select-sm growth-page-select" id="lb-page"></select>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3 d-none" id="lb-custom-wrap">
+                    <label class="form-label small" for="lb-custom">Custom path</label>
+                    <input type="text" class="form-control form-control-sm" id="lb-custom" placeholder="/some/page" maxlength="200">
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label small" for="lb-source">Source</label>
+                    <input type="text" class="form-control form-control-sm" id="lb-source" value="linkedin" maxlength="100">
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label small" for="lb-medium">Medium</label>
+                    <input type="text" class="form-control form-control-sm" id="lb-medium" value="social" maxlength="100">
+                </div>
+                <div class="col-12 col-md-4 col-lg-2">
+                    <label class="form-label small" for="lb-campaign">Campaign</label>
+                    <input type="text" class="form-control form-control-sm" id="lb-campaign" placeholder="e.g. cbct-chapter" maxlength="150">
+                </div>
+            </div>
+            <div class="input-group input-group-sm mt-2">
+                <input type="text" class="form-control growth-mono" id="lb-output" readonly aria-label="Tracked link">
+                <button class="btn btn-brand-primary" type="button" id="lb-copy"><i class="fas fa-copy me-1"></i>Copy</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== 3. CONTROLS ===================== -->
+    <section id="sec-controls" class="card card-brand growth-card mb-4">
+        <div class="card-brand-header">
+            <h2 class="card-brand-title mb-0"><i class="fas fa-sliders-h me-2"></i>Controls</h2>
+        </div>
+        <div class="card-brand-body">
+            <div class="growth-state" id="controls-state"></div>
+            <div id="controls-body" class="d-none">
+                <h3 class="growth-subtitle">Free trial and free tier</h3>
+                <div class="row g-3 mb-4" id="ctl-numbers"></div>
+
+                <h3 class="growth-subtitle">Sign-up</h3>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-lg-6">
+                        <div class="growth-control" data-key="plan_buttons_to">
+                            <label class="form-label fw-semibold" for="ctl-plan_buttons_to">New sign-ups from a plan button go to</label>
+                            <div class="d-flex gap-2">
+                                <select class="form-select form-select-sm" id="ctl-plan_buttons_to">
+                                    <option value="trial">Free trial in Smart Reporter</option>
+                                    <option value="checkout">Stripe checkout</option>
+                                </select>
+                                <button type="button" class="btn btn-sm btn-brand-neutral growth-save">Save</button>
+                            </div>
+                            <div class="growth-default small"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="growth-control" data-key="require_email_verification">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="ctl-require_email_verification">
+                                <label class="form-check-label fw-semibold" for="ctl-require_email_verification">Require email verification before AI tools</label>
+                            </div>
+                            <div class="growth-muted small">Sends a verification link to new email sign-ups; Google sign-ups count as verified.</div>
+                            <button type="button" class="btn btn-sm btn-brand-neutral growth-save mt-1">Save</button>
+                            <div class="growth-default small"></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="growth-control" data-key="blocked_email_domains">
+                            <label class="form-label fw-semibold" for="ctl-blocked_email_domains">Blocked email domains (one per line)</label>
+                            <textarea class="form-control form-control-sm growth-mono" id="ctl-blocked_email_domains" rows="4" placeholder="spam-example.com"></textarea>
+                            <div class="growth-muted small">Sign-ups with these domains are refused. Only list domains you are sure are fake.</div>
+                            <button type="button" class="btn btn-sm btn-brand-neutral growth-save mt-1">Save</button>
+                            <div class="growth-default small"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="growth-subtitle">Messages</h3>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-lg-6">
+                        <div class="growth-control" data-key="site_banner">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="ctl-site_banner-enabled">
+                                <label class="form-check-label fw-semibold" for="ctl-site_banner-enabled">Site-wide banner</label>
+                            </div>
+                            <label class="form-label small mt-2" for="ctl-site_banner-text">Banner text</label>
+                            <input type="text" class="form-control form-control-sm" id="ctl-site_banner-text" maxlength="300">
+                            <label class="form-label small mt-2" for="ctl-site_banner-link">Banner link (optional)</label>
+                            <input type="text" class="form-control form-control-sm" id="ctl-site_banner-link" placeholder="/pricing or https://..." maxlength="300">
+                            <button type="button" class="btn btn-sm btn-brand-neutral growth-save mt-2">Save</button>
+                            <div class="growth-default small"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="growth-control" data-key="welcome_banner_text">
+                            <label class="form-label fw-semibold" for="ctl-welcome_banner_text">Welcome text in Smart Reporter (new sign-ups)</label>
+                            <textarea class="form-control form-control-sm" id="ctl-welcome_banner_text" rows="4" maxlength="600"></textarea>
+                            <button type="button" class="btn btn-sm btn-brand-neutral growth-save mt-1">Save</button>
+                            <div class="growth-default small"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="growth-subtitle">Elsewhere</h3>
+            <div class="d-flex flex-wrap gap-2" id="external-links">
+                <a class="btn btn-sm btn-outline-secondary" data-link="vercel_analytics" href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer"><i class="fas fa-chart-area me-1"></i>Visitors (Vercel Analytics)</a>
+                <a class="btn btn-sm btn-outline-secondary" data-link="stripe_promos" href="https://dashboard.stripe.com/coupons" target="_blank" rel="noopener noreferrer"><i class="fas fa-ticket-alt me-1"></i>Promo codes (Stripe coupons)</a>
+                <a class="btn btn-sm btn-outline-secondary" data-link="search_console" href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer"><i class="fab fa-google me-1"></i>Search Console</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== 4. PEOPLE ===================== -->
+    <section id="sec-people" class="card card-brand growth-card mb-4">
+        <div class="card-brand-header">
+            <h2 class="card-brand-title mb-0"><i class="fas fa-user-friends me-2"></i>People to talk to</h2>
+        </div>
+        <div class="card-brand-body">
+            <p class="growth-muted small">"Write" opens your own email app with a short note ready to edit. The app sends nothing.</p>
+            <div class="growth-state" id="people-state"></div>
+            <div id="people-body" class="d-none"></div>
+        </div>
+    </section>
+
+    <!-- ===================== 5. POST WRITER ===================== -->
+    <section id="sec-posts" class="card card-brand growth-card mb-4">
+        <div class="card-brand-header">
+            <h2 class="card-brand-title mb-0"><i class="fas fa-pen-nib me-2"></i>Post writer</h2>
+        </div>
+        <div class="card-brand-body">
+            <div class="growth-notice mb-3" role="note">
+                <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
+                <strong>Drafts only — nothing is posted automatically. Check every fact before posting.</strong>
+            </div>
+
+            <!-- What the writer knows -->
+            <div class="growth-control mb-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <button class="btn btn-sm btn-link p-0 growth-collapse-btn" type="button" data-bs-toggle="collapse" data-bs-target="#brief-panel" aria-expanded="false" aria-controls="brief-panel">
+                        <i class="fas fa-book-open me-1"></i>What the writer knows about the site
+                    </button>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="growth-muted small" id="brief-meta"></span>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" id="brief-refresh"><i class="fas fa-sync-alt me-1"></i>Refresh</button>
+                    </div>
+                </div>
+                <div class="collapse" id="brief-panel">
+                    <div class="growth-state" id="brief-state"></div>
+                    <div id="brief-body" class="d-none"><pre class="growth-brief mt-2 mb-0" id="brief-text"></pre></div>
+                </div>
+            </div>
+
+            <!-- Draft form -->
+            <form id="pw-form" class="row g-2" novalidate>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label small" for="pw-channel">Channel</label>
+                    <select class="form-select form-select-sm" id="pw-channel">
+                        <option value="linkedin">LinkedIn</option>
+                        <option value="x">X</option>
+                        <option value="facebook_group">Facebook group</option>
+                        <option value="email_newsletter">Email newsletter</option>
+                        <option value="whatsapp">WhatsApp</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label small" for="pw-goal">Goal</label>
+                    <select class="form-select form-select-sm" id="pw-goal">
+                        <option value="awareness">Awareness</option>
+                        <option value="sign_ups">Sign-ups</option>
+                        <option value="feature_launch">Feature launch</option>
+                        <option value="teaching_value">Teaching value</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label small" for="pw-audience">Audience</label>
+                    <select class="form-select form-select-sm" id="pw-audience">
+                        <option value="frcr_trainees">FRCR trainees</option>
+                        <option value="consultants">Consultants</option>
+                        <option value="dental_radiology">Dental radiology</option>
+                        <option value="medical_students">Medical students</option>
+                        <option value="general">General</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label small" for="pw-tone">Tone</label>
+                    <select class="form-select form-select-sm" id="pw-tone">
+                        <option value="expert_teacher">Expert teacher</option>
+                        <option value="friendly">Friendly</option>
+                        <option value="concise">Concise</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label small" for="pw-variants">Versions</label>
+                    <select class="form-select form-select-sm" id="pw-variants">
+                        <option value="1">1</option>
+                        <option value="2" selected>2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label small" for="pw-link">Link to</label>
+                    <select class="form-select form-select-sm growth-page-select" id="pw-link" data-allow-none="1"></select>
+                </div>
+                <div class="col-12 col-md-6 d-none" id="pw-link-custom-wrap">
+                    <label class="form-label small" for="pw-link-custom">Custom path</label>
+                    <input type="text" class="form-control form-control-sm" id="pw-link-custom" placeholder="/some/page" maxlength="200">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small" for="pw-topic">Topic (optional)</label>
+                    <textarea class="form-control form-control-sm" id="pw-topic" rows="2" maxlength="500" placeholder="e.g. Our new CBCT implant teaching case: what trainees miss on the mandibular canal"></textarea>
+                    <div class="growth-muted small text-end"><span id="pw-topic-count">0</span>/500</div>
+                </div>
+                <div class="col-12 d-flex flex-wrap align-items-center gap-2">
+                    <button type="submit" class="btn btn-brand-primary" id="pw-submit">
+                        <span class="spinner-border spinner-border-sm me-1 d-none" id="pw-spinner" role="status" aria-hidden="true"></span>
+                        <span id="pw-submit-label"><i class="fas fa-magic me-1"></i>Write drafts</span>
+                    </button>
+                    <span class="growth-muted small" id="pw-status" aria-live="polite"></span>
+                </div>
+            </form>
+            <div class="growth-err mt-2 d-none" id="pw-error" role="alert"></div>
+            <div class="row g-3 mt-1" id="pw-variants-out"></div>
+
+            <h3 class="growth-subtitle mt-4">Post log</h3>
+            <div class="growth-state" id="postlog-state"></div>
+            <div id="postlog-body" class="d-none">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle growth-table">
+                        <thead>
+                            <tr><th>Date</th><th>Channel</th><th>Goal</th><th>Topic / first line</th><th>Campaign</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="postlog-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script type="application/json" id="growth-initial">{{ {'settings': (settings or {}), 'defaults': (defaults or {})}|tojson }}</script>
+
+<style>
+.growth-title { color: var(--brand-text-primary); font-weight: 700; font-size: 1.75rem; }
+.growth-subtitle { color: var(--brand-text-primary); font-weight: 600; font-size: 1.05rem; margin-bottom: .6rem; }
+.growth-muted { color: var(--brand-text-secondary); }
+.growth-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; }
+.growth-card:hover { transform: none; }
+.growth-jump { background: var(--brand-bg-offwhite); border: 1px solid rgba(0,0,0,.06); padding: .4rem .6rem; gap: .25rem; }
+.growth-jump .nav-link { color: var(--brand-text-primary); font-weight: 600; padding: .35rem .7rem; }
+.growth-jump .nav-link:hover { color: var(--brand-neutral); }
+.growth-range-btn.active { background: var(--brand-neutral); border-color: var(--brand-neutral); color: var(--brand-bg-white); }
+.growth-state:empty { display: none; }
+.growth-state { padding: 1rem 0; color: var(--brand-text-secondary); }
+.growth-state.is-error { color: var(--brand-text-primary); }
+.growth-state.is-error .growth-state-icon { color: var(--brand-primary); }
+
+.funnel-row { display: grid; grid-template-columns: minmax(160px, 300px) 1fr; gap: .25rem .75rem; align-items: center; margin-bottom: .45rem; }
+.funnel-label { font-size: .9rem; color: var(--brand-text-primary); font-weight: 500; }
+.funnel-track { background: var(--brand-bg-offwhite); border: 1px solid rgba(0,0,0,.06); border-radius: 6px; height: 18px; position: relative; overflow: hidden; }
+.funnel-fill { background: var(--brand-neutral); height: 100%; border-radius: 5px 0 0 5px; min-width: 2px; transition: width .4s ease; }
+.funnel-row:last-child .funnel-fill { background: var(--brand-primary); }
+.funnel-n { color: var(--brand-text-primary); }
+.funnel-pct { color: var(--brand-text-secondary); font-weight: 400; font-size: .82rem; }
+@media (max-width: 575.98px) {
+    .funnel-row { grid-template-columns: 1fr; }
+    .growth-title { font-size: 1.4rem; }
+}
+.growth-badge { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .3rem .75rem; font-size: .82rem; font-weight: 600; border: 1px solid rgba(0,0,0,.08); }
+.growth-badge-real { background: var(--brand-success); color: var(--brand-text-primary); }
+.growth-badge-bot { background: var(--brand-secondary); color: var(--brand-text-primary); }
+.growth-badge-unknown { background: var(--brand-bg-offwhite); color: var(--brand-text-secondary); }
+.growth-chart-wrap { position: relative; height: 260px; }
+.growth-stat { font-size: 2rem; font-weight: 700; color: var(--brand-text-primary); line-height: 1.1; }
+.growth-table th { font-size: .8rem; color: var(--brand-text-secondary); font-weight: 600; white-space: nowrap; }
+.growth-table td { font-size: .88rem; }
+.growth-control { background: var(--brand-bg-offwhite); border: 1px solid rgba(0,0,0,.06); border-radius: 10px; padding: .85rem 1rem; height: 100%; }
+.growth-default { color: var(--brand-text-secondary); margin-top: .35rem; }
+.growth-default a { color: var(--brand-neutral); }
+.growth-control.is-changed { border-color: var(--brand-primary); }
+.growth-err { color: var(--brand-primary); font-size: .85rem; margin-top: .25rem; }
+.growth-people-group + .growth-people-group { margin-top: 1.5rem; }
+
+.growth-notice { background: var(--brand-secondary); color: var(--brand-text-primary); border-radius: 10px; padding: .75rem 1rem; }
+.growth-collapse-btn { color: var(--brand-neutral); font-weight: 600; text-decoration: none; }
+.growth-brief { white-space: pre-wrap; word-break: break-word; font-size: .82rem; max-height: 360px; overflow: auto; background: var(--brand-bg-white); border: 1px solid rgba(0,0,0,.06); border-radius: 8px; padding: .75rem; color: var(--brand-text-primary); }
+.pw-variant { background: var(--brand-bg-white); border: 1px solid rgba(0,0,0,.08); border-radius: 10px; padding: 1rem; height: 100%; display: flex; flex-direction: column; }
+.pw-variant.is-posted { border-color: var(--brand-success); }
+.pw-variant.is-discarded { opacity: .55; }
+.pw-variant textarea { font-size: .88rem; min-height: 200px; }
+.pw-tag { display: inline-block; background: var(--brand-bg-offwhite); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: .1rem .55rem; margin: 0 .25rem .25rem 0; font-size: .78rem; color: var(--brand-neutral); }
+.pw-status-pill { display: inline-block; border-radius: 999px; padding: .1rem .6rem; font-size: .75rem; font-weight: 600; }
+.pw-status-posted { background: var(--brand-success); color: var(--brand-text-primary); }
+.pw-status-discarded { background: var(--brand-bg-offwhite); color: var(--brand-text-secondary); border: 1px solid rgba(0,0,0,.08); }
+.pw-status-draft { background: var(--brand-secondary); color: var(--brand-text-primary); }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    'use strict';
+
+    // ---------------------------------------------------------------
+    // Helpers
+    // ---------------------------------------------------------------
+    function $(id) { return document.getElementById(id); }
+
+    function el(tag, opts, children) {
+        var node = document.createElement(tag);
+        opts = opts || {};
+        if (opts.cls) node.className = opts.cls;
+        if (opts.text !== undefined && opts.text !== null) node.textContent = String(opts.text);
+        if (opts.attrs) {
+            Object.keys(opts.attrs).forEach(function (k) { node.setAttribute(k, opts.attrs[k]); });
+        }
+        (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+        return node;
+    }
+
+    function icon(cls) { return el('i', { cls: cls, attrs: { 'aria-hidden': 'true' } }); }
+
+    function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+    function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+
+    function toast(msg, type) {
+        if (typeof window.showToast === 'function') { window.showToast(msg, type || 'info', 3500); }
+        else { window.alert(msg); }
+    }
+
+    function cssVar(name, fallback) {
+        var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+        return (v && v.trim()) || fallback;
+    }
+
+    function fmtDate(v) {
+        if (!v) return '-';
+        var d = new Date(v);
+        if (isNaN(d.getTime())) return String(v);
+        return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // Per-section loading / error state.
+    function setState(section, state, msg, retry) {
+        var box = $(section + '-state');
+        var body = $(section + '-body');
+        clear(box);
+        box.classList.remove('is-error');
+        if (state === 'ok') {
+            if (body) body.classList.remove('d-none');
+            return;
+        }
+        if (body) body.classList.add('d-none');
+        if (state === 'loading') {
+            box.appendChild(el('span', {}, [icon('fas fa-spinner fa-spin me-2'), el('span', { text: msg || 'Loading...' })]));
+        } else if (state === 'error') {
+            box.classList.add('is-error');
+            box.appendChild(icon('fas fa-exclamation-circle me-2 growth-state-icon'));
+            box.appendChild(el('span', { text: msg || 'Could not load this section.' }));
+            if (retry) {
+                var b = el('button', { cls: 'btn btn-sm btn-outline-secondary ms-2', text: 'Retry', attrs: { type: 'button' } });
+                b.addEventListener('click', retry);
+                box.appendChild(b);
+            }
+        }
+    }
+
+    // Admin JSON fetch. The app's other admin JSON POSTs (e.g. the forum and R2
+    // actions in admin_dashboard.html) rely on the same-origin session cookie:
+    // no CSRF token is in use. If a csrf-token meta tag is ever added to
+    // base.html it is sent automatically.
+    function api(url, opts) {
+        opts = opts || {};
+        var headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta && meta.content) headers['X-CSRFToken'] = meta.content;
+        if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+        return fetch(url, {
+            method: opts.method || 'GET',
+            credentials: 'same-origin',
+            headers: headers,
+            body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+        }).then(function (r) {
+            var ct = r.headers.get('content-type') || '';
+            if (ct.indexOf('application/json') === -1) {
+                var e = new Error(r.status === 401 || r.status === 403 || r.redirected
+                    ? 'Not signed in as admin. Reload the page and sign in.'
+                    : 'Server returned an unexpected response (HTTP ' + r.status + ').');
+                e.status = r.status;
+                throw e;
+            }
+            return r.json().then(function (data) {
+                if (!r.ok) {
+                    var msg = (data && (data.error || data.message)) || ('Request failed (HTTP ' + r.status + ').');
+                    var err = new Error(String(msg));
+                    err.status = r.status;
+                    throw err;
+                }
+                return data;
+            });
+        });
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+        }
+        return legacyCopy(text);
+    }
+
+    function legacyCopy(text) {
+        return new Promise(function (resolve, reject) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            if (ok) resolve(); else reject(new Error('copy failed'));
+        });
+    }
+
+    function safeExternalUrl(u) {
+        if (typeof u !== 'string') return null;
+        try {
+            var parsed = new URL(u);
+            return parsed.protocol === 'https:' ? parsed.href : null;
+        } catch (e) { return null; }
+    }
+
+    // Chart.js lazy loader (same approach as admin_dashboard.html)
+    var chartJsReady = false, chartJsPromise = null;
+    function loadChartJs() {
+        if (chartJsReady || window.Chart) { chartJsReady = true; return Promise.resolve(); }
+        if (chartJsPromise) return chartJsPromise;
+        chartJsPromise = new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+            s.onload = function () { chartJsReady = true; resolve(); };
+            s.onerror = function () { chartJsPromise = null; reject(new Error('Failed to load Chart.js')); };
+            document.head.appendChild(s);
+        });
+        return chartJsPromise;
+    }
+
+    // Shared page list (link builder + post writer)
+    var PAGES = [
+        ['/', 'Home (/)'],
+        ['/pricing', 'Pricing'],
+        ['/smart-reporter', 'Smart Reporter'],
+        ['/case-library/69', 'Case library: case 69'],
+        ['/tnm-calculator', 'TNM calculators'],
+        ['/osce-radiology-guide', 'OSCE radiology guide'],
+        ['__custom', 'Custom path...']
+    ];
+    document.querySelectorAll('select.growth-page-select').forEach(function (sel) {
+        if (sel.getAttribute('data-allow-none')) sel.appendChild(el('option', { text: 'No link', attrs: { value: '' } }));
+        PAGES.forEach(function (p) { sel.appendChild(el('option', { text: p[1], attrs: { value: p[0] } })); });
+    });
+
+    // Normalise a user-typed path: path only, leading slash, no query/fragment.
+    function cleanPath(p) {
+        p = String(p || '').trim();
+        try {
+            if (/^https?:\/\//i.test(p)) p = new URL(p).pathname;
+        } catch (e) { p = '/'; }
+        p = p.split('#')[0].split('?')[0];
+        if (!p) p = '/';
+        if (p.charAt(0) !== '/') p = '/' + p;
+        return p.replace(/\/{2,}/g, '/');
+    }
+
+    // ---------------------------------------------------------------
+    // 1. Funnel + weekly + revenue + sources (one endpoint)
+    // ---------------------------------------------------------------
+    var currentDays = 30;
+    var weeklyChart = null;
+    var dataReq = 0;
+
+    function loadData() {
+        var myReq = ++dataReq;
+        setState('funnel', 'loading', 'Loading funnel...');
+        setState('sources', 'loading', 'Loading sources...');
+        api('/api/admin/growth/data?days=' + encodeURIComponent(currentDays)).then(function (d) {
+            if (myReq !== dataReq) return;
+            try { renderFunnel(d); setState('funnel', 'ok'); }
+            catch (e) { console.error(e); setState('funnel', 'error', 'Could not show the funnel: ' + e.message, loadData); }
+            try { renderSources(d.sources || []); setState('sources', 'ok'); }
+            catch (e2) { console.error(e2); setState('sources', 'error', 'Could not show sources: ' + e2.message, loadData); }
+            try { applyLinks(d.links || {}); } catch (e3) { console.error(e3); }
+        }).catch(function (e) {
+            if (myReq !== dataReq) return;
+            setState('funnel', 'error', 'Could not load the funnel: ' + e.message, loadData);
+            setState('sources', 'error', 'Could not load sources: ' + e.message, loadData);
+        });
+    }
+
+    function renderFunnel(d) {
+        var badges = $('bot-badges');
+        clear(badges);
+        var bots = d.bots || {};
+        badges.appendChild(el('span', { cls: 'growth-badge growth-badge-real' }, [icon('fas fa-user-check'), el('span', { text: num(bots.real) + ' real' })]));
+        badges.appendChild(el('span', { cls: 'growth-badge growth-badge-bot' }, [icon('fas fa-robot'), el('span', { text: num(bots.likely_bot) + ' likely bots' })]));
+        badges.appendChild(el('span', { cls: 'growth-badge growth-badge-unknown' }, [icon('fas fa-question-circle'), el('span', { text: num(bots.unknown) + ' unclear' })]));
+        badges.appendChild(el('span', { cls: 'growth-muted small align-self-center', text: 'Last ' + num(d.range_days || currentDays) + ' days' }));
+
+        var bars = $('funnel-bars');
+        clear(bars);
+        var steps = Array.isArray(d.funnel) ? d.funnel : [];
+        if (!steps.length) {
+            bars.appendChild(el('div', { cls: 'growth-muted', text: 'No sign-ups in this range.' }));
+        }
+        var top = steps.length ? num(steps[0].n) : 0;
+        steps.forEach(function (s, i) {
+            var n = num(s.n);
+            var width = top > 0 ? Math.max(0, Math.min(100, (n / top) * 100)) : 0;
+            var label = el('div', { cls: 'funnel-label' }, [
+                el('span', { text: (s.step || '') + ' ' }),
+                el('strong', { cls: 'funnel-n', text: String(n) })
+            ]);
+            if (i > 0) {
+                var prev = num(steps[i - 1].n);
+                var pct = prev > 0 ? Math.round((n / prev) * 100) + '% of previous' : '-';
+                label.appendChild(el('span', { cls: 'funnel-pct', text: ' (' + pct + ')' }));
+            }
+            var fill = el('div', { cls: 'funnel-fill' });
+            fill.style.width = width.toFixed(1) + '%';
+            bars.appendChild(el('div', { cls: 'funnel-row' }, [
+                label,
+                el('div', { cls: 'funnel-track' }, [fill])
+            ]));
+        });
+
+        renderRevenue(d.revenue || {});
+        renderWeekly(Array.isArray(d.weekly) ? d.weekly : []);
+    }
+
+    function renderRevenue(rev) {
+        var box = $('revenue-box');
+        clear(box);
+        box.appendChild(el('div', { cls: 'growth-stat', text: String(num(rev.paid_users)) }));
+        box.appendChild(el('div', { cls: 'growth-muted small mb-2', text: 'paying users (all time)' }));
+        var tiers = rev.by_tier && typeof rev.by_tier === 'object' ? Object.keys(rev.by_tier) : [];
+        if (tiers.length) {
+            var ul = el('ul', { cls: 'list-unstyled small mb-2' });
+            tiers.forEach(function (t) {
+                ul.appendChild(el('li', {}, [el('span', { cls: 'fw-semibold', text: t }), el('span', { text: ': ' + num(rev.by_tier[t]) })]));
+            });
+            box.appendChild(ul);
+        }
+        var url = safeExternalUrl(rev.stripe_dashboard_url) || 'https://dashboard.stripe.com/subscriptions';
+        box.appendChild(el('a', { cls: 'btn btn-sm btn-outline-secondary', text: 'Open Stripe subscriptions', attrs: { href: url, target: '_blank', rel: 'noopener noreferrer' } }));
+    }
+
+    function renderWeekly(weeks) {
+        var empty = weeks.length === 0 || weeks.every(function (w) { return num(w.signups) === 0; });
+        var note = $('weekly-empty');
+        note.textContent = 'No sign-ups in the last 12 weeks.';
+        note.classList.toggle('d-none', !empty);
+        loadChartJs().then(function () {
+            var ctx = $('weeklyChart');
+            if (weeklyChart) { weeklyChart.destroy(); weeklyChart = null; }
+            var labels = weeks.map(function (w) {
+                var d = new Date(String(w.week) + 'T00:00:00');
+                return isNaN(d.getTime()) ? String(w.week) : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+            });
+            var neutral = cssVar('--brand-neutral', 'teal');
+            var success = cssVar('--brand-success', 'green');
+            var primary = cssVar('--brand-primary', 'orange');
+            weeklyChart = new window.Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { type: 'bar', label: 'Sign-ups', data: weeks.map(function (w) { return num(w.signups); }), backgroundColor: neutral, borderRadius: 4, order: 3 },
+                        { type: 'bar', label: 'Real', data: weeks.map(function (w) { return num(w.real); }), backgroundColor: success, borderRadius: 4, order: 2 },
+                        { type: 'line', label: 'Used AI', data: weeks.map(function (w) { return num(w.used_ai); }), borderColor: primary, backgroundColor: primary, tension: 0.25, pointRadius: 3, order: 1 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }).catch(function () {
+            note.textContent = 'Chart library could not load; the numbers above are still correct.';
+            note.classList.remove('d-none');
+        });
+    }
+
+    // ---------------------------------------------------------------
+    // 2. Sources table + link builder
+    // ---------------------------------------------------------------
+    function renderSources(rows) {
+        var tb = $('sources-tbody');
+        clear(tb);
+        if (!rows.length) {
+            tb.appendChild(el('tr', {}, [el('td', { cls: 'growth-muted', text: 'No sign-ups in this range.', attrs: { colspan: '6' } })]));
+            return;
+        }
+        rows.forEach(function (r) {
+            tb.appendChild(el('tr', {}, [
+                el('td', { cls: 'fw-semibold', text: r.source || '(not recorded)' }),
+                el('td', { text: r.campaign || '-' }),
+                el('td', { cls: 'text-end', text: String(num(r.signups)) }),
+                el('td', { cls: 'text-end', text: String(num(r.real)) }),
+                el('td', { cls: 'text-end', text: String(num(r.used_ai)) }),
+                el('td', { cls: 'text-end', text: String(num(r.paid)) })
+            ]));
+        });
+    }
+
+    function applyLinks(links) {
+        document.querySelectorAll('#external-links a[data-link]').forEach(function (a) {
+            var u = safeExternalUrl(links[a.getAttribute('data-link')]);
+            if (u) a.setAttribute('href', u);
+        });
+    }
+
+    function utmClean(v) {
+        return String(v || '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9._\-]/g, '').slice(0, 100);
+    }
+
+    function buildLink() {
+        var sel = $('lb-page').value;
+        $('lb-custom-wrap').classList.toggle('d-none', sel !== '__custom');
+        var params = [];
+        var src = utmClean($('lb-source').value);
+        var med = utmClean($('lb-medium').value);
+        var camp = utmClean($('lb-campaign').value);
+        if (src) params.push('utm_source=' + encodeURIComponent(src));
+        if (med) params.push('utm_medium=' + encodeURIComponent(med));
+        if (camp) params.push('utm_campaign=' + encodeURIComponent(camp));
+        var path = cleanPath(sel === '__custom' ? $('lb-custom').value : sel).split('/').map(function (seg) {
+            try { return encodeURIComponent(decodeURIComponent(seg)); } catch (e) { return encodeURIComponent(seg); }
+        }).join('/');
+        $('lb-output').value = 'https://www.radinsights.xyz' + path + (params.length ? '?' + params.join('&') : '');
+    }
+
+    ['lb-page', 'lb-custom', 'lb-source', 'lb-medium', 'lb-campaign'].forEach(function (id) {
+        $(id).addEventListener('input', buildLink);
+        $(id).addEventListener('change', buildLink);
+    });
+    $('lb-copy').addEventListener('click', function () {
+        buildLink();
+        var v = $('lb-output').value;
+        copyText(v).then(function () { toast('Link copied', 'success'); })
+            .catch(function () { $('lb-output').select(); toast('Press Ctrl/Cmd+C to copy the selected link', 'warning'); });
+    });
+
+    // ---------------------------------------------------------------
+    // 3. Controls
+    // ---------------------------------------------------------------
+    var NUMBER_CONTROLS = [
+        { key: 'trial_days', label: 'Free trial length (days)', min: 1, max: 60 },
+        { key: 'free_trial_sr', label: 'Smart Reporter uses during trial', min: 0, max: 200 },
+        { key: 'free_trial_radiq', label: 'RadIQ uses during trial', min: 0, max: 100 },
+        { key: 'free_post_trial_sr', label: 'Smart Reporter uses / month after trial', min: 0, max: 50 },
+        { key: 'free_post_trial_radiq', label: 'RadIQ uses / month after trial', min: 0, max: 50 }
+    ];
+    var FALLBACK_DEFAULTS = {
+        trial_days: 7, free_trial_sr: 10, free_trial_radiq: 5, free_post_trial_sr: 2, free_post_trial_radiq: 1,
+        plan_buttons_to: 'trial', require_email_verification: false, blocked_email_domains: [],
+        site_banner: { enabled: false, text: '', link: '' },
+        welcome_banner_text: 'Your 7-day free trial has started. Paste a draft report below and click Finalize to see what Smart Reporter does: no card needed.'
+    };
+
+    var state = { settings: {}, defaults: {}, schema: {} };
+    (function readInitial() {
+        try {
+            var init = JSON.parse($('growth-initial').textContent || '{}');
+            state.settings = init.settings || {};
+            state.defaults = init.defaults || {};
+        } catch (e) { /* ignore: the live fetch fills it */ }
+    })();
+
+    function has(o, k) { return o && Object.prototype.hasOwnProperty.call(o, k); }
+    function defaultFor(key) { return has(state.defaults, key) ? state.defaults[key] : FALLBACK_DEFAULTS[key]; }
+    function valueFor(key) { return has(state.settings, key) ? state.settings[key] : defaultFor(key); }
+    function bounds(c) {
+        var s = state.schema && state.schema[c.key];
+        return {
+            min: s && typeof s.min === 'number' ? s.min : c.min,
+            max: s && typeof s.max === 'number' ? s.max : c.max
+        };
+    }
+
+    function buildNumberControls() {
+        var wrap = $('ctl-numbers');
+        clear(wrap);
+        NUMBER_CONTROLS.forEach(function (c) {
+            var b = bounds(c);
+            var input = el('input', { cls: 'form-control form-control-sm', attrs: { type: 'number', id: 'ctl-' + c.key, min: String(b.min), max: String(b.max), step: '1', inputmode: 'numeric' } });
+            var save = el('button', { cls: 'btn btn-sm btn-brand-neutral growth-save', text: 'Save', attrs: { type: 'button' } });
+            var box = el('div', { cls: 'growth-control', attrs: { 'data-key': c.key } }, [
+                el('label', { cls: 'form-label fw-semibold', text: c.label, attrs: { for: 'ctl-' + c.key } }),
+                el('div', { cls: 'd-flex gap-2' }, [input, save]),
+                el('div', { cls: 'growth-muted small', text: 'Allowed ' + b.min + ' to ' + b.max }),
+                el('div', { cls: 'growth-default small' })
+            ]);
+            wrap.appendChild(el('div', { cls: 'col-12 col-sm-6 col-lg-4' }, [box]));
+            wireControl(box);
+        });
+    }
+
+    function describe(key, v) {
+        if (key === 'plan_buttons_to') return v === 'checkout' ? 'Stripe checkout' : 'Free trial';
+        if (key === 'require_email_verification') return v ? 'On' : 'Off';
+        if (key === 'blocked_email_domains') return (Array.isArray(v) && v.length) ? v.join(', ') : 'none';
+        if (key === 'site_banner') return (v && v.enabled) ? 'On' : 'Off, no text';
+        if (key === 'welcome_banner_text') return '"' + String(v || '') + '"';
+        return String(v);
+    }
+
+    function fillControl(key, v) {
+        if (key === 'require_email_verification') { $('ctl-' + key).checked = !!v; return; }
+        if (key === 'blocked_email_domains') { $('ctl-' + key).value = Array.isArray(v) ? v.join('\n') : ''; return; }
+        if (key === 'site_banner') {
+            v = v || {};
+            $('ctl-site_banner-enabled').checked = !!v.enabled;
+            $('ctl-site_banner-text').value = v.text || '';
+            $('ctl-site_banner-link').value = v.link || '';
+            return;
+        }
+        var input = $('ctl-' + key);
+        if (input) input.value = (v === null || v === undefined) ? '' : String(v);
+    }
+
+    // Read a control's inputs; returns {value} or {error}.
+    function readControl(key) {
+        if (key === 'require_email_verification') return { value: $('ctl-' + key).checked };
+        if (key === 'plan_buttons_to') return { value: $('ctl-' + key).value };
+        if (key === 'welcome_banner_text') {
+            var t = $('ctl-' + key).value.trim();
+            return t ? { value: t } : { error: 'Welcome text cannot be empty (use "reset to default").' };
+        }
+        if (key === 'blocked_email_domains') {
+            var seen = {}, out = [], bad = [];
+            $('ctl-' + key).value.split(/[\n,]+/).forEach(function (line) {
+                var d = line.trim().toLowerCase().replace(/^@+/, '');
+                if (d.indexOf('@') !== -1) d = d.split('@').pop();
+                if (!d) return;
+                if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d)) { bad.push(d); return; }
+                if (!seen[d]) { seen[d] = true; out.push(d); }
+            });
+            if (bad.length) return { error: 'Not a domain: ' + bad.join(', ') };
+            return { value: out };
+        }
+        if (key === 'site_banner') {
+            var text = $('ctl-site_banner-text').value.trim();
+            var link = $('ctl-site_banner-link').value.trim();
+            var enabled = $('ctl-site_banner-enabled').checked;
+            if (enabled && !text) return { error: 'Add banner text before switching the banner on.' };
+            if (link && !(link.charAt(0) === '/' && link.charAt(1) !== '/') && !/^https:\/\//i.test(link)) {
+                return { error: 'Link must start with / or https://' };
+            }
+            return { value: { enabled: enabled, text: text, link: link } };
+        }
+        var c = NUMBER_CONTROLS.filter(function (x) { return x.key === key; })[0];
+        if (c) {
+            var b = bounds(c);
+            var raw = $('ctl-' + key).value.trim();
+            if (!/^-?\d+$/.test(raw)) return { error: 'Whole number between ' + b.min + ' and ' + b.max + '.' };
+            var n = parseInt(raw, 10);
+            if (n < b.min || n > b.max) return { error: 'Must be between ' + b.min + ' and ' + b.max + '.' };
+            return { value: n };
+        }
+        return { error: 'Unknown setting.' };
+    }
+
+    function sameValue(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+    function refreshControl(box) {
+        var key = box.getAttribute('data-key');
+        var cur = valueFor(key);
+        var def = defaultFor(key);
+        fillControl(key, cur);
+        box.classList.remove('is-changed');
+        box.querySelectorAll('.growth-err').forEach(function (e) { e.remove(); });
+        var d = box.querySelector('.growth-default');
+        clear(d);
+        d.appendChild(el('span', { text: 'Default: ' + describe(key, def) }));
+        if (!sameValue(cur, def)) {
+            d.appendChild(document.createTextNode(' · '));
+            var a = el('a', { text: 'reset to default', attrs: { href: '#', role: 'button' } });
+            a.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                saveSetting(box, key, def, 'Reset to default', true);
+            });
+            d.appendChild(a);
+        }
+    }
+
+    function showControlError(box, msg) {
+        box.querySelectorAll('.growth-err').forEach(function (e) { e.remove(); });
+        box.appendChild(el('div', { cls: 'growth-err', text: msg }));
+    }
+
+    function labelFor(box) {
+        var l = box.querySelector('label');
+        return l ? l.textContent.trim() : box.getAttribute('data-key');
+    }
+
+    function saveSetting(box, key, value, okMsg, isReset) {
+        var btn = box.querySelector('.growth-save');
+        if (btn) btn.disabled = true;
+        var payload = isReset ? { key: key, reset: true } : { key: key, value: value };
+        return api('/api/admin/growth/settings', { method: 'POST', body: payload })
+            .then(function (data) {
+                // Accept {settings:{...}} or the bare settings dict.
+                var s = data && data.settings && typeof data.settings === 'object' ? data.settings : data;
+                if (s && typeof s === 'object' && !Array.isArray(s) && has(s, key)) state.settings = s;
+                else state.settings[key] = value;
+                if (data && data.defaults) state.defaults = data.defaults;
+                if (data && data.schema) state.schema = data.schema;
+                refreshControl(box);
+                toast((okMsg || 'Saved') + ': ' + labelFor(box), 'success');
+            })
+            .catch(function (e) {
+                showControlError(box, e.message);
+                toast('Not saved: ' + e.message, 'error');
+            })
+            .then(function () { if (btn) btn.disabled = false; });
+    }
+
+    function wireControl(box) {
+        var key = box.getAttribute('data-key');
+        box.querySelector('.growth-save').addEventListener('click', function () {
+            var r = readControl(key);
+            if (r.error) { showControlError(box, r.error); return; }
+            saveSetting(box, key, r.value);
+        });
+        var mark = function () {
+            var r = readControl(key);
+            box.classList.toggle('is-changed', r.error ? true : !sameValue(r.value, valueFor(key)));
+        };
+        box.addEventListener('input', mark);
+        box.addEventListener('change', mark);
+    }
+
+    // Static controls (number controls are wired as they are built).
+    document.querySelectorAll('#controls-body .growth-control').forEach(wireControl);
+
+    function loadSettings() {
+        setState('controls', 'loading', 'Loading settings...');
+        api('/api/admin/growth/settings').then(function (d) {
+            state.settings = (d && d.settings) || {};
+            state.defaults = (d && d.defaults) || state.defaults;
+            state.schema = (d && d.schema) || {};
+            buildNumberControls();
+            document.querySelectorAll('#controls-body .growth-control').forEach(refreshControl);
+            setState('controls', 'ok');
+        }).catch(function (e) {
+            setState('controls', 'error', 'Could not load settings: ' + e.message, loadSettings);
+        });
+    }
+
+    // ---------------------------------------------------------------
+    // 4. People to talk to
+    // ---------------------------------------------------------------
+    var PEOPLE_GROUPS = [
+        { key: 'new_real', title: 'New real sign-ups', hint: 'Say hello while it is fresh.',
+          body: function (first) {
+              return 'Hi ' + first + ',\n\nThanks for signing up to RadInsights. I am the radiologist who built it, and I read every reply.\n\n' +
+                  'What made you try it, and what would make it useful in your day-to-day reporting?\n\nThanks,\n';
+          } },
+        { key: 'hit_limit_not_paid', title: 'Hit the free limit, not paid', hint: 'They found it useful enough to run out.',
+          body: function (first) {
+              return 'Hi ' + first + ',\n\nI noticed you have used up your free Smart Reporter reports on RadInsights. Thank you for giving it a proper go.\n\n' +
+                  'Could I ask what stopped you from upgrading? Price, missing features, or something else? Your answer will shape what I build next.\n\nThanks,\n';
+          } },
+        { key: 'used_once_never_returned', title: 'Used it once, never came back', hint: 'Find out what went wrong.',
+          body: function (first) {
+              return 'Hi ' + first + ',\n\nYou tried RadInsights once and I would love to know how it went.\n\n' +
+                  'Was there anything confusing, wrong or missing? Even a one-line reply helps a lot.\n\nThanks,\n';
+          } }
+    ];
+    var MAIL_SUBJECT = 'RadInsights - quick question';
+
+    function firstName(p) {
+        var parts = String(p.name || '').replace(/<[^>]*>/g, ' ').trim().split(/\s+/);
+        var n = (parts[0] || '').replace(/[^A-Za-z\u00C0-\u024F'\-]/g, '');
+        if (/^dr$/i.test(n)) n = parts.length > 1 ? 'Dr ' + parts[parts.length - 1].replace(/[^A-Za-z\u00C0-\u024F'\-]/g, '') : '';
+        return n || 'there';
+    }
+
+    function validEmail(e) {
+        return typeof e === 'string' && e.length <= 254 && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e);
+    }
+
+    function mailtoHref(p, group) {
+        return 'mailto:' + encodeURIComponent(p.email) +
+            '?subject=' + encodeURIComponent(MAIL_SUBJECT) +
+            '&body=' + encodeURIComponent(group.body(firstName(p)));
+    }
+
+    function renderPeople(d) {
+        var body = $('people-body');
+        clear(body);
+        PEOPLE_GROUPS.forEach(function (g) {
+            var rows = Array.isArray(d[g.key]) ? d[g.key] : [];
+            var grp = el('div', { cls: 'growth-people-group' });
+            grp.appendChild(el('h3', { cls: 'growth-subtitle mb-0' }, [
+                el('span', { text: g.title + ' ' }),
+                el('span', { cls: 'badge rounded-pill bg-secondary', text: String(rows.length) })
+            ]));
+            grp.appendChild(el('div', { cls: 'growth-muted small mb-2', text: g.hint }));
+            if (!rows.length) {
+                grp.appendChild(el('div', { cls: 'growth-muted small fst-italic', text: 'Nobody here right now.' }));
+                body.appendChild(grp);
+                return;
+            }
+            var tbody = el('tbody');
+            rows.forEach(function (p) {
+                var action = validEmail(p.email)
+                    ? el('a', { cls: 'btn btn-sm btn-brand-primary text-nowrap', attrs: { href: mailtoHref(p, g) } }, [icon('fas fa-envelope me-1'), el('span', { text: 'Write' })])
+                    : el('span', { cls: 'growth-muted small', text: 'no email' });
+                var src = [p.source, p.method].filter(function (x) { return x; }).join(' · ');
+                tbody.appendChild(el('tr', {}, [
+                    el('td', {}, [
+                        el('div', { cls: 'fw-semibold', text: p.name || '(no name)' }),
+                        el('div', { cls: 'growth-muted small text-break', text: p.email || '' })
+                    ]),
+                    el('td', { cls: 'text-nowrap', text: fmtDate(p.signed_up) }),
+                    el('td', { cls: 'text-nowrap', text: fmtDate(p.last_seen) }),
+                    el('td', { cls: 'text-end', text: String(num(p.reports_used)) }),
+                    el('td', { cls: 'small', text: src || '-' }),
+                    el('td', { cls: 'text-end' }, [action])
+                ]));
+            });
+            var thead = el('thead', {}, [el('tr', {}, [
+                el('th', { text: 'Person' }), el('th', { text: 'Signed up' }), el('th', { text: 'Last seen' }),
+                el('th', { cls: 'text-end', text: 'Reports' }), el('th', { text: 'Source' }), el('th', { cls: 'text-end', text: '' })
+            ])]);
+            grp.appendChild(el('div', { cls: 'table-responsive' }, [el('table', { cls: 'table table-sm align-middle growth-table' }, [thead, tbody])]));
+            body.appendChild(grp);
+        });
+    }
+
+    function loadPeople() {
+        setState('people', 'loading', 'Loading people...');
+        api('/api/admin/growth/people').then(function (d) {
+            renderPeople(d || {});
+            setState('people', 'ok');
+        }).catch(function (e) {
+            setState('people', 'error', 'Could not load people: ' + e.message, loadPeople);
+        });
+    }
+
+    // ---------------------------------------------------------------
+    // 5. Post writer
+    // ---------------------------------------------------------------
+    var CHANNEL_LABEL = { linkedin: 'LinkedIn', x: 'X', facebook_group: 'Facebook group', email_newsletter: 'Email newsletter', whatsapp: 'WhatsApp' };
+    var GOAL_LABEL = { awareness: 'Awareness', sign_ups: 'Sign-ups', feature_launch: 'Feature launch', teaching_value: 'Teaching value' };
+
+    // Brief panel: loaded on first open, and on Refresh.
+    var briefLoaded = false;
+    function loadBrief(force) {
+        briefLoaded = true;
+        setState('brief', 'loading', 'Loading what the writer knows...');
+        var btn = $('brief-refresh');
+        btn.disabled = true;
+        api('/api/admin/growth/brief' + (force === true ? '?refresh=1' : '')).then(function (d) {
+            $('brief-text').textContent = (d && d.brief) ? String(d.brief) : '(empty)';
+            $('brief-meta').textContent = d && d.generated_at ? 'Built ' + fmtDateTime(d.generated_at) : '';
+            setState('brief', 'ok');
+        }).catch(function (e) {
+            setState('brief', 'error', 'Could not load the brief: ' + e.message, function () { loadBrief(true); });
+        }).then(function () { btn.disabled = false; });
+    }
+    function fmtDateTime(v) {
+        var d = new Date(v);
+        return isNaN(d.getTime()) ? String(v) : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    $('brief-panel').addEventListener('show.bs.collapse', function () { if (!briefLoaded) loadBrief(); });
+    $('brief-refresh').addEventListener('click', function () {
+        var panel = $('brief-panel');
+        if (!panel.classList.contains('show') && window.bootstrap && window.bootstrap.Collapse) {
+            briefLoaded = true; // avoid a double load from the show event
+            window.bootstrap.Collapse.getOrCreateInstance(panel).show();
+        }
+        loadBrief(true);
+    });
+
+    // Form helpers
+    $('pw-link').addEventListener('change', function () {
+        $('pw-link-custom-wrap').classList.toggle('d-none', $('pw-link').value !== '__custom');
+    });
+    $('pw-topic').addEventListener('input', function () { $('pw-topic-count').textContent = String($('pw-topic').value.length); });
+
+    function setBusy(busy) {
+        $('pw-submit').disabled = busy;
+        $('pw-spinner').classList.toggle('d-none', !busy);
+        $('pw-submit-label').textContent = busy ? 'Writing drafts...' : '';
+        if (!busy) {
+            clear($('pw-submit-label'));
+            $('pw-submit-label').appendChild(icon('fas fa-magic me-1'));
+            $('pw-submit-label').appendChild(document.createTextNode('Write drafts'));
+        }
+        $('pw-status').textContent = busy ? 'This usually takes 10 to 30 seconds.' : '';
+    }
+
+    function showPwError(msg) {
+        var e = $('pw-error');
+        e.textContent = msg || '';
+        e.classList.toggle('d-none', !msg);
+    }
+
+    var drafting = false;
+    $('pw-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (drafting) return;
+        showPwError('');
+        var linkSel = $('pw-link').value;
+        var linkPath = linkSel === '__custom' ? cleanPath($('pw-link-custom').value) : linkSel;
+        var payload = {
+            channel: $('pw-channel').value,
+            goal: $('pw-goal').value,
+            audience: $('pw-audience').value,
+            tone: $('pw-tone').value,
+            variants: Math.max(1, Math.min(3, parseInt($('pw-variants').value, 10) || 1))
+        };
+        var topic = $('pw-topic').value.trim().slice(0, 500);
+        if (topic) payload.topic = topic;
+        if (linkPath) payload.link_path = linkPath;
+
+        drafting = true;
+        setBusy(true);
+        api('/api/admin/growth/posts/draft', { method: 'POST', body: payload }).then(function (d) {
+            var variants = (d && Array.isArray(d.variants)) ? d.variants : [];
+            var ids = (d && Array.isArray(d.draft_ids)) ? d.draft_ids : [];
+            renderVariants(variants, ids, payload.channel);
+            if (!variants.length) showPwError('The writer returned no drafts. Try again or change the topic.');
+            else toast(variants.length + (variants.length === 1 ? ' draft' : ' drafts') + ' ready', 'success');
+            loadPostLog();
+        }).catch(function (e) {
+            var msg = e.message;
+            if (e.status === 429 && !/limit|wait|too many/i.test(msg)) msg = 'Too many drafts in a short time. Wait a minute and try again. (' + msg + ')';
+            showPwError(msg);
+            toast('Drafts failed: ' + msg, 'error');
+        }).then(function () { drafting = false; setBusy(false); });
+    });
+
+    function hashtagText(tags) {
+        return tags.map(function (t) {
+            t = String(t || '').trim().replace(/\s+/g, '');
+            return t ? (t.charAt(0) === '#' ? t : '#' + t) : '';
+        }).filter(function (t) { return t; });
+    }
+
+    function renderVariants(variants, ids, channel) {
+        var out = $('pw-variants-out');
+        clear(out);
+        variants.forEach(function (v, i) {
+            v = v || {};
+            var id = ids[i];
+            var tags = hashtagText(Array.isArray(v.hashtags) ? v.hashtags : []);
+            var card = el('div', { cls: 'pw-variant' });
+            card.appendChild(el('div', { cls: 'd-flex justify-content-between align-items-start gap-2 mb-2' }, [
+                el('div', { cls: 'fw-semibold', text: v.title || ('Version ' + (i + 1)) }),
+                el('span', { cls: 'pw-status-pill pw-status-draft', text: 'Draft' })
+            ]));
+            var ta = el('textarea', { cls: 'form-control mb-2', attrs: { 'aria-label': 'Draft text, version ' + (i + 1) } });
+            ta.value = String(v.body || '');
+            card.appendChild(ta);
+            if (tags.length) {
+                var tagWrap = el('div', { cls: 'mb-2' });
+                tags.forEach(function (t) { tagWrap.appendChild(el('span', { cls: 'pw-tag', text: t })); });
+                card.appendChild(tagWrap);
+            }
+            if (v.call_to_action) {
+                card.appendChild(el('div', { cls: 'small mb-1' }, [el('span', { cls: 'fw-semibold', text: 'Call to action: ' }), el('span', { text: v.call_to_action })]));
+            }
+            if (v.suggested_image_idea) {
+                card.appendChild(el('div', { cls: 'small growth-muted mb-2' }, [icon('fas fa-image me-1'), el('span', { text: 'Image idea: ' + v.suggested_image_idea })]));
+            }
+
+            var copyBtn = el('button', { cls: 'btn btn-sm btn-brand-primary', attrs: { type: 'button' } }, [icon('fas fa-copy me-1'), el('span', { text: 'Copy' })]);
+            var postedBtn = el('button', { cls: 'btn btn-sm btn-brand-success', attrs: { type: 'button' } }, [icon('fas fa-check me-1'), el('span', { text: 'Mark as posted' })]);
+            var discardBtn = el('button', { cls: 'btn btn-sm btn-outline-secondary', attrs: { type: 'button' } }, [icon('fas fa-trash-alt me-1'), el('span', { text: 'Discard' })]);
+            var actions = el('div', { cls: 'd-flex flex-wrap gap-2 mt-auto' }, [copyBtn, postedBtn, discardBtn]);
+
+            // Inline "posted URL" input (no browser prompt()).
+            var urlInput = el('input', { cls: 'form-control', attrs: { type: 'url', placeholder: 'Link to the live post (optional)', maxlength: '500', 'aria-label': 'Link to the live post' } });
+            var urlSave = el('button', { cls: 'btn btn-brand-success', text: 'Save', attrs: { type: 'button' } });
+            var urlCancel = el('button', { cls: 'btn btn-outline-secondary', text: 'Cancel', attrs: { type: 'button' } });
+            var urlRow = el('div', { cls: 'input-group input-group-sm mt-2 d-none' }, [urlInput, urlSave, urlCancel]);
+            var cardErr = el('div', { cls: 'growth-err d-none' });
+
+            card.appendChild(actions);
+            card.appendChild(urlRow);
+            card.appendChild(cardErr);
+
+            copyBtn.addEventListener('click', function () {
+                var text = ta.value;
+                var extra = tags.filter(function (t) { return text.indexOf(t) === -1; });
+                if (extra.length) text = text.replace(/\s+$/, '') + '\n\n' + extra.join(' ');
+                copyText(text).then(function () { toast('Draft copied', 'success'); })
+                    .catch(function () { ta.select(); toast('Press Ctrl/Cmd+C to copy the selected text', 'warning'); });
+            });
+
+            if (id === undefined || id === null) {
+                postedBtn.disabled = true; discardBtn.disabled = true;
+                postedBtn.title = discardBtn.title = 'This draft was not saved, so it cannot be tracked.';
+            }
+
+            function setStatus(status, url) {
+                cardErr.classList.add('d-none');
+                var body = { status: status };
+                if (url) body.posted_url = url;
+                [postedBtn, discardBtn, urlSave].forEach(function (b) { b.disabled = true; });
+                return api('/api/admin/growth/posts/' + encodeURIComponent(id) + '/status', { method: 'POST', body: body })
+                    .then(function () {
+                        var pill = card.querySelector('.pw-status-pill');
+                        pill.className = 'pw-status-pill pw-status-' + status;
+                        pill.textContent = status === 'posted' ? 'Posted' : 'Discarded';
+                        card.classList.toggle('is-posted', status === 'posted');
+                        card.classList.toggle('is-discarded', status === 'discarded');
+                        urlRow.classList.add('d-none');
+                        toast(status === 'posted' ? 'Marked as posted' : 'Draft discarded', 'success');
+                        loadPostLog();
+                    })
+                    .catch(function (e) {
+                        cardErr.textContent = e.message;
+                        cardErr.classList.remove('d-none');
+                        [postedBtn, discardBtn, urlSave].forEach(function (b) { b.disabled = false; });
+                    });
+            }
+
+            postedBtn.addEventListener('click', function () {
+                urlRow.classList.remove('d-none');
+                urlInput.focus();
+            });
+            urlCancel.addEventListener('click', function () { urlRow.classList.add('d-none'); });
+            urlSave.addEventListener('click', function () {
+                var u = urlInput.value.trim();
+                if (u && !safeExternalUrl(u)) {
+                    cardErr.textContent = 'The link must start with https://';
+                    cardErr.classList.remove('d-none');
+                    return;
+                }
+                setStatus('posted', u);
+            });
+            urlInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); urlSave.click(); } });
+            discardBtn.addEventListener('click', function () { setStatus('discarded'); });
+
+            var colCls = variants.length === 1 ? 'col-12' : (variants.length === 2 ? 'col-12 col-lg-6' : 'col-12 col-lg-4');
+            out.appendChild(el('div', { cls: colCls }, [card]));
+        });
+    }
+
+    function loadPostLog() {
+        setState('postlog', 'loading', 'Loading post log...');
+        api('/api/admin/growth/posts').then(function (d) {
+            var rows = (d && Array.isArray(d.drafts)) ? d.drafts : ((d && Array.isArray(d.posts)) ? d.posts : []);
+            var tb = $('postlog-tbody');
+            clear(tb);
+            if (!rows.length) {
+                tb.appendChild(el('tr', {}, [el('td', { cls: 'growth-muted', text: 'No drafts yet.', attrs: { colspan: '6' } })]));
+            }
+            rows.forEach(function (p) {
+                var first = String(p.topic || '').trim() || String(p.body || '').trim().split('\n')[0];
+                if (first.length > 90) first = first.slice(0, 87) + '...';
+                var status = String(p.status || 'draft');
+                var pillCls = status === 'posted' ? 'pw-status-posted' : (status === 'discarded' ? 'pw-status-discarded' : 'pw-status-draft');
+                var statusCell = el('td', {}, [el('span', { cls: 'pw-status-pill ' + pillCls, text: status })]);
+                var u = safeExternalUrl(p.posted_url);
+                if (u) {
+                    statusCell.appendChild(document.createTextNode(' '));
+                    statusCell.appendChild(el('a', { cls: 'small', text: 'view', attrs: { href: u, target: '_blank', rel: 'noopener noreferrer nofollow' } }));
+                }
+                tb.appendChild(el('tr', {}, [
+                    el('td', { cls: 'text-nowrap', text: fmtDate(p.created_at) }),
+                    el('td', { cls: 'text-nowrap', text: CHANNEL_LABEL[p.channel] || p.channel || '-' }),
+                    el('td', { cls: 'text-nowrap', text: GOAL_LABEL[p.goal] || p.goal || '-' }),
+                    el('td', { cls: 'text-break', text: first || '-' }),
+                    el('td', { cls: 'growth-mono small', text: p.utm_campaign || '-' }),
+                    statusCell
+                ]));
+            });
+            setState('postlog', 'ok');
+        }).catch(function (e) {
+            setState('postlog', 'error', 'Could not load the post log: ' + e.message, loadPostLog);
+        });
+    }
+
+    // ---------------------------------------------------------------
+    // Boot
+    // ---------------------------------------------------------------
+    document.querySelectorAll('.growth-range-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var days = parseInt(btn.getAttribute('data-days'), 10);
+            if (days === currentDays) return;
+            currentDays = days;
+            document.querySelectorAll('.growth-range-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            loadData();
+        });
+    });
+
+    buildLink();
+    loadData();
+    loadSettings();
+    loadPeople();
+    loadPostLog();
+})();
+</script>
+{% endblock %}

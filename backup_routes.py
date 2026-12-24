@@ -149,7 +149,7 @@ def _build_backup_data():
         'metadata': {
             'backup_date': datetime.utcnow().isoformat(),
             'database_type': 'postgresql' if os.getenv('DATABASE_URL') or os.getenv('DATABASE_POSTGRES_URL_NON_POOLING') else 'sqlite',
-            'version': '3.0',  # Bumped for 27 new models (protocols, vetting, CMV, MDT, etc.)
+            'version': '3.1',  # 3.1: growth_tables (growth dashboard settings, attribution, post drafts)
             'app_name': 'RadInsights'
         },
         'users': [],
@@ -1379,6 +1379,20 @@ def _build_backup_data():
             'created_by_user_id': row.created_by_user_id,
             'created_at': row.created_at.isoformat() if row.created_at else None,
         })
+
+    # Growth dashboard tables (raw SQL tables created by growth.py / growth_posts.py).
+    # Settings are restorable; attribution rows and post drafts are exported for the record.
+    backup_data['growth_tables'] = {}
+    for _gt in ('growth_setting', 'growth_signup_source', 'growth_post_draft'):
+        try:
+            from sqlalchemy import text as _gtext
+            with db.session.begin_nested():
+                _rows = db.session.execute(_gtext(f'SELECT * FROM {_gt}')).mappings().all()
+            backup_data['growth_tables'][_gt] = [
+                {k: (v.isoformat() if hasattr(v, 'isoformat') else v) for k, v in dict(r).items()}
+                for r in _rows]
+        except Exception:
+            backup_data['growth_tables'][_gt] = []
 
     return backup_data
 
@@ -4918,6 +4932,20 @@ def restore_backup():
                 aal.created_at = _parse_datetime_for_sqlite(aal_data['created_at']) or datetime.utcnow()
             db.session.add(aal)
             stats['admin_action_logs']['added'] += 1
+
+        # Growth settings (admin controls). Attribution/post rows are export-only (user ids differ).
+        try:
+            import growth as _growth
+            _growth.ensure_growth_tables()
+            for _row in ((backup_data.get('growth_tables') or {}).get('growth_setting') or []):
+                if _row.get('key') in _growth.SETTINGS_DEFAULTS:
+                    try:
+                        _val = json.loads(_row.get('value')) if isinstance(_row.get('value'), str) else _row.get('value')
+                        _growth.set_setting(_row['key'], _val, None)
+                    except Exception:
+                        pass
+        except Exception as _gs_err:
+            print(f"[IMPORT] Growth settings skipped: {_gs_err}")
 
         # Final commit for new tables
         try:
