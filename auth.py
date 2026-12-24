@@ -391,8 +391,7 @@ def _signup_bot_reason(data, email, full_name):
         return 'bad_token'
     if _time.time() - issued < _REGISTER_MIN_SECONDS:
         return 'too_fast'
-    domain = email.rsplit('@', 1)[-1] if '@' in email else ''
-    if domain in _DISPOSABLE_EMAIL_DOMAINS:
+    if _is_disposable_domain(email):
         return 'disposable_domain'
     if len(full_name) < 2 or len(full_name) > 80 or _BAD_NAME_RE.search(full_name) \
             or not _re.search(r'[^\W\d_]', full_name):
@@ -400,11 +399,20 @@ def _signup_bot_reason(data, email, full_name):
     return None
 
 
+_EMAIL_RE = _re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}")
+
+
+def _is_disposable_domain(email):
+    """Disposable-domain check that also catches subdomains and a trailing dot."""
+    domain = email.rsplit('@', 1)[-1].strip().lower().rstrip('.') if '@' in (email or '') else ''
+    parts = domain.split('.')
+    return any('.'.join(parts[i:]) in _DISPOSABLE_EMAIL_DOMAINS for i in range(len(parts) - 1))
+
+
 def _email_domain_refused(email):
     """One email-domain policy for every way an address enters the system
     (register, Google sign-up, profile change): disposable domains + admin block list."""
-    domain = email.rsplit('@', 1)[-1].lower() if '@' in (email or '') else ''
-    if domain in _DISPOSABLE_EMAIL_DOMAINS:
+    if _is_disposable_domain(email):
         return True
     try:
         import growth
@@ -1792,22 +1800,22 @@ def update_profile():
             if public_display_name.lower().strip() in _blocked:
                 return jsonify({'error': 'This display name is reserved'}), 400
 
-        # Check if email is already taken by another user
+        # Email change: rate-limit first (every attempt counts, so the "in use" answer
+        # can't be used to probe addresses), then format, domain policy, uniqueness.
         _email_changed = email != current_user.email
         if _email_changed:
-            existing = User.query.filter_by(email=email).first()
-            if existing:
-                return jsonify({'error': 'Email already in use'}), 409
-            if not _re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email or ''):
+            from app import check_rate_limit
+            _ok, _ = check_rate_limit(f'user:{current_user.id}', 'auth.email_change',
+                                      max_hits=5, window_seconds=3600)
+            if not _ok:
+                return jsonify({'error': 'Too many email changes. Please try again later.'}), 429
+            if not _EMAIL_RE.fullmatch(email or ''):
                 return jsonify({'error': 'Please enter a valid email address.'}), 400
             if _email_domain_refused(email):
                 return jsonify({'error': 'Please use a different email address.'}), 400
-            # Each change can send a verification email: share the resend limit.
-            from app import check_rate_limit
-            _ok, _ = check_rate_limit(f'user:{current_user.id}', 'auth.resend_verification',
-                                      max_hits=3, window_seconds=3600)
-            if not _ok:
-                return jsonify({'error': 'Too many email changes. Please try again later.'}), 429
+            existing = User.query.filter_by(email=email).first()
+            if existing:
+                return jsonify({'error': 'Email already in use'}), 409
 
         current_user.full_name = full_name
         current_user.email = email

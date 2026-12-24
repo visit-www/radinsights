@@ -187,3 +187,14 @@ def test_reset_email_verification_marks_unverified(app):
         assert growth.needs_email_verification(u) is False
     finally:
         _reset_settings()
+
+
+def test_email_domain_policy_helpers():
+    import auth
+    some = next(iter(auth._DISPOSABLE_EMAIL_DOMAINS))
+    assert auth._is_disposable_domain(f'a@{some}')
+    assert auth._is_disposable_domain(f'a@sub.{some}.')
+    assert not auth._is_disposable_domain('a@example.org')
+    assert auth._EMAIL_RE.fullmatch('first.last+tag@mail.example.co.uk')
+    assert not auth._EMAIL_RE.fullmatch('a@b@example.org')
+    assert not auth._EMAIL_RE.fullmatch('Name <a@example.org>')
