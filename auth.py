@@ -1823,13 +1823,26 @@ def update_profile():
         current_user.full_name = full_name
         current_user.email = email
         current_user.public_display_name = public_display_name if public_display_name else None
+
+        if _email_changed:
+            # A new address is unverified until its own link is clicked. The reset commits in
+            # the same transaction as the email change; if it can't be written while
+            # verification is required, the change is refused rather than left verified.
+            _reset_ok = False
+            try:
+                import growth
+                _reset_ok = growth.reset_email_verification(current_user.id)
+                _required = bool(growth.get_setting('require_email_verification'))
+            except Exception:
+                _required = False
+            if not _reset_ok and _required:
+                db.session.rollback()
+                return jsonify({'error': 'Could not change your email right now. Please try again later.'}), 503
         db.session.commit()
 
         if _email_changed:
-            # A new address is unverified until its own link is clicked.
             try:
                 import growth
-                growth.reset_email_verification(current_user.id)
                 if growth.get_setting('require_email_verification'):
                     _tok = growth.create_verify_token(current_user.id)
                     if _tok:

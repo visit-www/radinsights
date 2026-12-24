@@ -537,10 +537,11 @@ def needs_email_verification(user):
 
 def reset_email_verification(user_id):
     """The user's address changed: mark it unverified again (method 'email') and clear
-    any old token. SAVEPOINT + session commit, like record_signup_source. Never raises."""
+    any old token. SAVEPOINT + session commit, like record_signup_source, so it commits
+    together with the caller's pending email change. Never raises; True if written."""
     try:
         if not user_id or not ensure_growth_tables():
-            return None
+            return False
         db = _db()
         try:
             with db.session.begin_nested():
@@ -555,11 +556,12 @@ def reset_email_verification(user_id):
                         text("INSERT INTO growth_signup_source (user_id, method, created_at) "
                              "VALUES (:u, 'email', :t)"), {'u': int(user_id), 't': datetime.utcnow()})
             db.session.commit()
+            return True
         except Exception as e:
             logger.warning('[growth] reset_email_verification write failed: %s', e)
     except Exception as e:
         logger.warning('[growth] reset_email_verification failed: %s', e)
-    return None
+    return False
 
 
 def create_verify_token(user_id):

@@ -1389,7 +1389,8 @@ def _build_backup_data():
             with db.session.begin_nested():
                 _rows = db.session.execute(_gtext(f'SELECT * FROM {_gt}')).mappings().all()
             backup_data['growth_tables'][_gt] = [
-                {k: (v.isoformat() if hasattr(v, 'isoformat') else v) for k, v in dict(r).items()}
+                {k: (v.isoformat() if hasattr(v, 'isoformat') else v) for k, v in dict(r).items()
+                 if k != 'verify_token'}  # live verification links never leave the database
                 for r in _rows]
         except Exception:
             backup_data['growth_tables'][_gt] = []
