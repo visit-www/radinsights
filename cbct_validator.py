@@ -470,6 +470,387 @@ def check_measurements(text, is_output=False):
 
 
 # ---------------------------------------------------------------------------
+# Check 7 — implant planning (active only for implant cases)
+#
+#   7a  site-facing direction: a finding on a neighbouring tooth's surface
+#       that does not face the edentulous site            -> 'direction' chip
+#   7b  measurement plausibility: labelled mm values outside a plausible
+#       range, or a decimal slip (e.g. 103 mm)            -> 'consistency' chip
+#   7c  arithmetic across the report: foramen distances vs MD space
+#       (soft warning); ridge width vs implant diameter, length vs height
+#       to the canal, foramen within the site             -> advisories
+#
+# Advisory issues carry 'advisory': True and no chip. apply_validation sends
+# them to parsed['insights']['must_check'] (the "check before signing" list)
+# and parsed['validator_advisories'] — never into report_text.
+# Numbers are never edited or invented: a chip offers the trainee's value and
+# a digit-free re-measure blank.
+# ---------------------------------------------------------------------------
+
+try:  # one implant trigger shared with the framework selector (pure module)
+    from cbct_frameworks import _TRIGGERS as _FW_TRIGGERS
+    _IMPLANT_CQ = re.compile(_FW_TRIGGERS['implant'], re.IGNORECASE)
+except Exception:  # pragma: no cover - fallback mirrors cbct_frameworks
+    _IMPLANT_CQ = re.compile(r'\b(implants?|ridge|bone (?:height|width|volume)|graft\w*|augment\w*|'
+                             r'edentulous|socket)\b', re.IGNORECASE)
+# In report text 'socket'/'ridge' also appear in extraction reports, so the
+# text alone must carry a stronger implant-planning signal.
+_IMPLANT_TEXT = re.compile(
+    r'\b(?:implants?|edentulous|bone\s+available|available\s+bone|'
+    r'mesio-?\s?distal\s+(?:space|span|gap|extent\s+of\s+(?:the\s+)?(?:available\s+)?bone)|'
+    r'bucco-?\s?(?:lingual|palatal)\s+(?:width|dimension)\s+(?:at|of)\s+(?:the\s+)?(?:alveolar\s+)?(?:crest|ridge))\b',
+    re.IGNORECASE)
+
+
+def is_implant_context(text, clinical_question=''):
+    return bool(_IMPLANT_CQ.search(clinical_question or '') or _IMPLANT_TEXT.search(text or ''))
+
+
+_SITE_DECL = [
+    re.compile(r'(' + _TOOTH_PAT + r')\s+(?:implant\s+)?(?:site|space|ridge|gap|socket)\b', re.IGNORECASE),
+    re.compile(r'(' + _TOOTH_PAT + r')\s+edentulous\b', re.IGNORECASE),
+    re.compile(r'\b(?:edentulous|implant|missing|absent)\s+(?:(?:site|space|region|area|ridge|span|gap|socket)\s+)?'
+               r'(?:(?:of|at|in)\s+)?(?:the\s+)?(' + _TOOTH_PAT + r')', re.IGNORECASE),
+    re.compile(r'\b(?:site|space|socket|ridge|gap)\s+(?:of|at)\s+(?:the\s+)?(?:missing\s+|absent\s+)?('
+               + _TOOTH_PAT + r')', re.IGNORECASE),
+    re.compile(r'(' + _TOOTH_PAT + r')\s+(?:is|are)\s+(?:absent|missing)', re.IGNORECASE),
+]
+_TOOTH_HEADING = re.compile(r'^\s*(?:the\s+)?' + _TOOTH_PAT + r'[^.\n]{0,25}?:', re.IGNORECASE)
+
+
+def _site_teeth(line):
+    out = {}
+    for rx in _SITE_DECL:
+        for m in rx.finditer(line or ''):
+            for t in find_teeth(m.group(1)):
+                out.setdefault(t.key(), t)
+    return list(out.values())
+
+
+def _site_blocks(text):
+    """Paragraphs describing an implant site: from a line that declares a site
+    to the next site declaration, a new tooth heading, or a blank line (a bare
+    'LR5 site:' heading carries over a blank line)."""
+    blocks, cur = [], None
+    for line in (text or '').split('\n'):
+        if not line.strip():
+            if cur and len(cur['text'].strip()) > 40:
+                blocks.append(cur)
+                cur = None
+            continue
+        sites = _site_teeth(line)
+        if sites:
+            if cur:
+                blocks.append(cur)
+            cur = {'text': line, 'sites': sites}
+        elif _TOOTH_HEADING.match(line):
+            if cur:
+                blocks.append(cur)
+            cur = None
+        elif cur:
+            cur['text'] += '\n' + line
+    if cur:
+        blocks.append(cur)
+    # Single-site report: every paragraph describes that site (reports split the
+    # site into headed paragraphs — 'Neighbouring teeth:', 'Comment:' — that never
+    # repeat the site tooth), so the whole report is the site's block.
+    keys = {s.key() for b in blocks for s in b['sites']}
+    if len(keys) == 1:
+        return [{'text': text, 'sites': blocks[0]['sites']}]
+    return blocks
+
+
+def _arch_x(t):
+    return (t.pos - 0.5) * (-1 if t.side == 'right' else 1)
+
+
+def _adjacent(a, b):
+    return a.jaw == b.jaw and a.deciduous == b.deciduous and abs(_arch_x(a) - _arch_x(b)) == 1
+
+
+_SURF_NOUN = (r'(?:aspect|surface|side|margin|lamina\s+dura|alveolar\s+(?:crest|bone)|crest|bone|'
+              r'cortex|cortical\s+plate|PDL|periodontal\s+ligament|interdental\s+bone|septum|contact)')
+# "distal to the LR6", "distal aspect of LR6"
+_SURF_BEFORE = re.compile(r'\b(mesial|distal)(?:ly)?\s+(?:' + _SURF_NOUN + r'\s+)?(?:to|of|from)\s+(?:the\s+)?('
+                          + _TOOTH_PAT + r')', re.IGNORECASE)
+# "the LR6's distal aspect", "LR6 distal surface"
+_SURF_AFTER = re.compile(r'(' + _TOOTH_PAT + r")(?:'s)?\s+(mesial|distal)\s+" + _SURF_NOUN, re.IGNORECASE)
+# The sentence is about the neighbour tooth itself, or about a landmark whose
+# position need not face the site.
+_TOOTH_OWN = re.compile(r'\b(?:caries|carious|restor\w*|crown\w*|filling|amalgam|composite|root\s+canal|'
+                        r'endodont\w*|root[- ]fill\w*|periapical|apical|apex|furcation)\b', re.IGNORECASE)
+_LANDMARK = re.compile(r'\b(?:foramen|canal|loop|nerve|IDC|IAN|IDN)\b', re.IGNORECASE)
+
+
+def check_site_facing(text):
+    issues = []
+    for blk in _site_blocks(text):
+        sites = blk['sites']
+        site_keys = {s.key() for s in sites}
+        for sent in split_sentences(blk['text']):
+            if _TOOTH_OWN.search(sent) or _LANDMARK.search(sent):
+                continue
+            teeth = find_teeth(sent)
+            hits = [(m, m.group(1), m.start(2), m.group(2)) for m in _SURF_BEFORE.finditer(sent)]
+            hits += [(m, m.group(2), m.start(1), m.group(1)) for m in _SURF_AFTER.finditer(sent)]
+            for m, dir_word, tpos, ttext in hits:
+                n = next((t for t in teeth if t.start == tpos), None)
+                if n is None or n.key() in site_keys:
+                    continue
+                # Tooth already named earlier in the sentence: it is the subject.
+                if any(t.key() == n.key() and t.start < m.start() for t in teeth):
+                    continue
+                adj = [s for s in sites if _adjacent(n, s)]
+                dirs = {relation(n, s) for s in adj}
+                if len(dirs) != 1:
+                    continue
+                facing = dirs.pop()
+                if dir_word.lower() == facing:
+                    continue
+                span = m.group(0)
+                site = ', '.join(s.label for s in adj)
+                issues.append({
+                    'class': 'direction', 'subtype': 'site_facing', 'sentence': sent, 'span': span,
+                    'message': (f"Site direction check: '{span}' is in the description of the {site} "
+                                f"site, but the {dir_word.lower()} surface of {n.label} faces away from "
+                                f"that site — the surface facing it is the {facing} of {n.label}. "
+                                f"Check which side of {n.label} the finding lies."),
+                    'options': [_swap_dir_in_span(span, dir_word)],
+                    'subject': site, 'target': n.label,
+                })
+    return issues
+
+
+# Labelled implant measurements. Priority order resolves overlaps
+# ('vertical bone loss' is a defect, not a height).
+_MEAS_LABELS = [
+    ('defect', r'bone\s+(?:loss|resorption)|resorption|(?:periodontal|intra-?bony|infra-?bony|crestal|vertical)'
+               r'\s+(?:bony\s+)?defect|attachment\s+loss|(?:below|from)\s+(?:the\s+)?CEJ'),
+    ('foramen', r'mental\s+foramen'),
+    ('cortical', r'cortical\s+(?:plate|bone|thickness|width)|cortex'),
+    ('vertical', r'vertical(?:\s+(?:bone|height|dimension|available))+|bone\s+height|'
+                 r'height\s+of\s+(?:the\s+)?(?:available\s+|residual\s+|alveolar\s+)?bone|'
+                 r'(?:residual|available)\s+bone\s+height'),
+    ('bl', r'bucco-?\s?(?:lingual|palatal)(?:ly)?|(?-i:\bB[LP]\b)|(?:ridge|crestal|alveolar)\s+width|'
+           r'width\s+(?:at|of)\s+(?:the\s+)?(?:alveolar\s+)?(?:crest|ridge)'),
+    ('md', r'mesio-?\s?distal(?:ly)?|(?-i:\bMD\b)|(?:edentulous|inter-?dental)\s+(?:space|span|gap)|'
+           r'gap\s+(?:width|length)'),
+]
+_MEAS_RX = [(k, re.compile(r'\b(?:' + p + r')', re.IGNORECASE)) for k, p in _MEAS_LABELS]
+_MEAS_RANGE = {
+    'md': (4, 16, 'mesiodistal space'),
+    'bl': (1.5, 16, 'buccolingual crest width'),
+    'vertical': (2, 35, 'vertical bone height'),
+    'cortical': (0.2, 5, 'cortical plate thickness'),
+    'defect': (0, 12, 'bone loss depth'),
+    'foramen': (0, 25, 'mental foramen distance'),
+    'implant_d': (2.5, 7, 'implant diameter'),
+    'implant_l': (4, 18, 'implant length'),
+}
+_MM_VAL = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*mm\b')
+_IMPLANT_SENT = re.compile(r'\b(?:implant\w*|simulat\w*|fixture)\b', re.IGNORECASE)
+_IMPLANT_DIM = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*(?:mm\s*)?[x×]\s*(\d+(?:\.\d+)?)\s*mm\b')
+_IMPLANT_D1 = re.compile(r'\bdiameter\s+(?:of\s+)?(?:approximately\s+)?(\d+(?:\.\d+)?)\s*mm\b|'
+                         r'(?<![\d.])(\d+(?:\.\d+)?)\s*mm\s+(?:in\s+)?(?:diameter|wide)\b', re.IGNORECASE)
+_IMPLANT_L1 = re.compile(r'\blength\s+(?:of\s+)?(?:approximately\s+)?(\d+(?:\.\d+)?)\s*mm\b|'
+                         r'(?<![\d.])(\d+(?:\.\d+)?)\s*mm\s+(?:in\s+)?(?:length|long)\b', re.IGNORECASE)
+_FOR_DIST = re.compile(
+    r'(?<![\d.])(\d+(?:\.\d+)?)\s*mm\s+(?:(mesial|distal|anterior|posterior)(?:ly)?\s+)?(?:to|of|from)\s+'
+    r'(?:the\s+)?(?:(?:mesial|distal)\s+)?(?:' + _SURF_NOUN + r'\s+)?(?:of\s+)?(?:the\s+)?(' + _TOOTH_PAT + r')',
+    re.IGNORECASE)
+_TO_CANAL = re.compile(r'\b(?:canal|foramen|IDC|IAN|IDN|nerve|loop)\b', re.IGNORECASE)
+
+
+def _g(v):
+    return '%g' % v
+
+
+def _sentence_measures(sent):
+    """(kind, value, span, offset) for each labelled mm value in one sentence,
+    plus implant simulations (D, L, span, offset)."""
+    meas, implants, used = [], [], []
+    if _IMPLANT_SENT.search(sent):
+        for m in _IMPLANT_DIM.finditer(sent):
+            implants.append({'d': float(m.group(1)), 'l': float(m.group(2)),
+                             'span': m.group(0), 'offset': m.start()})
+            used.append((m.start(), m.end()))
+        if not implants:
+            d = _IMPLANT_D1.search(sent)
+            ln = _IMPLANT_L1.search(sent)
+            if d or ln:
+                implants.append({'d': float(d.group(1) or d.group(2)) if d else None,
+                                 'l': float(ln.group(1) or ln.group(2)) if ln else None,
+                                 'span': None, 'offset': -1})
+                for mm in (d, ln):
+                    if mm:
+                        meas.append(('implant_d' if mm is d else 'implant_l',
+                                     float(mm.group(1) or mm.group(2)),
+                                     _MM_VAL.search(mm.group(0)).group(0),
+                                     mm.start() + _MM_VAL.search(mm.group(0)).start()))
+                        used.append((mm.start(), mm.end()))
+    labels = []
+    for kind, rx in _MEAS_RX:
+        for m in rx.finditer(sent):
+            if any(not (m.end() <= a or m.start() >= b) for _, a, b in labels):
+                continue
+            labels.append((kind, m.start(), m.end()))
+    labels.sort(key=lambda x: x[1])
+    for v in _MM_VAL.finditer(sent):
+        if any(a <= v.start() < b for a, b in used) or not _outside_brackets(sent, v.start()):
+            continue
+        before = [lab for lab in labels if lab[2] <= v.start() and v.start() - lab[2] <= 200]
+        if before:
+            kind = before[-1][0]
+        else:
+            after = [lab for lab in labels if lab[1] >= v.end() and lab[1] - v.end() <= 30]
+            if not after:
+                meas.append((None, float(v.group(1)), v.group(0), v.start()))
+                continue
+            kind = after[0][0]
+        meas.append((kind, float(v.group(1)), v.group(0), v.start()))
+    return meas, implants
+
+
+def _plaus_issue(sent, kind, value, span, offset, n_sites=1, implant_span=None):
+    if kind is None:
+        if value < 100:
+            return None
+        lo, hi, name = 0, 99, 'measurement'
+    else:
+        lo, hi, name = _MEAS_RANGE[kind]
+        if kind == 'md':
+            hi *= max(1, n_sites)
+    if lo <= value <= hi:
+        return None
+    slip = value >= 100 or (value > hi and lo <= value / 10 <= hi)
+    why = (' This looks like a decimal point slip.' if slip else '')
+    shown = implant_span or span
+    msg = (f"Measurement plausibility: '{shown}' as a {name} is outside the usual range "
+           f"({_g(lo)}-{_g(hi)} mm).{why} Re-measure on the images; keep the value only if it is right.")
+    return {'class': 'consistency', 'chip': 'measure', 'kind': kind or 'value', 'name': name,
+            'sentence': sent, 'span': shown, 'offset': offset, 'message': msg,
+            'options': [shown, '__ x __ mm' if implant_span else '__ mm']}
+
+
+def check_implant_plausibility(text):
+    issues = []
+    blocks = _site_blocks(text)
+    for sent in split_sentences(text):
+        n_sites = max([len(b['sites']) for b in blocks if sent in b['text']] or [1])
+        meas, implants = _sentence_measures(sent)
+        for kind, value, span, off in meas:
+            iss = _plaus_issue(sent, kind, value, span, off, n_sites)
+            if iss:
+                issues.append(iss)
+        for imp in implants:
+            if imp['span'] is None:
+                continue  # single diameter/length values were checked above
+            for kind, value in (('implant_d', imp['d']), ('implant_l', imp['l'])):
+                iss = _plaus_issue(sent, kind, value, imp['span'], imp['offset'], implant_span=imp['span'])
+                if iss:
+                    issues.append(iss)
+                    break
+    return issues
+
+
+def _block_facts(text):
+    md, bl, vert, foramen, implants = [], [], [], [], []
+    for sent in split_sentences(text):
+        meas, imps = _sentence_measures(sent)
+        implants += imps
+        for kind, value, _span, _off in meas:
+            if kind == 'md':
+                md.append(value)
+            elif kind == 'bl':
+                bl.append(value)
+            elif kind == 'vertical' and _TO_CANAL.search(sent):
+                vert.append(value)
+        if re.search(r'\bmental\s+foramen\b', sent, re.IGNORECASE):
+            for m in _FOR_DIST.finditer(sent):
+                t = find_teeth(m.group(3))[0]
+                d = (m.group(2) or '').lower()
+                foramen.append((float(m.group(1)), _CANON.get(d), t))
+    return {'md': md, 'bl': bl, 'vert': vert, 'foramen': foramen, 'implants': implants}
+
+
+def check_implant_arithmetic(text):
+    issues = []
+    blocks = _site_blocks(text) or [{'text': text or '', 'sites': []}]
+    all_imps = _block_facts(text)['implants']
+    seen = set()
+
+    def add(iss):
+        if iss['message'] not in seen:
+            seen.add(iss['message'])
+            issues.append(iss)
+
+    for blk in blocks:
+        f = _block_facts(blk['text'])
+        sites = blk['sites']
+        site = ('the ' + ', '.join(s.label for s in sites) + ' site') if sites else 'the site'
+        imps = f['implants'] or (all_imps if len(all_imps) == 1 else [])
+        d_vals = [i['d'] for i in imps if i.get('d')]
+        l_vals = [i['l'] for i in imps if i.get('l')]
+        md = f['md'][0] if f['md'] else None
+        # (a)/(d) mental foramen distances to two different teeth vs MD space
+        by_tooth = {}
+        for val, d, t in f['foramen']:
+            by_tooth.setdefault(t.key(), (val, d, t))
+        if md is not None and len(by_tooth) >= 2:
+            (v1, d1, t1), (v2, d2, t2) = list(by_tooth.values())[:2]
+            total = v1 + v2
+            if total > md + 0.05:
+                add({'class': 'consistency', 'span': '', 'sentence': '', 'options': [],
+                     'message': (f"Arithmetic check ({site}): the mental foramen is {_g(v1)} mm from "
+                                 f"{t1.label} and {_g(v2)} mm from {t2.label} (total {_g(total)} mm), "
+                                 f"more than the stated mesiodistal space of {_g(md)} mm — the foramen "
+                                 f"(about 2-4 mm wide) lies between these points. One measurement is "
+                                 f"likely wrong: re-measure.")})
+            elif v1 < md and v2 < md:
+                facing_ok = True
+                for val, d, t in ((v1, d1, t1), (v2, d2, t2)):
+                    adj = [s for s in sites if _adjacent(t, s)]
+                    want = {relation(t, s) for s in adj}
+                    if d and len(want) == 1 and d not in want:
+                        facing_ok = False
+                if facing_ok:
+                    add({'class': 'implant_advisory', 'advisory': True, 'span': '', 'sentence': '',
+                         'options': [],
+                         'message': (f"The mental foramen lies within {site}'s mesiodistal span "
+                                     f"({_g(v1)} mm from {t1.label}, {_g(v2)} mm from {t2.label}; space "
+                                     f"{_g(md)} mm). Say so in the Comment — it limits implant position "
+                                     f"and depth here.")})
+        # (b) narrowest crest width vs simulated diameter + 1.5 mm each side
+        if f['bl'] and d_vals:
+            w, dmax = min(f['bl']), max(d_vals)
+            if w < dmax + 3:
+                add({'class': 'implant_advisory', 'advisory': True, 'span': '', 'sentence': '',
+                     'options': [],
+                     'message': (f"Ridge width ({site}): the narrowest stated crest width ({_g(w)} mm) is "
+                                 f"less than the simulated implant diameter ({_g(dmax)} mm) + 3 mm "
+                                 f"(1.5 mm of bone each side). The ridge may be narrow for this diameter "
+                                 f"at that point — state it in the Comment or review the simulation.")})
+        # (c) implant length vs vertical height to the canal/foramen, 2 mm margin
+        if f['vert'] and l_vals:
+            h, lmax = min(f['vert']), max(l_vals)
+            if lmax > h - 2:
+                add({'class': 'implant_advisory', 'advisory': True, 'span': '', 'sentence': '',
+                     'options': [],
+                     'message': (f"Safety margin ({site}): the simulated implant length ({_g(lmax)} mm) "
+                                 f"leaves less than the 2 mm safety margin above the canal/foramen "
+                                 f"(vertical bone {_g(h)} mm). State the margin in the Comment or review "
+                                 f"the simulation.")})
+    return issues
+
+
+def check_implant(text, clinical_question=''):
+    """All implant-planning checks; [] unless this is an implant case."""
+    if not is_implant_context(text, clinical_question):
+        return []
+    return check_site_facing(text) + check_implant_plausibility(text) + check_implant_arithmetic(text)
+
+
+# ---------------------------------------------------------------------------
 # Orchestration
 # ---------------------------------------------------------------------------
 
@@ -604,6 +985,9 @@ def validate_text(text, clinical_question='', is_output=False):
     issues += check_measurements(text, is_output=is_output)
     if clinical_question:
         issues += check_question_laterality(clinical_question, text)
+    dir_spans = {i['span'] for i in issues if i['class'] == 'direction'}
+    issues += [i for i in check_implant(text, clinical_question)
+               if not (i['class'] == 'direction' and i['span'] in dir_spans)]
     return issues
 
 
@@ -648,6 +1032,34 @@ def _chip(report, fill_ins, iss):
 
 
 _COURTESY_RE = re.compile(r'\[Thank you for referring[^\]\n]*\]\s*\n?', re.IGNORECASE)
+
+
+def _chip_measure(report, fill_ins, iss):
+    """Plausibility chip for one implausible value: the value (in its own
+    sentence) becomes a digit-free placeholder; options keep the trainee's
+    value or give a blank to re-measure. The number is never edited."""
+    sent, span = iss.get('sentence') or '', iss['span']
+    i = report.find(sent) if sent else -1
+    while i >= 0 and not _outside_brackets(report, i):
+        i = report.find(sent, i + 1)
+    if i < 0:
+        return report
+    pos = i + iss['offset']
+    if report[pos:pos + len(span)] != span:
+        return report
+    base = '[check ' + iss['name'] + ' __ mm'
+    taken = set(fi.get('placeholder') for fi in fill_ins if isinstance(fi, dict))
+    ph, n = base + ']', 0
+    while ph in taken or ph in report:
+        n += 1
+        ph = base + ' (' + 'bcdefghijklmnop'[min(n - 1, 14)] + ')]'
+    fill_ins.append({
+        'placeholder': ph, 'label': 'Check measurement', 'type': 'options',
+        'options': list(iss['options']),
+        'hint': iss['message'] + ' The first option keeps your value; the second leaves a blank '
+                'to fill after re-measuring.',
+    })
+    return report[:pos] + ph + report[pos + len(span):]
 
 
 def _courtesy_below_referral(head, rest):
@@ -724,7 +1136,10 @@ def apply_validation(parsed, draft='', clinical_question=''):
 
     Adds visible soft warnings, turns surviving impossible phrases into options
     fill-ins, auto-corrects closed-table classification errors in report_text,
-    and guarantees every placeholder has a chip. Returns the list of issues.
+    and guarantees every placeholder has a chip. Implant advisories (issues
+    with 'advisory': True — no chip, nothing in report_text) are appended to
+    parsed['insights']['must_check'] and listed in parsed['validator_advisories'].
+    Returns the list of issues.
     """
     full_report = parsed.get('report_text') or ''
     report_head, report = split_referral(full_report)
@@ -741,6 +1156,12 @@ def apply_validation(parsed, draft='', clinical_question=''):
             seen_msgs.add(msg)
             warnings.append(msg)
 
+    advisories = []
+
+    def advise(msg):
+        if msg not in advisories:
+            advisories.append(msg)
+
     report = blank_placeholder_numbers(report, fill_ins)
     out_issues = validate_text(report, clinical_question, is_output=True) if report else []
     draft_issues = validate_text(draft, clinical_question) if draft else []
@@ -748,6 +1169,13 @@ def apply_validation(parsed, draft='', clinical_question=''):
 
     for iss in out_issues:
         all_issues.append(iss)
+        if iss.get('advisory'):
+            advise(iss['message'])
+            continue
+        if iss.get('chip') == 'measure':
+            report = _chip_measure(report, fill_ins, iss)
+            warn(iss['message'])
+            continue
         if iss['class'] == 'classification' and iss.get('fixed_sentence') and iss['span'] in report:
             report = report.replace(iss['span'], iss['fixed_sentence'], 1)
             corrections.append({'original': iss['span'], 'suggested': iss['fixed_sentence'],
@@ -761,6 +1189,15 @@ def apply_validation(parsed, draft='', clinical_question=''):
         if (iss['class'], iss['span']) in out_spans:
             continue
         all_issues.append(iss)
+        if iss.get('advisory'):
+            advise(iss['message'])
+            continue
+        if iss.get('chip') == 'measure':
+            before = report
+            report = _chip_measure(report, fill_ins, iss)
+            warn(iss['message'] if report != before else
+                 iss['message'] + ' (This was in your draft — confirm the value in the final report.)')
+            continue
         # The AI may split the sentence so the output alone no longer shows the
         # error (e.g. tooth in the previous sentence) — if the draft's wrong
         # phrase survives verbatim, still give it a chip.
@@ -808,6 +1245,16 @@ def apply_validation(parsed, draft='', clinical_question=''):
     parsed['fill_ins'] = fill_ins
     parsed['corrections'] = corrections
     parsed['soft_warnings'] = warnings
+    # Implant advisories (no chip) join the "check before signing" list.
+    if advisories:
+        ins = parsed.get('insights')
+        if not isinstance(ins, dict):
+            ins = parsed['insights'] = {}
+        mc = ins.get('must_check')
+        mc = list(mc) if isinstance(mc, list) else []
+        mc += [a for a in advisories if a not in mc]
+        ins['must_check'] = mc
+        parsed['validator_advisories'] = advisories
     _ensure_orphan_fill_ins(parsed)
     parsed['validator_issues'] = [{'class': i['class'], 'message': i['message']} for i in all_issues]
     return all_issues

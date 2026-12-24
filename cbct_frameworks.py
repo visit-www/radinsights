@@ -114,19 +114,53 @@ SINUS = (
 )
 
 IMPLANT = (
-    "IMPLANT PLANNING (UK house style): describe each planned site — healing of the socket/site "
-    "(bone infill, residual socket outline), retained roots or residual odontogenic disease, graft "
-    "or augmentation material, ridge form and angulation, relative bone quality/cortication; the "
-    "limiting vital structures — ID canal (including anterior loop) and mental foramen in the "
-    "posterior mandible, incisive canal anteriorly, antral floor with septa and lateral-wall vessels "
-    "in the posterior maxilla, nasopalatine canal and nasal floor anteriorly; antral mucosa if "
-    "posterior maxilla; apical status of the teeth adjacent to the site. In house style, estimate "
-    "measurements are SHOWN ON THE IMAGES and the implant-planning disclaimers are included — do "
-    "NOT add measurement placeholders to the prose unless the referrer explicitly asked for numbers "
-    "in the report. Final measurements along the insertion axis are the surgeon's responsibility. "
-    "For several sites, a short heading per site or quadrant is acceptable. If the trainee gave "
-    "measurements, keep them with their axis labels; ridge height/width belong on the "
-    "cross-sectional (bucco-lingual) reconstruction, not the panoramic one (hint method only)."
+    "IMPLANT PLANNING (UK house style) — the REQUIRED per-site structure. Write one block per "
+    "planned site (a short site heading if several), in this order. Each item the trainee stated "
+    "is reported as stated; each item they did NOT state is a labelled blank (see the head of "
+    "this block).\n"
+    "  1. HEALING: bone infill, residual socket outline, retained root / residual odontogenic "
+    "disease, graft or augmentation material.\n"
+    "  2. MESIODISTAL (MD) SPACE between the neighbouring teeth at THREE levels: alveolar crest, "
+    "mid-root and the subocclusal / cervical level, lamina dura to lamina dura (or root surface to "
+    "root surface), on the axial or panoramic-curve reconstruction parallel to the occlusal "
+    "plane; plus whether the neighbouring roots converge or tip into the site.\n"
+    "  3. BUCCOLINGUAL (BL) RIDGE WIDTH on the cross-sectional (bucco-lingual) reconstruction: at "
+    "the crest at the mesial, central and distal points of the site (taper), and a few mm "
+    "below the crest. Never from the panoramic reconstruction.\n"
+    "  4. VERTICAL BONE HEIGHT on the cross-section, crest to the limiting structure: posterior "
+    "mandible, the superior margin of the ID canal, and also the superior margin of the mental "
+    "foramen if it lies within or near the site; posterior maxilla, the antral floor; anterior, "
+    "the nasal floor / incisive canal.\n"
+    "  5. CORTICAL PLATES: buccal and lingual (palatal) plate thickness; cancellous bone density "
+    "described qualitatively only (no HU on CBCT).\n"
+    "  6. RIDGE FORM AND ANGULATION: lingual concavity / submandibular fossa undercut in the "
+    "posterior mandible (lingual perforation risk); buccal concavity in the maxilla.\n"
+    "  7. VITAL STRUCTURES: ID canal course, calibre and cortication; mental foramen, its distance "
+    "from the lamina dura of EACH neighbouring tooth and an explicit statement whether it lies "
+    "WITHIN the site's mesiodistal span; anterior loop (present / not identified, its length if "
+    "present); accessory mental foramina; incisive canal and lingual foramina anteriorly; antral "
+    "floor, septa, lateral-wall vessels and antral mucosa posteriorly; nasopalatine canal "
+    "anteriorly.\n"
+    "  8. NEIGHBOURING TEETH: periapical status AND periodontal bone level of each; a vertical "
+    "defect is described on the surface FACING the site, with its depth from the CEJ.\n"
+    "  9. RESTORATIVE SPACE: interarch space to the opposing dentition if it is in the FOV (else "
+    "state it cannot be assessed on this volume); reconcile the crown size the referrer requests "
+    "with the measured MD space (e.g. a molar-width crown requested for a premolar-width gap -> "
+    "hedged must_check).\n"
+    "  10. IMPLANT SIMULATION, only if the trainee states one (diameter x length): test the fit "
+    "against the stated numbers. Needed: at least 1.5 mm bone buccal AND lingual at the narrowest "
+    "crest width (width >= diameter + 3 mm), at least 1.5 mm to each neighbouring root (MD space "
+    ">= diameter + 3 mm), and length at least 2 mm short of the ID canal / foramen superior "
+    "margin. A shortfall -> a hedged 'consistency' correction or must_check naming the margin "
+    "that is short. Never prescribe or suggest an implant size.\n"
+    "  11. 'Comment:' is REQUIRED and answers the referral directly (e.g. depth and space): "
+    "restate the stated MD, BL and height figures (a figure still blank is referred to in words, "
+    "e.g. 'the dimensions given above', never as a second blank), the limiting structure, and "
+    "the risks the stated findings support (mental foramen within the site; lingual undercut; "
+    "vertical defect on a neighbour; antral proximity), hedged. Then both implant disclaimers "
+    "verbatim. Final measurements along the insertion axis are the surgeon's.\n"
+    "  Measurements the trainee gave keep their values and axis labels; if a measurement image "
+    "or key-image caption is referenced, keep it."
 )
 
 ORTHOGNATHIC = (
@@ -212,21 +246,80 @@ def select_frameworks(clinical_question='', draft=''):
     return ordered[:MAX_FRAMEWORKS]
 
 
+_IMPLANT_PLANNING_RE = re.compile(r'\b(?:pre-?\s?)?implants?\b', re.IGNORECASE)
+_EDENTULOUS_SITE_RE = re.compile(
+    r'\b(?:edentulous|edentulism)\b|\b(?:UR|UL|LR|LL)\s?[1-8]\s+(?:site|space|gap|region|ridge)\b|'
+    r'\b(?:UR|UL|LR|LL)\s?[1-8]\s+(?:is\s+)?(?:absent|missing)\b', re.IGNORECASE)
+_PLANNING_MEASURE_RE = re.compile(
+    r'\b(?:bucco-?lingual|bucco-?palatal|mesio-?distal|ridge (?:width|height)|bone (?:height|width|available)|'
+    r'vertical (?:bone|height)|available bone)\b', re.IGNORECASE)
+
+
+def implant_planning_mode(clinical_question='', draft=''):
+    """Implant completion mode: the implant framework is selected AND the case is
+    actually for implant planning: the word 'implant' in the question or draft, OR an
+    edentulous/absent-tooth site described with ridge-planning measurements.
+    'socket', 'ridge' or 'graft' alone (e.g. in a third-molar or lesion draft) does
+    not switch it on."""
+    keys = select_frameworks(clinical_question, draft)
+    if 'implant' not in keys:
+        return False
+    text = (clinical_question or '') + '\n' + (draft or '')
+    if _IMPLANT_PLANNING_RE.search(text):
+        return True
+    # No word 'implant' (e.g. no referral question and the draft never names it):
+    # an edentulous / absent-tooth SITE described with ridge-planning measurements
+    # is an implant work-up — unless the case is about an impacted or ectopic tooth.
+    if keys and set(keys) & {'third_molar', 'canine', 'supernumerary'}:
+        return False
+    return bool(_EDENTULOUS_SITE_RE.search(text) and _PLANNING_MEASURE_RE.search(text))
+
+
 def framework_section(clinical_question='', draft=''):
     """Text block for the user prompt: the frameworks that apply to this case, or a note."""
     keys = select_frameworks(clinical_question, draft)
     if not keys:
         return ("CASE-TYPE FRAMEWORK FOR THIS CASE: none recognised — apply the general rules; "
                 "leave review.surgeon_checklist empty.\n")
+    implant_mode = implant_planning_mode(clinical_question, draft)
     body = "\n\n".join(FRAMEWORKS[k] for k in keys)
     where = ("review.surgeon_checklist" if 'surgical' in keys
              else "review.must_check (short questions)")
-    head = ("CASE-TYPE FRAMEWORK(S) FOR THIS CASE — a REVIEWER'S CHECKLIST, NOT A REPORT TEMPLATE.\n"
-            "Use it to judge the draft. Items the draft already covers: report them in house style. "
-            "Items the draft does NOT mention: ask about them in " + where + " — do NOT write them "
-            "into report_text and do NOT add placeholders for them. The ONLY exception is a "
-            "measurement or observation that the referral question explicitly asks for — so when "
-            "there is NO referral question, add NO placeholders at all (only the two accept/remove "
-            "lines). Never describe a tooth, site or structure the trainee did not mention.\n\n")
+    others = " for the OTHER frameworks below" if implant_mode and len(keys) > 1 else ""
+    head = ("CASE-TYPE FRAMEWORK(S) FOR THIS CASE — a REVIEWER'S CHECKLIST, NOT A REPORT TEMPLATE"
+            + (" (except IMPLANT PLANNING, see below)" if implant_mode else "") + ".\n"
+            "Use it to judge the draft. Items the draft already covers: report them in house style.")
+    if not implant_mode or len(keys) > 1:
+        head += (" Items the draft does NOT mention" + others + ": ask about them in " + where +
+                 " — do NOT write them into report_text and do NOT add placeholders for them. The "
+                 "ONLY exception is a measurement or observation that the referral question "
+                 "explicitly asks for (an adequacy question such as 'enough space / width / "
+                 "height / depth', 'can an implant be placed' counts as asking for the "
+                 "measurements)")
+        head += (".\n" if implant_mode else
+                 " — so when there is NO referral question, add NO placeholders at all (only the "
+                 "two accept/remove lines).\n")
+    else:
+        head += "\n"
+    if implant_mode:
+        head += (
+            "IMPLANT PLANNING COMPLETION MODE (overrides the questions-only rule and applies even "
+            "with no referral question): the implant report must be complete. Build each site "
+            "in the IMPLANT order below. Every item the draft does not state goes INTO "
+            "report_text as a definite blank, never as a must_check question: a measurement as "
+            "a digit-free blank carrying its own words, e.g. '[__ mm MD at crest]', '[__ mm BL "
+            "central crest]', '[__ mm height to canal]' (no digits in the label; describe levels "
+            "in words; every blank in the report a UNIQUE string, add the site if there are "
+            "several sites); a categorical item as an 'options' blank listing each possible "
+            "state (e.g. present / not identified; within / outside the site), never "
+            "pre-chosen. Each blank gets a matching fill_in whose hint teaches the method: "
+            "reconstruction/plane, the two landmarks, the axis label, the common pitfall, never "
+            "a value. Blanks are not findings: never write a value, state or normal statement "
+            "the trainee did not give. A structure outside the FOV or not relevant to this jaw "
+            "region is omitted, not blanked (antrum items only in the maxilla; ID canal and "
+            "mental foramen only in the mandible). Plausibility and arithmetic checks on the "
+            "trainee's numbers follow VERIFICATION PASS class 6.\n")
+    head += "Never describe a tooth, site or structure the trainee did not mention" + (
+        " (implant checklist blanks excepted).\n\n" if implant_mode else ".\n\n")
     tail = "" if 'surgical' in keys else "\nThis is not a surgical referral: leave review.surgeon_checklist empty.\n"
     return head + body + "\n" + tail

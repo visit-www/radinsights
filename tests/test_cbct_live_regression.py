@@ -64,7 +64,8 @@ CASES = {
         "measuring 12 x 9 mm (AP x SI). LR5 root displaced distally by the lesion. ID canal displaced "
         "inferiorly, cortex intact.",
         ['lr5', 'absent'], False),
-    # control: implant, nothing wrong — must not fill the report with placeholders
+    # control: implant, nothing wrong — implant completion mode adds labelled blanks for the
+    # unstated checklist items (MD/BL/height etc.); each must be unique and have a chip
     'implant_control': (
         "Questions for the Radiologist\nImplant planning UL4 and UL6 sites please.\nFindings\n"
         "UL3-UL7 imaged. UL4, UL5 and UL6 absent. Healed bone UL4 site, socket outline still visible "

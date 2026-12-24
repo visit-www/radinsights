@@ -56,3 +56,50 @@ def test_frameworks_have_no_worked_tooth_examples():
     import re
     for name, text in FRAMEWORKS.items():
         assert not re.search(r'\b(UR|UL|LR|LL)\s?[1-8A-E]\b', text), name
+
+
+def test_implant_planning_mode_puts_blanks_in_report():
+    from cbct_frameworks import implant_planning_mode
+    cq, draft = 'Implant LR5 site, is there good depth and space?', 'LR5 absent, healed site.'
+    assert implant_planning_mode(cq, draft)
+    fs = framework_section(cq, draft)
+    assert 'COMPLETION MODE' in fs and 'do NOT add placeholders' not in fs
+    assert 'SHOWN ON THE IMAGES' not in fs
+
+
+def test_implant_mode_without_referral_question():
+    from cbct_frameworks import implant_planning_mode
+    assert implant_planning_mode('', 'Pre-implant assessment. LL6 absent, healed ridge.')
+
+
+def test_socket_word_alone_is_not_implant_mode():
+    from cbct_frameworks import implant_planning_mode
+    cq, draft = 'LR8 removal, relation to IDC?', 'LR8 mesioangular. Healing socket of LR7.'
+    assert not implant_planning_mode(cq, draft)
+    fs = framework_section(cq, draft)
+    assert 'COMPLETION MODE' not in fs and 'do NOT add placeholders' in fs
+
+
+def test_endo_framework_unchanged_by_implant_mode():
+    fs = framework_section('?missed canal LL6 persistent pain post RCT', 'LL6 root filled')
+    assert 'COMPLETION MODE' not in fs
+    assert 'when there is NO referral question, add NO placeholders' in fs
+
+
+def test_implant_with_other_framework_keeps_questions_for_others():
+    fs = framework_section('Implant UR6 site, also UR8 extraction', 'UR6 absent. UR8 unerupted.')
+    assert 'COMPLETION MODE' in fs and 'for the OTHER frameworks' in fs
+
+
+def test_implant_mode_detected_from_draft_without_the_word_implant():
+    from cbct_frameworks import implant_planning_mode
+    draft = ("LR3-LR6 region imaged. LR5 absent. The edentulous LR5 site shows good bone infill. "
+             "Buccolingual width at the crest 6.4 mm. Vertical bone height above the ID canal 10.3 mm.")
+    assert implant_planning_mode('', draft)
+    assert implant_planning_mode('', "UL6 is missing. Bone height to the antral floor 6 mm, buccopalatal width 7 mm.")
+
+
+def test_implant_mode_off_for_impacted_tooth_with_absent_neighbour():
+    from cbct_frameworks import implant_planning_mode
+    assert not implant_planning_mode('', "UR3 unerupted palatal. UR4 absent. Bone height adequate, buccolingual width noted.")
+    assert not implant_planning_mode('', "LR8 mesioangular, roots contact the ID canal. Healed LR7 socket noted.")

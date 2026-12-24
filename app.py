@@ -736,6 +736,103 @@ def _seed_ajcc_data_if_needed():
         logger.error(f"Error seeding AJCC data: {e}")
 
 
+_CBCT_IMPLANT_CASE_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                       'static', 'data', 'cbct_implant_planning_case.json')
+
+
+def _seed_cbct_implant_planning_case():
+    """One-time seed (Dec 2026): CBCT implant-planning teaching case as a DRAFT Case.
+
+    Idempotent: keyed on case_number from the JSON file (CBCT-IMPL-001). Costs one
+    indexed query per cold start once seeded. The JSON file is only read when the
+    row is missing. After seeding, the DB row is the source of truth (edit in admin).
+    Note: if the admin deletes this case, the next cold start re-creates it; remove
+    this call (or the JSON file) once the case is published.
+    """
+    from models import (Case as _SCase, CaseStatus as _SStatus, FRCRModule as _SMod,
+                        BodyPart as _SBody, AgeGroup as _SAge, Question as _SQ,
+                        Answer as _SA, CaseReferenceImage as _SRef)
+    _case_number = 'CBCT-IMPL-001'
+    try:
+        if _SCase.query.filter_by(case_number=_case_number).first():
+            return
+        if not os.path.exists(_CBCT_IMPLANT_CASE_JSON):
+            return
+        with open(_CBCT_IMPLANT_CASE_JSON, 'r', encoding='utf-8') as _f:
+            _data = json.load(_f)
+        _meta_case = _data.get('case') or {}
+        _disc = dict(_data.get('discussion') or {})
+        _disc['_meta'] = {
+            'provider': 'editorial',
+            'model': 'curated',
+            'generated_at': datetime.utcnow().isoformat(),
+        }
+        _figs = [f for f in (_data.get('figures') or []) if f.get('source_url') and f.get('attribution')]
+        if _figs:
+            try:
+                from ai_pearl_generator import render_reference_images_html
+                _imgs = [{
+                    'url': f.get('thumbnail_url') or f['source_url'],
+                    'title': f.get('title') or 'Figure',
+                    'case_url': f.get('page_url') or f['source_url'],
+                    'license': f.get('license', ''),
+                    'author': f.get('attribution', ''),
+                    'source_domain': f.get('source_domain', ''),
+                } for f in _figs]
+                _imgs_html = ''
+                # render_reference_images_html caps at 5 per card; render in chunks
+                for _i in range(0, len(_imgs), 4):
+                    _chunk = _imgs[_i:_i + 4]
+                    _caps = [f.get('description', '') for f in _figs[_i:_i + 4]]
+                    _imgs_html += render_reference_images_html(_chunk, _caps)
+                if _imgs_html:
+                    _disc['_appended_images_html'] = _imgs_html
+            except Exception as _img_err:
+                logger.warning('CBCT implant case: figure HTML skipped: %s', _img_err)
+
+        _case = _SCase(
+            case_number=_case_number,
+            diagnosis=_meta_case.get('diagnosis') or 'CBCT reporting for dental implant planning',
+            discussion=json.dumps(_disc),
+            module=_SMod[_meta_case.get('module', 'CNS_HEAD_NECK')],
+            body_part=_SBody[_meta_case.get('body_part', 'HEAD_NECK')],
+            age_group=_SAge[_meta_case.get('age_group', 'ADULT')],
+            status=_SStatus.DRAFT,
+        )
+        db.session.add(_case)
+        db.session.flush()
+
+        for _n, _pair in enumerate(_data.get('qa_pairs') or [], start=1):
+            _q = (_pair.get('question') or '').strip()
+            _a = (_pair.get('answer') or '').strip()
+            if not (_q and _a):
+                continue
+            db.session.add(_SQ(case_id=_case.id, question_number=_n, question_text=_q))
+            db.session.add(_SA(case_id=_case.id, answer_number=_n, answer_text=_a))
+
+        _valid_types = ('ct_mri', 'anatomy_diagram', 'concept_diagram')
+        for _order, f in enumerate(_figs):
+            _src = f['source_url']
+            db.session.add(_SRef(
+                case_id=_case.id,
+                source_url=_src[:1000],
+                source_domain=(f.get('source_domain') or 'unknown')[:255],
+                thumbnail_url=(f.get('thumbnail_url') or '')[:500] or None,
+                image_type=f.get('image_type') if f.get('image_type') in _valid_types else 'ct_mri',
+                modality=(f.get('modality') or '')[:50] or None,
+                ai_description=f.get('description') or None,
+                admin_note=('Source page: ' + f['page_url']) if f.get('page_url') else None,
+                license=(f.get('license') or 'CC BY 4.0')[:100],
+                attribution=f['attribution'][:500],
+                display_order=_order,
+            ))
+        db.session.commit()
+        logger.info('Seeded CBCT implant-planning teaching case %s as DRAFT (id=%s)', _case_number, _case.id)
+    except Exception as _seed_err:
+        db.session.rollback()
+        logger.warning('CBCT implant-planning case seed skipped: %s', _seed_err)
+
+
 def _migrate_reporting_templates_if_needed():
     """One-time migration: copy rows from legacy reporting_template to new tables.
     Idempotent — only runs if new tables are empty AND old table has data.
@@ -2335,6 +2432,10 @@ match specific statistical claims to paper abstracts.</p>
         except Exception as _del_err:
             db.session.rollback()
             logger.warning('Obsolete contrast protocol cleanup skipped: %s', _del_err)
+
+        # -- One-time seed: CBCT implant-planning teaching case (DRAFT, Dec 2026) --
+        if 'case' in _table_names:
+            _seed_cbct_implant_planning_case()
 
     except Exception as e:
         logger.error(f"Error initializing database: {e}")

@@ -74,7 +74,24 @@
                 <h5 class="mb-3"><i class="fas fa-comments me-2" style="color:#5E899E;"></i>Discussion</h5>
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
+                        {% if discussion_html.strip().startswith('{') %}
+                        {# Structured JSON discussion — rendered client-side (CLAUDE.md: JSON in DB, HTML on frontend) #}
+                        <div id="publicJsonDiscussion"></div>
+                        <script type="application/json" id="publicJsonDiscussionData">{{ discussion_html | tojson }}</script>
+                        <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            var el = document.getElementById('publicJsonDiscussion');
+                            var raw = JSON.parse(document.getElementById('publicJsonDiscussionData').textContent);
+                            if (window.JsonContentRenderer && JsonContentRenderer.isJson(raw)) {
+                                JsonContentRenderer.renderInto(el, JSON.parse(raw));
+                            } else {
+                                el.textContent = '';
+                            }
+                        });
+                        </script>
+                        {% else %}
                         {{ discussion_html | safe }}
+                        {% endif %}
                     </div>
                 </div>
             </div>

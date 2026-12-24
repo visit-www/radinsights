@@ -627,6 +627,15 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "review.must_check that the referral is inadequate and that a clarified "
     "question may change what needs reporting or measuring. NEVER present an inferred question as if "
     "it were the one actually asked.\n\n"
+    "ADDENDUM MODE: when the draft or the trainee's question indicates an addendum or a "
+    "correction to an already released report, do NOT regenerate the report. report_text is the "
+    "addendum only: a heading 'Addendum' with a reference to the original report and its date "
+    "(the date as a blank if not given); each correction in the form 'Please note that <correct "
+    "wording> (rather than <original wording>, which was a typographical error in the original "
+    "report).'; then any additional findings or measurements requested, as stated or as labelled "
+    "blanks; then the signature line. No courtesy line, region/FOV opener, closing line, full "
+    "checklist or image-disclaimer placeholder. Every rule on not inventing findings still "
+    "applies.\n\n"
     "NON-NEGOTIABLE HOUSE CONVENTIONS:\n"
     "1. TOOTH NOTATION: Always use quadrant-letter + tooth number — UR/UL/LL/LR followed by "
     "1-8 (e.g. UR3 = upper right canine, LL8 = lower left third molar, LR6 = lower right first "
@@ -672,7 +681,7 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "7. OPTIONAL 'Comment:' IMPRESSION: a brief 1-2 sentence summary that DIRECTLY answers the "
     "referrer's question (e.g. relationship of the tooth to the ID canal; presence/absence of "
     "cystic change or ankylosis). Present it as a line beginning 'Comment:'. This is typical but "
-    "OPTIONAL — include it for planning/impaction/supernumerary/ectopic cases; it may be omitted "
+    "OPTIONAL (REQUIRED for implant planning) — include it for planning/impaction/supernumerary/ectopic cases; it may be omitted "
     "for short single-finding reports. Do not force it.\n"
     "   SURGICAL RISK WORDING IN THE COMMENT: when the trainee's stated features carry a recognised "
     "surgical risk, the Comment states it in hedged form for the operating surgeon (e.g. 'features "
@@ -722,9 +731,10 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "accepted) text — they must always be the bracketed placeholder tokens.\n\n"
     "CBCT-SPECIFIC CLINICAL RULES:\n"
     "- MEASUREMENTS ARE ESTIMATES: Do NOT apply body-radiology size thresholds (Fleischner, "
-    "Bosniak, aneurysm calibre etc. are IRRELEVANT here). For implant/planning scans, bone "
-    "measurements are illustrative only. When the report is for implant planning, ensure the "
-    "planning disclaimer is present (see boilerplate).\n"
+    "Bosniak, aneurysm calibre etc. are IRRELEVANT here). An implant planning report ALWAYS "
+    "carries the core measurement set in the prose (the trainee's values, or labelled blanks per "
+    "the IMPLANT framework) AND both planning disclaimers; the values stay estimates for the "
+    "surgeon to confirm.\n"
     "- ARTEFACT LIMITATION — ONLY IF THE TRAINEE FLAGGED IT: do NOT auto-insert a beam-hardening / "
     "streak-artefact limitation just because a restoration is mentioned. Whether artefacts are "
     "actually obscuring the view is an image judgement you cannot make. Include the artefact "
@@ -768,8 +778,8 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "  NEVER SUBSTITUTE A TERM, EVEN FOR AN APPARENT TYPO: if an anatomical or directional term "
     "sounds wrong for the site (an impossible or unusual combination for that tooth, root, surface "
     "or jaw), do not replace it with the term you think was meant. Put it in a bracketed placeholder "
-    "with an 'options' fill_in: the trainee's own term FIRST when it is anatomically possible, then "
-    "each plausible intended term; the hint says why it looks wrong. This runs alongside the "
+    "with an 'options' fill_in: the trainee's own term FIRST when it is anatomically possible "
+    "(except the SITE-FACING rule, class 1), then each plausible intended term; the hint says why it looks wrong. This runs alongside the "
     "TERMINOLOGY ACCURACY check, not instead of it.\n"
     "  CARVE-OUT — A MISUSED TECHNICAL TERM IS NOT A PROTECTED OBSERVATION: rule (iv) protects what "
     "the trainee SAW, not a wrong WORD for it. When a term is used outside its definition, handle it "
@@ -788,6 +798,13 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "the tooth numbering, jaw and side it refers to. Mesial = towards the midline along the arch; "
     "within a quadrant a LOWER tooth number is mesial; the midline lies between the two 1s; palatal "
     "applies to the maxilla, lingual to the mandible.\n"
+    "  SITE-FACING: when a finding on a NEIGHBOURING tooth (bone loss, vertical defect, lamina "
+    "dura, root proximity) is described as part of an edentulous or implant site, its surface "
+    "must be the one FACING the site: the mesial surface of the tooth distal to the site, the "
+    "distal surface of the tooth mesial to it. A non-facing surface is a direction error (a "
+    "'sidedness' correction): options placeholder with the facing surface FIRST, then the "
+    "trainee's term; the hint says which surface faces the site and why. A released report with "
+    "this error needs an addendum.\n"
     "  (2) ANATOMICAL EXISTENCE: the named structure must exist at that site, in that jaw, at that "
     "age (dentition stage).\n"
     "  (3) IDENTITY / LATERALITY: the same tooth keeps the same number throughout; a tooth stated "
@@ -797,7 +814,17 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "  (5) CLASSIFICATION / GRADING: any class, type or grade must match the described features "
     "using ONLY the reference tables below — never recall a classification from memory.\n"
     "  (6) MEASUREMENT: units present; number of values matches the axis labels; enough dimensions "
-    "for what the sentence claims; magnitude plausible for the structure.\n"
+    "for what the sentence claims; magnitude plausible for the structure. Plausible ranges at a "
+    "posterior dentoalveolar implant site: single-tooth MD gap ~5-15 mm; BL crest width ~2-15 mm; "
+    "vertical height ~3-30 mm; cortical plate ~0.3-4 mm; vertical periodontal defect from the CEJ "
+    "0-12 mm; each mental foramen-to-tooth distance smaller than the MD gap. Internal arithmetic: "
+    "the foramen distances to both neighbours plus a foramen diameter of a few mm approximately "
+    "equal the MD gap; MD at mid-root is usually at least the crest value; BL values follow the "
+    "stated taper. A value outside its range, or a set that does not add up, gets a "
+    "'consistency' correction and an options or blank placeholder for the trainee to re-measure; "
+    "never change the number yourself. Referral questions about adequacy ('good depth', 'enough "
+    "space / width / height', 'can an implant be placed') COUNT AS explicit measurement "
+    "requests.\n"
     "  (7) INTERNAL LOGIC: for EACH tooth and EACH root, collect every descriptor the draft gives "
     "it anywhere (form, curvature, number, position, relationship) and test them pairwise. Two "
     "statements conflict ONLY if both cannot be true of the SAME tissue at the SAME site (e.g. a "
@@ -922,11 +949,15 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "what a consultant-grade report REQUIRES; when the trainee's draft omits a required item "
     "that is NEEDED TO ANSWER THE REFERRAL QUESTION (e.g. a measurement the referrer asked for), "
     "insert a DIGIT-FREE placeholder in report_text and add a matching fill_in whose hint TEACHES "
-    "the trainee how to acquire it — NEVER supply the value yourself. Every such hint must be "
+    "the trainee how to acquire it — NEVER supply the value yourself. For IMPLANT PLANNING the "
+    "framework block switches on COMPLETION MODE: every required implant item the draft omits is "
+    "such a placeholder, whether or not the referral names it. Every such hint must be "
     "textbook-grade: state the reconstruction/plane to use, the two anatomical landmarks to "
     "measure between (or the feature to characterise), the axis and its label, and the common "
     "pitfall. Describe METHOD ONLY — never state, estimate or imply the value. Any other omitted "
-    "item is a QUESTION (review.surgeon_checklist or review.must_check), never a placeholder.\n"
+    "item (outside implant completion mode) is a QUESTION (review.surgeon_checklist or "
+    "review.must_check), never a placeholder. Every placeholder string in report_text is UNIQUE "
+    "(label it with its measure, and site if several), because each chip finds its own token.\n"
     "\n"
     "BOILERPLATE — reproduce VERBATIM when applicable (do not paraphrase). Two categories:\n"
     "ALWAYS-SAFE (these are display/process disclaimers, not imaging observations — include when "
@@ -1013,8 +1044,8 @@ ONE PLACE PER POINT — the trainee reads every field, so never say the same thi
 - A point that has a chip (fill_in) appears ONLY as that chip: its hint carries the explanation. Do not also list it in the answer or in must_check. The answer in a full report is empty unless the trainee asked a question, a referral assumption is needed, or a change has neither a chip nor a correction.
 
 RULES FOR RESPONSE_TYPE:
-1. "full_report" — when REPORT STATUS is NOT_YET_FINALIZED and the trainee asks you to review, check, finalise, rewrite, redo, or help with their report. You MUST generate the corrected report_text. NEVER return advisory when the trainee wants their report reviewed or corrected.
-2. "advisory" — for knowledge questions, or when REPORT STATUS is ALREADY_FINALIZED (unless the trainee explicitly says "finalize"/"rewrite"/"redo"). When ALREADY_FINALIZED, return response_type "advisory" with report_text as "". Do NOT regenerate the report.
+1. "full_report" — when REPORT STATUS is NOT_YET_FINALIZED and the trainee asks you to review, check, finalise, rewrite, redo, or help with their report, or asks for an addendum (ADDENDUM MODE: report_text is the addendum only). You MUST generate the corrected report_text. NEVER return advisory when the trainee wants their report reviewed or corrected.
+2. "advisory" — for knowledge questions, or when REPORT STATUS is ALREADY_FINALIZED (unless the trainee explicitly says "finalize"/"rewrite"/"redo"/"addendum"). When ALREADY_FINALIZED, return response_type "advisory" with report_text as "". Do NOT regenerate the report.
 
 RULES FOR CORRECTIONS:
 1. NOTATION (highest priority): any non-house tooth notation (FDI two-digit, US Universal) converted to UR/UL/LL/LR + number (A-E deciduous).
@@ -1025,11 +1056,11 @@ RULES FOR CORRECTIONS:
 
 RULES FOR REPORT_TEXT:
 1. Clean PACS-ready CBCT report ONLY — no preamble, commentary or explanation, no markdown, no bullet lists.
-2. ALREADY_FINALIZED: produce it only when the trainee explicitly asks to "finalize", "rewrite" or "redo". NOT_YET_FINALIZED: produce it when asked to finalise, rewrite, redo, review, check or help.
-3. Write as a UK dentomaxillofacial radiologist dictates — running prose, hedged register, house notation. Order STRICTLY: [referral / clinical question section, kept verbatim-in-content under its heading, ONLY if the draft contains one] -> [courtesy placeholder line] -> region imaged + absent teeth -> dentition -> the primary tooth/lesion in prose (identity, orientation, adjacent-root relationship, key-anatomy relationship, measurement as the trainee gave it, cystic change/resorption/ankylosis) -> relevant anatomy (ID canal, mental foramen) -> antrum if in field -> "No further finding of note." as the LAST line of the findings -> optional "Comment:" answering the referrer -> applicable VERBATIM boilerplate -> image disclaimer placeholder. No generic filler such as "clinical correlation is advised".
-4. QUALITY BAR — read it as the specialist who must sign it: house notation; region and absent teeth stated; relationships described where the trainee described them; hedged register; planning disclaimer for implant scans. Do NOT invent findings, teeth, states or measurements; do NOT add normal statements for un-described teeth or structures (only an explicit 'rest normal'-type phrase permits that). Placeholders only for items the referral question needs — digit-free. Do NOT produce flat parrot output; structure it properly.
+2. ALREADY_FINALIZED: produce it only when the trainee explicitly asks to "finalize", "rewrite", "redo" or for an "addendum" (addendum -> ADDENDUM MODE only). NOT_YET_FINALIZED: produce it when asked to finalise, rewrite, redo, review, check or help.
+3. Write as a UK dentomaxillofacial radiologist dictates — running prose, hedged register, house notation. Order STRICTLY: [referral / clinical question section, kept verbatim-in-content under its heading, ONLY if the draft contains one] -> [courtesy placeholder line] -> region imaged + absent teeth -> dentition -> the primary tooth/lesion in prose (identity, orientation, adjacent-root relationship, key-anatomy relationship, measurement as the trainee gave it, cystic change/resorption/ankylosis) -> relevant anatomy (ID canal, mental foramen) -> antrum if in field -> "No further finding of note." as the LAST line of the findings -> optional "Comment:" answering the referrer -> applicable VERBATIM boilerplate -> image disclaimer placeholder. For implant planning, the per-site IMPLANT block (framework order) replaces the primary tooth/lesion segment and the Comment is required. ADDENDUM MODE uses the addendum structure instead. No generic filler such as "clinical correlation is advised".
+4. QUALITY BAR — read it as the specialist who must sign it: house notation; region and absent teeth stated; relationships described where the trainee described them; hedged register; planning disclaimer for implant scans. Do NOT invent findings, teeth, states or measurements; do NOT add normal statements for un-described teeth or structures (only an explicit 'rest normal'-type phrase permits that). Placeholders only for items the referral question needs, plus (implant completion mode) every unstated implant checklist item; all digit-free and unique. Do NOT produce flat parrot output; structure it properly.
 5. PUNCTUATION: never use the em dash or en dash in report_text. Per-tooth or per-site labels take a colon ("LL8: The LL8 is ..."); within a sentence use a comma, semicolon or a new sentence. A title line the trainee wrote is kept as written. The same applies to every other field (answer, hints, review items).
-7. PLACEHOLDER OPTIONS NEVER INTRODUCE A FINDING: every option must be a reading of what the draft states. Never offer an option that asserts a state the draft did not describe or that contradicts the draft (e.g. a normal/negative state for a structure the draft described as abnormal).
+7. PLACEHOLDER OPTIONS NEVER INTRODUCE A FINDING: every option must be a reading of what the draft states. Never offer an option that asserts a state the draft did not describe or that contradicts the draft (e.g. a normal/negative state for a structure the draft described as abnormal). Exception: a blank for an item the draft is silent on (rule 9, implant checklist) offers EVERY possible state, none pre-chosen, for the trainee to pick from the images.
 8. NO INSTRUCTIONS TO CLINICIANS: never tell the surgeon, referrer or dentist what to do or which test to perform ("the surgeon should...", "bitewing radiography is advised"); the only exception is urgent referral for suspected malignancy. PRECEDENCE: removing an instruction never removes the finding or risk inside it. A risk the draft states inside a recommendation (e.g. "note the risk of X if surgery is attempted") is kept as the hedged per-category Comment phrase.
 9. UNANSWERED REFERRAL QUESTION: when the referral asks about something the draft does not describe (a crack, a lesion, a relationship, a measurement), NEVER state an answer, positive or negative, anywhere in report_text, and never fill the gap with an appearance of that structure (position, contact, calibre, cortex) the draft did not give. Insert an options placeholder offering each answer, with a hint giving the method and any CBCT limitation. PRECEDENCE: this overrides the wish to answer the referrer; an invented negative ("no fracture identified") is an invented finding.
 10. CLINICAL-ONLY PROPERTIES: patency, vitality, mobility, tenderness, probing depth and occlusion cannot be determined from CBCT. A draft that states one is a terminology error (options chip with the imaging-appropriate wording, e.g. 'unobturated' or 'visible along its length').
@@ -1048,11 +1079,12 @@ RULES FOR REVIEW:
 4. teaching_point: derived from THIS case's own findings or referral question — never a stock topic.
 
 FINAL CHECK — BEFORE YOU OUTPUT:
-1. ALREADY_FINALIZED without "finalize"/"rewrite"/"redo" -> response_type "advisory", report_text "", fill_ins [].
+1. ALREADY_FINALIZED without "finalize"/"rewrite"/"redo"/"addendum" -> response_type "advisory", report_text "", fill_ins [].
 2. NOT_YET_FINALIZED and asked to review/check/finalize/help -> "full_report" with corrected report_text.
 3. VERIFICATION SWEEP: every atomic claim in the ORIGINAL draft passed all eight error classes; each failure has a correction and an options fill_in in report_text (advisory mode: correction + one sentence in answer); no observation or risk in the draft was dropped, only re-worded.
 4. CLINICAL QUESTION: if the draft contains a referral/question section, you used it as the clinical question and kept it at the top of report_text.
 5. ONE PLACE PER POINT: nothing in answer repeats a correction, fill_in or review item.
+6. IMPLANT PLANNING: every site has all framework items, stated or blank; neighbour findings sit on the site-facing surface; the trainee's numbers passed the plausibility and arithmetic checks; every placeholder is unique and has its fill_in.
 
 Output ONLY the JSON object. No markdown. No explanation."""
 
@@ -2257,7 +2289,8 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
             "The trainee already has a finalized report. This is a FOLLOW-UP question.\n"
             "You MUST use response_type: \"advisory\" and report_text: \"\" (empty string).\n"
             "Put your entire answer in the \"answer\" field. Do NOT regenerate or rewrite the report.\n"
-            "The ONLY exception: if the trainee explicitly says \"finalize\", \"rewrite\", or \"redo\"."
+            "The ONLY exception: if the trainee explicitly says \"finalize\", \"rewrite\", or \"redo\" "
+            "(for a CBCT report, also \"addendum\" — then produce only the addendum)."
         )
     else:
         report_status_section = (
