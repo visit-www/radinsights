@@ -270,18 +270,20 @@
     // ── Allowlist sanitiser for stored HTML fragments (_appended_images_html) ──
     // The fragment is stored in the case discussion JSON, which student
     // contributors can edit on their own drafts — never trust it as markup.
-    var _SAFE_TAGS = {DIV:1, SPAN:1, P:1, FIGURE:1, FIGCAPTION:1, IMG:1, A:1, SMALL:1, STRONG:1,
+    function _set(o) { var m = Object.create(null); Object.keys(o).forEach(function (k) { m[k] = o[k]; }); return m; }
+    var _SAFE_TAGS = _set({DIV:1, SPAN:1, P:1, FIGURE:1, FIGCAPTION:1, IMG:1, A:1, SMALL:1, STRONG:1,
                       EM:1, B:1, I:1, BR:1, H3:1, H4:1, H5:1, H6:1, UL:1, OL:1, LI:1,
-                      TABLE:1, THEAD:1, TBODY:1, TR:1, TH:1, TD:1};
-    var _SAFE_ATTRS = {class:1, style:1, src:1, href:1, alt:1, title:1, target:1, rel:1,
-                       loading:1, width:1, height:1, colspan:1, rowspan:1, scope:1};
+                      TABLE:1, THEAD:1, TBODY:1, TR:1, TH:1, TD:1});
+    var _SAFE_ATTRS = _set({class:1, style:1, src:1, href:1, alt:1, title:1, target:1, rel:1,
+                       loading:1, width:1, height:1, colspan:1, rowspan:1, scope:1});
     // URLs are parsed and normalised; the normalised href is written back.
     // Same-origin images must live under /static/ (an <img> GET to any other
     // route would fire without a click); encoded dots/slashes are refused.
     function _normUrl(v, isImg) {
-        if (/\\|%2e|%2f|%5c/i.test(v)) return null;
+        if (/[\x00-\x1f\x7f\\]|%2e|%2f|%5c/i.test(v)) return null;
         var u;
         try { u = new URL(v, location.origin); } catch (e) { return null; }
+        if (/[\\]|%2e|%2f|%5c|\/\.\.?(?:\/|$)/i.test(u.pathname)) return null;
         if (u.origin === location.origin) {
             if (isImg && u.pathname.indexOf('/static/') !== 0) return null;
             return u.href;
@@ -292,7 +294,7 @@
     // Style: property AND value allowlists (no shorthands that take arbitrary values).
     var _COLOR = /^(?:#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:,\s*(?:0|1|0?\.\d+)\s*)?\))$/i;
     var _LEN = /^(?:0|\d{1,3}(?:\.\d+)?(?:px|rem|em|%))$/i;   // non-negative, no calc()/var()
-    var _CSS_RULES = {
+    var _CSS_RULES = _set({
         'color': function (v) { return _COLOR.test(v); },
         'background-color': function (v) { return _COLOR.test(v); },
         'background': function (v) { return _COLOR.test(v); },          // colour only
@@ -303,7 +305,7 @@
         'text-align': function (v) { return /^(?:left|right|center|justify)$/i.test(v); },
         'font-style': function (v) { return /^(?:normal|italic)$/i.test(v); },
         'font-weight': function (v) { return /^(?:normal|bold|[1-9]00)$/i.test(v); },
-    };
+    });
     function _cleanStyle(v) {
         if (/[\\"'<>]|\/\*/.test(v)) return '';
         return v.split(';').map(function (d) {
@@ -315,7 +317,7 @@
         }).filter(Boolean).join(';');
     }
     // Class: only the classes render_reference_images_html emits.
-    var _OK_CLASSES = {};
+    var _OK_CLASSES = Object.create(null);
     ('card mt-3 border card-body p-3 card-header bg-light py-2 d-inline-block rounded ' +
      'text-decoration-none fas fa-external-link-alt me-2 fa-images text-muted img-fluid mt-1 ' +
      'mb-0 small fst-italic row g-3 text-center').split(' ').forEach(function (c) { _OK_CLASSES[c] = 1; });
@@ -325,6 +327,9 @@
         }).join(' ');
     }
     function sanitizeHtml(html) {
+        try { return _sanitize(html); } catch (e) { return ''; }   // fail closed
+    }
+    function _sanitize(html) {
         if (!html || typeof html !== 'string') return '';
         var doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
         var root = doc.body.firstChild;
