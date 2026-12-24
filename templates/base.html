@@ -98,6 +98,7 @@
     {% block extra_schema %}{% endblock %}
 </head>
 <body{% if current_user.is_authenticated and current_user.role.value == 'admin' %} class="is-admin"{% endif %}>
+{% include 'partials/_attribution.html' %}
     <a href="#main-content" class="visually-hidden-focusable skip-link">Skip to main content</a>
     <!-- Smart Navigation Bar -->
     <nav class="navbar navbar-expand-lg sticky-top">
@@ -493,6 +494,8 @@
         <script src="{{ url_for('static', filename='pii-guard-ui.js') }}?v=11"></script>
         <script>if (window.PIIGuard) { PIIGuard.attachToFetch(); }</script>
         {% endif %}
+
+        {% include 'partials/_growth_banner.html' %}
 
         {% block content %}{% endblock %}
     </div>

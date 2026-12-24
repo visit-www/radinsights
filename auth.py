@@ -400,6 +400,98 @@ def _signup_bot_reason(data, email, full_name):
     return None
 
 
+def send_verification_email(email, token):
+    """Email-address confirmation link (only used when the admin turns on
+    'require email verification' on the Growth page). Returns True if sent."""
+    try:
+        import resend
+        resend_key = os.getenv('RESEND_API_KEY')
+        if not resend_key:
+            logger.warning("RESEND_API_KEY not configured - cannot send verification email")
+            return False
+        resend.api_key = resend_key
+        app_url = os.getenv('APP_URL', 'https://www.radinsights.xyz').rstrip('/')
+        verify_url = f"{app_url}{url_for('auth.verify_email', token=token, _external=False)}"
+        resend.Emails.send({
+            "from": os.getenv('EMAIL_FROM', "RadInsights <contact@radinsights.xyz>"),
+            "to": [email],
+            "subject": "Confirm your RadInsights email address",
+            "html": f"""
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2>Welcome to RadInsights</h2>
+                <p>Please confirm your email address to start your free trial of the AI tools.</p>
+                <p style="margin: 30px 0;">
+                    <a href="{verify_url}" style="background-color: #e96304; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
+                        Confirm my email
+                    </a>
+                </p>
+                <p style="color: #666;">If you didn't sign up, you can ignore this email.</p>
+                {EMAIL_SIGNATURE}
+            </div>
+            """,
+        })
+        return True
+    except Exception as e:
+        logger.warning(f"Verification email not sent: {e}")
+        return False
+
+
+def _growth_after_signup(user, method, source):
+    """Attribution + optional verification email after a new account is committed.
+    Never raises: a growth problem must not break sign-up."""
+    try:
+        import growth
+        growth.record_signup_source(user.id, method, source or {})
+        if method == 'email' and growth.get_setting('require_email_verification'):
+            token = growth.create_verify_token(user.id)
+            if token:
+                send_verification_email(user.email, token)
+    except Exception as e:
+        logger.warning(f"Growth signup hook skipped: {e}")
+
+
+def _new_signup_redirect(plan):
+    """Where a new account created from a plan link goes: the free trial (default) or checkout."""
+    try:
+        import growth
+        if growth.get_setting('plan_buttons_to') == 'checkout':
+            return f'/pricing?plan={plan}'
+    except Exception:
+        pass
+    return '/smart-reporter?welcome=trial'
+
+
+@auth_bp.route('/verify-email/<token>', methods=['GET'])
+def verify_email(token):
+    try:
+        import growth
+        uid = growth.verify_email_token(token)
+    except Exception:
+        uid = None
+    if uid:
+        return redirect('/smart-reporter?welcome=verified')
+    return redirect('/auth/login?error=verify_link_invalid')
+
+
+@auth_bp.route('/resend-verification', methods=['POST'])
+@login_required
+def resend_verification():
+    from app import check_rate_limit
+    allowed, _ = check_rate_limit(f'user:{current_user.id}', 'auth.resend_verification', max_hits=3, window_seconds=3600)
+    if not allowed:
+        return jsonify({'error': 'Please wait a little before asking for another link.'}), 429
+    try:
+        import growth
+        if not growth.needs_email_verification(current_user):
+            return jsonify({'success': True, 'already_verified': True}), 200
+        token = growth.create_verify_token(current_user.id)
+        if token and send_verification_email(current_user.email, token):
+            return jsonify({'success': True}), 200
+    except Exception as e:
+        logger.warning(f"Resend verification failed: {e}")
+    return jsonify({'error': 'Could not send the email right now. Please try again later.'}), 503
+
+
 @auth_bp.route('/register', methods=['GET', 'POST'])
 def register():
     """User registration — rate limited to 5/hour per IP"""
@@ -429,6 +521,14 @@ def register():
             
             if len(password) < 8:
                 return jsonify({'error': 'Password must be at least 8 characters'}), 400
+
+            try:
+                import growth
+                if growth.is_domain_blocked(email):
+                    logger.warning(f"Signup blocked (admin domain block) ip={ip} email_domain={email.rsplit('@', 1)[-1]}")
+                    return jsonify({'error': 'Registration failed. Please try again.'}), 400
+            except Exception:
+                pass
 
             bot_reason = _signup_bot_reason(data, email, full_name)
             if bot_reason:
@@ -492,7 +592,13 @@ def register():
             flask_session['last_activity'] = datetime.utcnow().isoformat()
             login_user(user, remember=False)  # New users must explicitly log in next session
 
-            return jsonify({'success': True, 'message': 'Registration successful', 'user_id': user.id}), 201
+            _src = data.get('attribution') if request.is_json else None
+            _growth_after_signup(user, 'email', _src if isinstance(_src, dict) else {})
+            _plan = (data.get('plan') or '').strip()
+            _resp = {'success': True, 'message': 'Registration successful', 'user_id': user.id}
+            if _plan in ('standard', 'elite', 'elite_pro'):
+                _resp['next_url'] = _new_signup_redirect(_plan)
+            return jsonify(_resp), 201
             
         except Exception as e:
             db.session.rollback()
@@ -951,9 +1057,13 @@ def profile():
     trial_days_left = None
     tier = getattr(current_user, 'subscription_tier', 'free') or 'free'
     if tier == 'free' and current_user.trial_started_at is not None:
-        trial_end = current_user.trial_started_at + timedelta(days=7)
-        remaining = (datetime.utcnow() - current_user.trial_started_at).days
-        trial_days_left = max(0, 7 - remaining)
+        try:
+            from reporting_routes import effective_limits
+            _l, _exp, trial_end = effective_limits(current_user)
+            trial_days_left = 0 if _exp else max(0, (trial_end - datetime.utcnow()).days)
+        except Exception:
+            remaining = (datetime.utcnow() - current_user.trial_started_at).days
+            trial_days_left = max(0, 7 - remaining)
 
     # Return HTML profile page
     return render_template('profile.html', user=current_user, trial_days_left=trial_days_left)
@@ -990,8 +1100,17 @@ def google_login():
 
     # Preserve plan param through OAuth flow
     plan = request.args.get('plan', '')
-    if plan in ('standard', 'elite'):
+    if plan in ('standard', 'elite', 'elite_pro'):
         session['pending_plan'] = plan
+    # First-touch attribution (utm_* / referrer host), cleaned before storing
+    try:
+        import growth
+        _att = growth.clean_source({k: request.args.get(k) for k in
+                                    ('utm_source', 'utm_medium', 'utm_campaign', 'referrer_host', 'landing_path')})
+        if _att:
+            session['pending_attribution'] = _att
+    except Exception:
+        pass
 
     # CSRF state token
     state = secrets.token_urlsafe(32)
@@ -1154,9 +1273,12 @@ def google_callback():
 
         logger.info(f"Google OAuth login successful for {email}")
         pending_plan = session.pop('pending_plan', None)
+        _att = session.pop('pending_attribution', None)
+        if _new_signup:
+            _growth_after_signup(user, 'google', _att or {})
         if pending_plan and _new_signup:
-            # New account: start the free trial in the product, not on a payment page.
-            return redirect('/smart-reporter?welcome=trial')
+            # New account: start the free trial in the product, not on a payment page (admin-switchable).
+            return redirect(_new_signup_redirect(pending_plan))
         if pending_plan:
             return redirect(f'/pricing?plan={pending_plan}')
         return redirect('/')

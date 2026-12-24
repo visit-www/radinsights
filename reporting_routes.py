@@ -257,6 +257,40 @@ TIER_LIMITS = {
 }
 
 
+def _free_tier_limits():
+    """Free-tier trial length and limits, editable from the admin Growth page.
+    Any error (missing table, bad value) -> the TIER_LIMITS constants, i.e. today's behaviour."""
+    trial_days = TIER_LIMITS['free']['trial_days']
+    trial = dict(TIER_LIMITS['free'])
+    post = dict(TIER_LIMITS['free_post_trial'])
+    try:
+        from growth import get_setting
+        trial_days = int(get_setting('trial_days'))
+        trial['sr_monthly'] = int(get_setting('free_trial_sr'))
+        trial['radiq_monthly'] = int(get_setting('free_trial_radiq'))
+        post['sr_monthly'] = int(get_setting('free_post_trial_sr'))
+        post['radiq_monthly'] = int(get_setting('free_post_trial_radiq'))
+    except Exception:
+        return TIER_LIMITS['free']['trial_days'], dict(TIER_LIMITS['free']), dict(TIER_LIMITS['free_post_trial'])
+    return trial_days, trial, post
+
+
+def effective_limits(user):
+    """(limits, trial_expired, trial_end) for a user: the single place that applies the
+    free-trial rules (length and limits come from _free_tier_limits)."""
+    from datetime import timedelta
+    tier = getattr(user, 'subscription_tier', 'free') or 'free'
+    if tier != 'free':
+        return TIER_LIMITS.get(tier, TIER_LIMITS['free']), False, None
+    trial_days, trial, post = _free_tier_limits()
+    started = getattr(user, 'trial_started_at', None)
+    if started is None:
+        return trial, False, None
+    trial_end = started + timedelta(days=trial_days)
+    expired = datetime.utcnow() > trial_end
+    return (post if expired else trial), expired, trial_end
+
+
 def _check_ai_rate_limit(usage_type='sr'):
     """Tier-based monthly AI rate limit. Returns (ok, remaining, error_response).
 
@@ -274,18 +308,35 @@ def _check_ai_rate_limit(usage_type='sr'):
 
     tier = getattr(current_user, 'subscription_tier', 'free') or 'free'
 
-    # Determine effective limits for free tier based on trial status
-    trial_expired = False
-    if tier == 'free' and current_user.trial_started_at is not None:
-        trial_end = current_user.trial_started_at + timedelta(days=7)
-        if datetime.utcnow() > trial_end:
-            trial_expired = True
+    # Email sign-ups must verify their address first, only when the admin turns this on.
+    if tier == 'free':
+        try:
+            from growth import needs_email_verification
+            if needs_email_verification(current_user):
+                # Send a fresh link (at most once an hour), so accounts made before the
+                # switch was turned on also get one.
+                try:
+                    from app import check_rate_limit
+                    _ok, _ = check_rate_limit(f'user:{current_user.id}', 'growth.verify_autosend',
+                                              max_hits=1, window_seconds=3600)
+                    if _ok:
+                        from growth import create_verify_token
+                        from auth import send_verification_email
+                        _tok = create_verify_token(current_user.id)
+                        if _tok:
+                            send_verification_email(current_user.email, _tok)
+                except Exception:
+                    pass
+                return False, 0, (jsonify({
+                    'error': 'Please confirm your email address first. We have emailed you a confirmation '
+                             'link: check your inbox (and spam), click it, then try again.',
+                    'limit_reached': False, 'verify_email': True,
+                }), 403)
+        except Exception:
+            pass
 
-    # Use post-trial limits if trial has expired
-    if tier == 'free' and trial_expired:
-        limits = TIER_LIMITS['free_post_trial']
-    else:
-        limits = TIER_LIMITS.get(tier, TIER_LIMITS['free'])
+    # Effective limits (free trial / post-trial / paid tier)
+    limits, trial_expired, _trial_end = effective_limits(current_user)
 
     # Monthly reset — if usage_reset_date is in a different month/year, reset counters
     today = date.today()
@@ -373,22 +424,10 @@ def get_ai_usage():
     tier = getattr(current_user, 'subscription_tier', 'free') or 'free'
 
     # Trial info
-    trial_expired = False
+    limits, trial_expired, trial_end = effective_limits(current_user)
     trial_days_left = None
-    if tier == 'free' and current_user.trial_started_at is not None:
-        trial_end = current_user.trial_started_at + timedelta(days=7)
-        now = datetime.utcnow()
-        if now > trial_end:
-            trial_expired = True
-            trial_days_left = 0
-        else:
-            trial_days_left = (trial_end - now).days
-
-    # Use post-trial limits if trial expired
-    if tier == 'free' and trial_expired:
-        limits = TIER_LIMITS['free_post_trial']
-    else:
-        limits = TIER_LIMITS.get(tier, TIER_LIMITS['free'])
+    if trial_end is not None:
+        trial_days_left = 0 if trial_expired else (trial_end - datetime.utcnow()).days
 
     # Monthly reset check
     today = date.today()
@@ -4518,12 +4557,7 @@ def smart_reporter_anatomy():
                 _remaining = 9999
                 _limit = 9999
             else:
-                _trial_expired = False
-                if _tier == 'free' and current_user.trial_started_at:
-                    from datetime import timedelta as _td
-                    if datetime.utcnow() > current_user.trial_started_at + _td(days=7):
-                        _trial_expired = True
-                _lims = TIER_LIMITS.get('free_post_trial' if (_tier == 'free' and _trial_expired) else _tier, TIER_LIMITS['free'])
+                _lims, _trial_expired, _ = effective_limits(current_user)
                 _limit = _lims['sr_monthly']
                 _used = current_user.sr_usage_month or 0
                 _remaining = max(0, _limit - _used)
@@ -4556,12 +4590,7 @@ def smart_reporter_anatomy():
                 _nm_remaining = 9999
                 _nm_limit = 9999
             else:
-                _nm_trial_expired = False
-                if _nm_tier == 'free' and current_user.trial_started_at:
-                    from datetime import timedelta as _td2
-                    if datetime.utcnow() > current_user.trial_started_at + _td2(days=7):
-                        _nm_trial_expired = True
-                _nm_lims = TIER_LIMITS.get('free_post_trial' if (_nm_tier == 'free' and _nm_trial_expired) else _nm_tier, TIER_LIMITS['free'])
+                _nm_lims, _nm_trial_expired, _ = effective_limits(current_user)
                 _nm_limit = _nm_lims['sr_monthly']
                 _nm_used = current_user.sr_usage_month or 0
                 _nm_remaining = max(0, _nm_limit - _nm_used)

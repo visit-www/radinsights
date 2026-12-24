@@ -33,27 +33,15 @@ def _check_ai_rate_limit(usage_type='radiq'):
 @login_required
 def get_radiq_ai_usage():
     """Return tier-aware RadIQ usage info. Delegates to canonical usage endpoint."""
-    from reporting_routes import TIER_LIMITS
+    from reporting_routes import TIER_LIMITS, effective_limits
 
     tier = getattr(current_user, 'subscription_tier', 'free') or 'free'
 
     # Trial info
-    trial_expired = False
+    limits, trial_expired, trial_end = effective_limits(current_user)
     trial_days_left = None
-    if tier == 'free' and current_user.trial_started_at is not None:
-        trial_end = current_user.trial_started_at + timedelta(days=7)
-        now = datetime.utcnow()
-        if now > trial_end:
-            trial_expired = True
-            trial_days_left = 0
-        else:
-            trial_days_left = (trial_end - now).days
-
-    # Use post-trial limits if trial expired
-    if tier == 'free' and trial_expired:
-        limits = TIER_LIMITS['free_post_trial']
-    else:
-        limits = TIER_LIMITS.get(tier, TIER_LIMITS['free'])
+    if trial_end is not None:
+        trial_days_left = 0 if trial_expired else (trial_end - datetime.utcnow()).days
 
     # Monthly reset check
     today = date.today()

@@ -1,0 +1,26 @@
+<script>
+/* First-touch attribution for sign-ups: utm_* from the arrival URL and the referring
+   site's host only (never a full URL). Kept in sessionStorage for this tab; sent with
+   the sign-up form. */
+(function () {
+  try {
+    var KEY = 'ri_attribution';
+    if (sessionStorage.getItem(KEY)) return;
+    var q = new URLSearchParams(window.location.search);
+    var a = {};
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      var v = q.get(k);
+      if (v) a[k] = v.slice(0, 150);
+    });
+    if (document.referrer) {
+      var h = new URL(document.referrer).hostname;
+      if (h && h !== window.location.hostname) a.referrer_host = h.slice(0, 255);
+    }
+    a.landing_path = window.location.pathname.slice(0, 255);
+    sessionStorage.setItem(KEY, JSON.stringify(a));
+  } catch (e) { /* storage blocked: attribution is optional */ }
+})();
+window.riAttribution = function () {
+  try { return JSON.parse(sessionStorage.getItem('ri_attribution') || '{}'); } catch (e) { return {}; }
+};
+</script>

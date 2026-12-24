@@ -321,6 +321,7 @@
     </style>
 </head>
 <body>
+    {% include 'partials/_attribution.html' %}
     <div class="register-container">
         <div class="register-header">
             <img src="https://res.cloudinary.com/dx7b7chvn/image/upload/f_auto,q_auto,w_300/v1769503548/frcr-rev-logo-transp_o2hmrq.png" alt="RadInsights logo" class="logo-mark">
@@ -621,7 +622,9 @@
                         full_name: document.getElementById('full_name').value,
                         password: passwordInput.value,
                         form_token: document.getElementById('form_token').value,
-                        website: document.getElementById('website').value
+                        website: document.getElementById('website').value,
+                        plan: new URLSearchParams(window.location.search).get('plan') || '',
+                        attribution: (window.riAttribution ? window.riAttribution() : {})
                     })
                 });
 
@@ -634,8 +637,8 @@
                     // Honour ?next= (public pages pass it) — relative paths only, no protocol-relative //
                     const nextParam = urlParams.get('next');
                     const safeNext = (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) ? nextParam : null;
-                    // New account: start the free trial in the product, not on a payment page.
-                    const redirectUrl = planParam ? '/smart-reporter?welcome=trial' : (safeNext || '/');
+                    // New account from a plan link: the server says where (free trial by default).
+                    const redirectUrl = planParam ? (data.next_url || '/smart-reporter?welcome=trial') : (safeNext || '/');
                     setTimeout(() => {
                         window.location.href = redirectUrl;
                     }, 1000);
@@ -661,9 +664,13 @@
         (function() {
             const params = new URLSearchParams(window.location.search);
             const p = params.get('plan');
-            if (p) {
-                const g = document.getElementById('googleBtn');
-                if (g) g.href = '/auth/google?plan=' + encodeURIComponent(p);
+            const g = document.getElementById('googleBtn');
+            if (g) {
+                const gq = new URLSearchParams();
+                if (p) gq.set('plan', p);
+                const att = window.riAttribution ? window.riAttribution() : {};
+                Object.keys(att).forEach(function (k) { if (att[k]) gq.set(k, att[k]); });
+                if ([...gq].length) g.href = '/auth/google?' + gq.toString();
             }
             const nx = params.get('next');
             const carry = new URLSearchParams();
