@@ -288,3 +288,15 @@ def test_correct_facing_surface_chip_is_undone_and_silent_fix_is_shown():
     assert 'distal lamina dura of the LR4' in rep and keep == []
     corr = v.surface_silent_facing_fixes(rep, [], draft)
     assert corr and corr[0]['original'] == 'distal to the LR6'
+
+
+def test_trainee_values_return_as_first_chip_option():
+    import cbct_validator as v
+    report = "A [dim a] x [dim b] mm lesion. Foramen [to LR7] mesial to LR7."
+    fill_ins = [{'placeholder': p, 'type': 'options', 'options': ['not measured']}
+                for p in ('[dim a]', '[dim b]', '[to LR7]')]
+    corr = [{'original': '10.3 X 5..4 mm', 'suggested': '[dim a] x [dim b] mm'},
+            {'original': '18 mm reseal to LR7', 'suggested': '[to LR7] mesial to LR7'}]
+    v.restore_values_into_chips(report, fill_ins, corr)
+    assert [f['options'][0] for f in fill_ins] == ['10.3 mm', '5.4 mm', '18 mm']
+    assert v.dropped_measurements("18 mm and 10.3 X 5..4 mm", report, fill_ins) == []

@@ -1318,6 +1318,29 @@ def _num(v):
         return None
 
 
+def restore_values_into_chips(report, fill_ins, corrections):
+    """When a correction replaced the trainee's number(s) with blank(s), offer each number
+    back as the FIRST option of its blank (decimal comma / doubled point normalised), so one
+    click keeps it. Numbers and blanks are paired in order."""
+    by_ph = {fi.get('placeholder'): fi for fi in fill_ins if isinstance(fi, dict)}
+    for c in corrections or []:
+        if not isinstance(c, dict):
+            continue
+        orig, sug = c.get('original') or '', c.get('suggested') or ''
+        vals = [m.group(1) for m in _DRAFT_NUM.finditer(orig)]
+        phs = [p for p in _PLACEHOLDER_RE.findall(sug) if p in by_ph and p in report]
+        if not vals or len(vals) != len(phs):
+            continue
+        for v, ph in zip(vals, phs):
+            fi = by_ph[ph]
+            norm = '%g mm' % _num(v)
+            opts = [o for o in (fi.get('options') or []) if o != norm]
+            fi['options'] = [norm] + opts
+            if fi.get('type') != 'options':
+                fi['type'] = 'options'
+    return fill_ins
+
+
 def dropped_measurements(draft, report, fill_ins):
     """Measurements the trainee wrote that appear nowhere in the output — neither in the
     report text nor as a fill-in option. The AI must never lose a trainee's number (it
@@ -1456,6 +1479,7 @@ def apply_validation(parsed, draft='', clinical_question=''):
     if full_report and draft:
         report, fill_ins = restore_correct_facing(report, fill_ins, draft)
         report, fill_ins = apply_stated_healing(report, fill_ins, draft)
+        fill_ins = restore_values_into_chips(report, fill_ins, corrections)
         corrections = surface_silent_facing_fixes(report, list(corrections or []), draft)
         # A direction/anatomy correction whose original wording stands in the final report
         # was not applied (e.g. its chip was undone above): don't show it.
