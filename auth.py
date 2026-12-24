@@ -400,6 +400,19 @@ def _signup_bot_reason(data, email, full_name):
     return None
 
 
+def _email_domain_refused(email):
+    """One email-domain policy for every way an address enters the system
+    (register, Google sign-up, profile change): disposable domains + admin block list."""
+    domain = email.rsplit('@', 1)[-1].lower() if '@' in (email or '') else ''
+    if domain in _DISPOSABLE_EMAIL_DOMAINS:
+        return True
+    try:
+        import growth
+        return bool(growth.is_domain_blocked(email))
+    except Exception:
+        return False
+
+
 def send_verification_email(email, token):
     """Email-address confirmation link (only used when the admin turns on
     'require email verification' on the Growth page). Returns True if sent."""
@@ -1227,14 +1240,10 @@ def google_callback():
             user.last_login = datetime.utcnow()
             db.session.commit()
         else:
-            # New user — admin-blocked email domains are refused here too (same rule as /register)
-            try:
-                import growth
-                if growth.is_domain_blocked(email):
-                    logger.warning(f"Google signup blocked (admin domain block) email_domain={email.rsplit('@', 1)[-1]}")
-                    return redirect('/auth/login?error=google_auth_failed')
-            except Exception:
-                pass
+            # New user — same email-domain policy as /register
+            if _email_domain_refused(email):
+                logger.warning(f"Google signup blocked (email domain policy) email_domain={email.rsplit('@', 1)[-1]}")
+                return redirect('/auth/login?error=google_auth_failed')
             # New user — auto-create as student
             user = User(
                 email=email,
@@ -1789,12 +1798,16 @@ def update_profile():
             existing = User.query.filter_by(email=email).first()
             if existing:
                 return jsonify({'error': 'Email already in use'}), 409
-            try:
-                import growth
-                if growth.is_domain_blocked(email):
-                    return jsonify({'error': 'Please use a different email address.'}), 400
-            except Exception:
-                pass
+            if not _re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email or ''):
+                return jsonify({'error': 'Please enter a valid email address.'}), 400
+            if _email_domain_refused(email):
+                return jsonify({'error': 'Please use a different email address.'}), 400
+            # Each change can send a verification email: share the resend limit.
+            from app import check_rate_limit
+            _ok, _ = check_rate_limit(f'user:{current_user.id}', 'auth.resend_verification',
+                                      max_hits=3, window_seconds=3600)
+            if not _ok:
+                return jsonify({'error': 'Too many email changes. Please try again later.'}), 429
 
         current_user.full_name = full_name
         current_user.email = email
