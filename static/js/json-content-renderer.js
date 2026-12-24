@@ -275,31 +275,54 @@
                       TABLE:1, THEAD:1, TBODY:1, TR:1, TH:1, TD:1};
     var _SAFE_ATTRS = {class:1, style:1, src:1, href:1, alt:1, title:1, target:1, rel:1,
                        loading:1, width:1, height:1, colspan:1, rowspan:1, scope:1};
-    // Images: https only, or the app's own /static/ files — never another same-origin
-    // path (an <img> GET to e.g. a logout route would fire without a click).
-    function _safeImgSrc(v) {
-        return /^https:\/\//i.test(v) || /^\/static\//.test(v);
+    // URLs are parsed and normalised; the normalised href is written back.
+    // Same-origin images must live under /static/ (an <img> GET to any other
+    // route would fire without a click); encoded dots/slashes are refused.
+    function _normUrl(v, isImg) {
+        if (/\\|%2e|%2f|%5c/i.test(v)) return null;
+        var u;
+        try { u = new URL(v, location.origin); } catch (e) { return null; }
+        if (u.origin === location.origin) {
+            if (isImg && u.pathname.indexOf('/static/') !== 0) return null;
+            return u.href;
+        }
+        if (u.protocol === 'https:' || (!isImg && u.protocol === 'http:')) return u.href;
+        return null;
     }
-    // Links are user-clicked: http(s) or a site-relative path.
-    function _safeHref(v) {
-        return /^https?:\/\//i.test(v) || /^\/(?!\/)/.test(v);
-    }
-    // Only presentational properties; nothing that can position or overlay content.
-    var _SAFE_CSS = /^(?:color|background(?:-color)?|border(?:-(?:top|bottom|left|right))?(?:-(?:color|width|style|radius))?|border-radius|margin(?:-(?:top|bottom|left|right))?|padding(?:-(?:top|bottom|left|right))?|max-width|max-height|width|height|text-align|font-size|font-style|font-weight|line-height|display|object-fit|vertical-align)$/i;
+    // Style: property AND value allowlists (no shorthands that take arbitrary values).
+    var _COLOR = /^(?:#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:,\s*(?:0|1|0?\.\d+)\s*)?\))$/i;
+    var _LEN = /^(?:0|\d{1,3}(?:\.\d+)?(?:px|rem|em|%))$/i;   // non-negative, no calc()/var()
+    var _CSS_RULES = {
+        'color': function (v) { return _COLOR.test(v); },
+        'background-color': function (v) { return _COLOR.test(v); },
+        'background': function (v) { return _COLOR.test(v); },          // colour only
+        'border': function (v) { return /^\d(?:\.\d+)?px\s+(?:solid|dashed|dotted)\s+\S+$/i.test(v) && _COLOR.test(v.split(/\s+/)[2]); },
+        'border-radius': function (v) { return _LEN.test(v) && parseFloat(v) <= 50; },
+        'max-height': function (v) { return _LEN.test(v) && parseFloat(v) <= 800; },
+        'max-width': function (v) { return _LEN.test(v) && parseFloat(v) <= 100 * (/%$/.test(v) ? 1 : 12); },
+        'text-align': function (v) { return /^(?:left|right|center|justify)$/i.test(v); },
+        'font-style': function (v) { return /^(?:normal|italic)$/i.test(v); },
+        'font-weight': function (v) { return /^(?:normal|bold|[1-9]00)$/i.test(v); },
+    };
     function _cleanStyle(v) {
+        if (/[\\"'<>]|\/\*/.test(v)) return '';
         return v.split(';').map(function (d) {
             var i = d.indexOf(':');
             if (i < 0) return '';
-            var prop = d.slice(0, i).trim(), val = d.slice(i + 1).trim();
-            if (!_SAFE_CSS.test(prop) || /url\s*\(|expression|javascript:|fixed|sticky|absolute/i.test(val)) return '';
-            if (prop.toLowerCase() === 'display' && !/^(?:block|inline|inline-block|none)$/i.test(val)) return '';
-            return prop + ':' + val;
+            var prop = d.slice(0, i).trim().toLowerCase(), val = d.slice(i + 1).trim();
+            var rule = _CSS_RULES[prop];
+            return rule && rule(val) ? prop + ':' + val : '';
         }).filter(Boolean).join(';');
     }
-    // Drop utility classes that position or overlay (Bootstrap position-*, fixed-*, z-*, modal...).
-    var _BAD_CLASS = /^(?:position-|fixed-|sticky-|top-|bottom-|start-|end-|translate-|z-|vh-|vw-|min-vh-|min-vw-|modal|offcanvas|toast|tooltip|popover|dropdown|overflow-)/i;
+    // Class: only the classes render_reference_images_html emits.
+    var _OK_CLASSES = {};
+    ('card mt-3 border card-body p-3 card-header bg-light py-2 d-inline-block rounded ' +
+     'text-decoration-none fas fa-external-link-alt me-2 fa-images text-muted img-fluid mt-1 ' +
+     'mb-0 small fst-italic row g-3 text-center').split(' ').forEach(function (c) { _OK_CLASSES[c] = 1; });
     function _cleanClass(v) {
-        return v.split(/\s+/).filter(function (c) { return c && !_BAD_CLASS.test(c); }).join(' ');
+        return v.split(/\s+/).filter(function (c) {
+            return _OK_CLASSES[c] || /^col(?:-(?:sm|md|lg|xl))?-(?:[1-9]|1[0-2])$/.test(c);
+        }).join(' ');
     }
     function sanitizeHtml(html) {
         if (!html || typeof html !== 'string') return '';
@@ -314,10 +337,11 @@
                 }
                 Array.prototype.slice.call(ch.attributes).forEach(function (a) {
                     var n = a.name.toLowerCase(), v = (a.value || '').trim();
-                    if (!_SAFE_ATTRS[n] ||
-                        (n === 'src' && !_safeImgSrc(v)) ||
-                        (n === 'href' && !_safeHref(v))) {
+                    if (!_SAFE_ATTRS[n]) {
                         ch.removeAttribute(a.name);
+                    } else if (n === 'src' || n === 'href') {
+                        var u = _normUrl(v, n === 'src');
+                        if (u) ch.setAttribute(a.name, u); else ch.removeAttribute(a.name);
                     } else if (n === 'style') {
                         var st = _cleanStyle(v);
                         if (st) ch.setAttribute('style', st); else ch.removeAttribute('style');
@@ -330,7 +354,9 @@
                 clean(ch);
             });
         })(root);
-        return root ? root.innerHTML : '';
+        // Boxed: nothing inside can paint outside this container.
+        return root && root.innerHTML
+            ? '<div style="contain:paint;overflow:hidden;position:relative">' + root.innerHTML + '</div>' : '';
     }
 
     // ── Public API ──
