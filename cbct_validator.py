@@ -428,6 +428,30 @@ def _digit_measure_placeholders(text):
 _PH_NUMBER = re.compile(r'(?<![A-Za-z\d.])\d+(?:\.\d+)?(?![\d.])')
 
 
+_OPT_BLANK = re.compile(
+    r'\s*,?\s*(?:measuring|of|approximately|at)?\s*(?:\[\s*)?_{2,}\s*(?:mm|cm)?(?:\s*\])?'
+    r'(?:\s+in\s+(?:length|depth|width|height|diameter))?', re.IGNORECASE)
+
+
+def clean_option_blanks(fill_ins):
+    """An option is inserted verbatim with one click, so a '__' blank inside it would land in
+    the report with no chip left to fill it. Strip the blank (and its 'measuring ... mm'
+    wrapper) so the option is a complete phrase; the hint already says to type a number."""
+    for fi in fill_ins:
+        if not isinstance(fi, dict) or not isinstance(fi.get('options'), list):
+            continue
+        cleaned = []
+        for opt in fi['options']:
+            if isinstance(opt, str) and '__' in opt:
+                opt = _OPT_BLANK.sub('', opt)
+                opt = re.sub(r'\s+([.,;])', r'\1', re.sub(r'\s{2,}', ' ', opt)).strip()
+                opt = re.sub(r'\s+(?:and\s+)?(?:measures|measuring|is)([.,;]?)$', r'\1', opt)
+            if opt and opt not in cleaned:
+                cleaned.append(opt)
+        fi['options'] = cleaned
+    return fill_ins
+
+
 def blank_placeholder_numbers(report, fill_ins):
     """A measurement placeholder is for the trainee to measure: any number the
     AI put inside one becomes '__' (tooth labels such as LR8 are untouched).
@@ -514,6 +538,10 @@ _SITE_DECL = [
     re.compile(r'\b(?:site|space|socket|ridge|gap)\s+(?:of|at)\s+(?:the\s+)?(?:missing\s+|absent\s+)?('
                + _TOOTH_PAT + r')', re.IGNORECASE),
     re.compile(r'(' + _TOOTH_PAT + r')\s+(?:is|are)\s+(?:absent|missing)', re.IGNORECASE),
+    # Lists: 'LR5 and LR6 implant planning sites', 'LR5 and LR6 are absent'
+    re.compile(_TOOTH_LIST + r'\s+(?:implant\s+)?(?:planning\s+)?(?:sites?|spaces?|ridges?|gaps?|sockets?)\b',
+               re.IGNORECASE),
+    re.compile(_TOOTH_LIST + r'\s+(?:is|are)\s+(?:considered\s+|also\s+)?(?:absent|missing)', re.IGNORECASE),
 ]
 _TOOTH_HEADING = re.compile(r'^\s*(?:the\s+)?' + _TOOTH_PAT + r'[^.\n]{0,25}?:', re.IGNORECASE)
 
@@ -621,6 +649,107 @@ def check_site_facing(text):
     return issues
 
 
+def _all_sites(text):
+    out = {}
+    for b in _site_blocks(text):
+        for t in b['sites']:
+            out.setdefault(t.key(), t)
+    return list(out.values())
+
+
+def _facing_hits(sent, sites):
+    """(dir_word, tooth, facing_dir) for each 'surface of <neighbour>' phrase in a sentence,
+    where the neighbour borders exactly one direction of the given sites."""
+    keys = {s.key() for s in sites}
+    teeth = find_teeth(sent)
+    hits = [(m.group(1), m.start(2), m.group(0)) for m in _SURF_BEFORE.finditer(sent)]
+    hits += [(m.group(2), m.start(1), m.group(0)) for m in _SURF_AFTER.finditer(sent)]
+    out = []
+    for dir_word, tpos, span in hits:
+        n = next((t for t in teeth if t.start == tpos), None)
+        if n is None or n.key() in keys:
+            continue
+        dirs = {relation(n, s) for s in sites if _adjacent(n, s)}
+        if len(dirs) == 1:
+            out.append((dir_word.lower(), n, dirs.pop(), span))
+    return out
+
+
+def restore_correct_facing(report, fill_ins, draft):
+    """The model sometimes puts a mesial/distal chip on a neighbour surface the trainee
+    already named correctly (the surface that faces the site). If one option restores the
+    trainee's own facing-correct wording, apply it and drop the chip."""
+    sites = _all_sites(draft)
+    if not sites:
+        return report, fill_ins
+    keep = []
+    for fi in fill_ins:
+        ph = fi.get('placeholder') if isinstance(fi, dict) else None
+        opts = fi.get('options') if isinstance(fi, dict) else None
+        if not ph or not isinstance(opts, list) or len(opts) < 2 or ph not in report:
+            keep.append(fi)
+            continue
+        i = report.index(ph)
+        a = max(report.rfind('.', 0, i) + 1, report.rfind('\n', 0, i) + 1)
+        e = report.find('.', i + len(ph))
+        sent = report[a:(e if e >= 0 else len(report))]
+        chosen = None
+        for opt in opts:
+            if not isinstance(opt, str):
+                continue
+            cand = sent.replace(ph, opt)
+            for dir_word, n, facing, span in _facing_hits(cand, sites):
+                # The trainee must have written this exact facing phrase (not just the
+                # direction word somewhere near the tooth).
+                if dir_word == facing and span.lower() in draft.lower() and ph not in draft:
+                    chosen = opt
+            if chosen:
+                break
+        if chosen:
+            report = report.replace(ph, chosen, 1)
+        else:
+            keep.append(fi)
+    return report, keep
+
+
+# Healing state already written in the draft -> the matching option, applied, no chip.
+_HEAL_STATES = [(re.compile(r'\bgraft', re.I), re.compile(r'\bgraft', re.I)),
+                (re.compile(r'socket\s+outline', re.I), re.compile(r'(?<!no\s)(?<!without\s)residual\s+socket\s+outline|socket\s+outlines?\s+(?:is|are)\s+(?:visible|identified|seen)', re.I)),
+                (re.compile(r'\bheal|infill', re.I), re.compile(r'\bheal(?:ed|ing)\b|bone\s+infill', re.I))]
+
+
+def apply_stated_healing(report, fill_ins, draft):
+    keep = []
+    for fi in fill_ins:
+        lab = ((fi.get('label') or '') + ' ' + (fi.get('placeholder') or '')) if isinstance(fi, dict) else ''
+        opts = fi.get('options') if isinstance(fi, dict) else None
+        if not re.search(r'heal', lab, re.I) or not isinstance(opts, list) or fi['placeholder'] not in report:
+            keep.append(fi)
+            continue
+        said = [opt_rx for opt_rx, draft_rx in _HEAL_STATES if draft_rx.search(draft or '')]
+        match = [o for o in opts if isinstance(o, str) and any(rx.search(o) for rx in said)]
+        if len(said) == 1 and len(match) == 1:
+            report = report.replace(fi['placeholder'], match[0], 1)
+        else:
+            keep.append(fi)
+    return report, keep
+
+
+def surface_silent_facing_fixes(report, corrections, draft):
+    """A wrong (non-facing) surface in the draft that the model rewrote to the facing
+    surface without saying so: add a visible correction so the trainee sees the change."""
+    have = {(c.get('original') or '') for c in corrections if isinstance(c, dict)}
+    for iss in check_site_facing(draft):
+        span, fixed = iss['span'], (iss.get('options') or [''])[0]
+        if span in report or span in have or not fixed:
+            continue
+        if re.search(re.escape(fixed), report, re.IGNORECASE) or \
+                re.search(r'\b' + fixed.split()[0] + r'\b[^.\n]{0,30}' + re.escape(iss['target']), report, re.IGNORECASE):
+            corrections.append({'original': span, 'suggested': fixed, 'type': 'sidedness',
+                                'reason': 'Changed to the surface facing the site — confirm on the images.'})
+    return corrections
+
+
 # Labelled implant measurements. Priority order resolves overlaps
 # ('vertical bone loss' is a defect, not a height).
 _MEAS_LABELS = [
@@ -647,7 +776,13 @@ _MEAS_RANGE = {
     'implant_d': (2.5, 7, 'implant diameter'),
     'implant_l': (4, 18, 'implant length'),
 }
-_MM_VAL = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*mm\b')
+_MM_VAL = re.compile(r'(?<![\d.])(?<!\d,)(\d+(?:\.\d+)?)\s*mm\b')
+# '... mm below the crest' is a LEVEL (where a value was taken), not a measurement.
+_LEVEL_AFTER = re.compile(r'\s*(?:below|above|beneath|under|from|apical\s+to|coronal\s+to)\s+(?:the\s+)?'
+                          r'(?:level\s+of\s+(?:the\s+)?)?(?:alveolar\s+)?(?:crest\w*|CEJ|cemento-?enamel|occlusal|margin)',
+                          re.IGNORECASE)
+# Decimal comma ('2,6 mm') or doubled point ('5..4 mm'): notation, never guess the digit.
+_BAD_DECIMAL = re.compile(r'(?<![\d.,])(\d+)(,|\.\.)(\d+)\s*mm\b')
 _IMPLANT_SENT = re.compile(r'\b(?:implant\w*|simulat\w*|fixture)\b', re.IGNORECASE)
 _IMPLANT_DIM = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*(?:mm\s*)?[x×]\s*(\d+(?:\.\d+)?)\s*mm\b')
 _IMPLANT_D1 = re.compile(r'\bdiameter\s+(?:of\s+)?(?:approximately\s+)?(\d+(?:\.\d+)?)\s*mm\b|'
@@ -698,6 +833,9 @@ def _sentence_measures(sent):
     for v in _MM_VAL.finditer(sent):
         if any(a <= v.start() < b for a, b in used) or not _outside_brackets(sent, v.start()):
             continue
+        if _LEVEL_AFTER.match(sent, v.end()):
+            meas.append((None, float(v.group(1)), v.group(0), v.start()))
+            continue
         before = [lab for lab in labels if lab[2] <= v.start() and v.start() - lab[2] <= 200]
         if before:
             kind = before[-1][0]
@@ -732,13 +870,39 @@ def _plaus_issue(sent, kind, value, span, offset, n_sites=1, implant_span=None):
             'options': [shown, '__ x __ mm' if implant_span else '__ mm']}
 
 
+# A lesion's own dimensions ('9.8 mm mesiodistal x 9.1 mm buccolingual') are not
+# implant-site measurements and must not be range-checked as such.
+_LESION_SENT = re.compile(r'\b(?:lesion|mass|masses|radiolucen\w*|radiopa\w*|cyst\w*|tumou?r|'
+                          r'odontome?|calcif\w*|opacit\w*|lucenc\w*)\b', re.IGNORECASE)
+
+
+def check_decimal_notation(text):
+    issues = []
+    for sent in split_sentences(text):
+        for m in _BAD_DECIMAL.finditer(sent):
+            fixed = m.group(1) + '.' + m.group(3) + ' mm'
+            issues.append({'class': 'consistency', 'chip': 'measure', 'kind': 'notation',
+                           'name': 'decimal notation', 'sentence': sent, 'span': m.group(0),
+                           'offset': m.start(),
+                           'message': (f"Number notation: '{m.group(0)}' uses a decimal comma or a "
+                                       f"doubled point. Choose the intended value or re-type it."),
+                           'options': [fixed, '__ mm']})
+    return issues
+
+
 def check_implant_plausibility(text):
     issues = []
     blocks = _site_blocks(text)
+    # A span of contiguous sites ('LR5 and LR6') can be several teeth wide: scale the
+    # MD limit by every site named anywhere in the report, not only in this paragraph.
+    all_sites = max(len({s.key() for b in blocks for s in b['sites']}), 1)
     for sent in split_sentences(text):
-        n_sites = max([len(b['sites']) for b in blocks if sent in b['text']] or [1])
+        n_sites = max([len(b['sites']) for b in blocks if sent in b['text']] + [all_sites])
+        lesion = bool(_LESION_SENT.search(sent))
         meas, implants = _sentence_measures(sent)
         for kind, value, span, off in meas:
+            if lesion and kind not in ('implant_d', 'implant_l', None):
+                continue
             iss = _plaus_issue(sent, kind, value, span, off, n_sites)
             if iss:
                 issues.append(iss)
@@ -988,6 +1152,7 @@ def validate_text(text, clinical_question='', is_output=False):
     dir_spans = {i['span'] for i in issues if i['class'] == 'direction'}
     issues += [i for i in check_implant(text, clinical_question)
                if not (i['class'] == 'direction' and i['span'] in dir_spans)]
+    issues += check_decimal_notation(text)   # every CBCT report, not only implant cases
     return issues
 
 
@@ -1142,6 +1307,41 @@ def _inside_brackets(text, fragment):
     return i >= 0 and text.rfind('[', 0, i) > text.rfind(']', 0, i)
 
 
+_DRAFT_NUM = re.compile(r'(?<![\d.,])(\d+(?:(?:\.\.|\.|,)\d+)?)(?=\s*(?:mm\b|[xX×]\s*\d))')
+_OUT_NUM = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)(?![\d])')
+
+
+def _num(v):
+    try:
+        return round(float(v.replace('..', '.').replace(',', '.')), 3)
+    except ValueError:
+        return None
+
+
+def dropped_measurements(draft, report, fill_ins):
+    """Measurements the trainee wrote that appear nowhere in the output — neither in the
+    report text nor as a fill-in option. The AI must never lose a trainee's number (it
+    tends to when the sentence around it is garbled), so each one is surfaced."""
+    seen_out = {_num(m.group(1)) for m in _OUT_NUM.finditer(report or '')}
+    for fi in fill_ins or []:
+        if isinstance(fi, dict):
+            for o in fi.get('options') or []:
+                if isinstance(o, str):
+                    seen_out |= {_num(m.group(1)) for m in _OUT_NUM.finditer(o.replace(',', '.'))}
+    out, done = [], set()
+    for m in _DRAFT_NUM.finditer(draft or ''):
+        if not _outside_brackets(draft, m.start()):
+            continue
+        v = _num(m.group(1))
+        if v is None or v in seen_out or v in done:
+            continue
+        done.add(v)
+        a = max(0, m.start() - 35)
+        ctx = re.sub(r'\s+', ' ', draft[a:m.end() + 25]).strip()
+        out.append((m.group(1), ('\u2026' if a else '') + ctx + '\u2026'))
+    return out
+
+
 def apply_validation(parsed, draft='', clinical_question=''):
     """Run the deterministic net over the draft and the AI output; mutate parsed.
 
@@ -1174,6 +1374,7 @@ def apply_validation(parsed, draft='', clinical_question=''):
             advisories.append(msg)
 
     report = blank_placeholder_numbers(report, fill_ins)
+    clean_option_blanks(fill_ins)
     out_issues = validate_text(report, clinical_question, is_output=True) if report else []
     draft_issues = validate_text(draft, clinical_question) if draft else []
     out_spans = {(i['class'], i['span']) for i in out_issues}
@@ -1252,6 +1453,21 @@ def apply_validation(parsed, draft='', clinical_question=''):
         report = _apply_artefact_chip(report, fill_ins, draft)
         report = normalise_label_dashes(report)
 
+    if full_report and draft:
+        report, fill_ins = restore_correct_facing(report, fill_ins, draft)
+        report, fill_ins = apply_stated_healing(report, fill_ins, draft)
+        corrections = surface_silent_facing_fixes(report, list(corrections or []), draft)
+        # A direction/anatomy correction whose original wording stands in the final report
+        # was not applied (e.g. its chip was undone above): don't show it.
+        corrections = [c for c in corrections if not (
+            isinstance(c, dict) and c.get('type') in ('sidedness', 'anatomy_check')
+            and c.get('original') and c['original'] in report)]
+        for val, ctx in dropped_measurements(draft, report, fill_ins):
+            msg = (f"Your measurement {val} mm (\u2018{ctx}\u2019) is no longer in the report — "
+                   f"re-enter it in the matching box or the report text before signing.")
+            if msg not in advisories:
+                advisories.append(msg)
+            warn(msg)
     parsed['report_text'] = report_head + report if full_report else full_report
     parsed['fill_ins'] = fill_ins
     parsed['corrections'] = corrections

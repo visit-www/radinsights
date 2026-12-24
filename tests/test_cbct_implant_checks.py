@@ -217,3 +217,74 @@ def test_letter_suffix_is_unbounded_and_digit_free():
     seen = {v._letter_suffix(n) for n in range(1, 500)}
     assert len(seen) == 499 and not any(ch.isdigit() for s in seen for ch in s)
     assert v._letter_suffix(1) == 'b'
+
+
+def test_option_blanks_are_stripped_so_one_click_inserts_a_complete_phrase():
+    import cbct_validator as v
+    f = [{'options': ['An anterior loop of the ID canal is present, measuring __ mm in length.',
+                      'No anterior loop of the ID canal is identified.']},
+         {'options': ['Interarch space can be assessed and measures __ mm.', 'not measured']}]
+    v.clean_option_blanks(f)
+    assert f[0]['options'][0] == 'An anterior loop of the ID canal is present.'
+    assert f[1]['options'][0] == 'Interarch space can be assessed.'
+    assert not any('__' in o for fi in f for o in fi['options'])
+
+
+def test_no_plausibility_flags_for_two_site_span_or_lesion_dimensions():
+    """Live run: a 20 mm span across LR5+LR6 and a 3.3 mm lesion dimension were flagged."""
+    import cbct_validator as v
+    text = ("LR5 and LR6 implant planning sites: LR5 and LR6 are absent with healed extraction "
+            "sockets.\n\nSpace: The mesiodistal space across the LR5 and LR6 span measures 20 mm "
+            "at the alveolar crest and 16.9 mm at the height of contour.\n\n"
+            "Midline lesion: a buccal radiopaque mass measuring 3.3 mm mesiodistal x 3.1 mm "
+            "buccolingual x 5.3 mm superoinferior.\n")
+    assert v.check_implant_plausibility(text) == []
+
+
+def test_level_values_are_positions_not_measurements():
+    import cbct_validator as v
+    text = ("LR5 implant site: the buccal cortical plate is absent at the crest and measures 2.1 mm "
+            "at 9.7 mm below the crest. The lingual cortical plate measures 0.6 mm at the crest.")
+    assert v.check_implant_plausibility(text) == []
+
+
+def test_decimal_comma_and_double_point_become_notation_chips():
+    import cbct_validator as v
+    issues = v.check_decimal_notation("The lingual cortical plate increases to 2,6 mm. A lesion of 10.3 x 5..4 mm.")
+    assert [i['options'][0] for i in issues] == ['2.6 mm', '5.4 mm']
+    assert v.check_decimal_notation("Widths of 7.1 mm, 6.8 mm and 7.9 mm.") == []
+
+
+def test_dropped_trainee_measurements_are_surfaced():
+    import cbct_validator as v
+    draft = "Mental foramen 18 mm reseal to LR7. Lesion 10.3 X 5..4 mm. Width 4.3 mm and 7.1 mm."
+    report = "The mental foramen lies [mental foramen to LR7]. Lesion 10.3 x [dim] mm. Width 4.3 mm and 7.1 mm."
+    fill_ins = [{'placeholder': '[dim]', 'options': ['not measured']}]
+    assert [x[0] for x in v.dropped_measurements(draft, report, fill_ins)] == ['18', '5..4']
+    fill_ins[0]['options'] = ['5.4 mm', 'not measured']   # kept as an option -> not dropped
+    assert [x[0] for x in v.dropped_measurements(draft, report, fill_ins)] == ['18']
+
+
+def test_stated_healing_fills_its_chip():
+    import cbct_validator as v
+    fi = [{'placeholder': '[UL6 site healing]', 'label': 'UL6 · healing',
+           'options': ['healed with bone infill', 'residual socket outline visible', 'graft material present']}]
+    rep, keep = v.apply_stated_healing("Site: UL6 site [UL6 site healing].", list(fi), "UL6 site healed.")
+    assert rep == "Site: UL6 site healed with bone infill." and keep == []
+    # Draft states two states (healed AND residual outline): leave the choice to the trainee.
+    rep, keep = v.apply_stated_healing("Site: [UL6 site healing].", list(fi),
+                                       "Healed sockets. Residual socket outlines are identified.")
+    assert keep and '[UL6 site healing]' in rep
+
+
+def test_correct_facing_surface_chip_is_undone_and_silent_fix_is_shown():
+    import cbct_validator as v
+    draft = ("LR5 implant site. LR5 absent. The mental foramen lies 2.1 mm from the distal lamina dura "
+             "of the LR4. There is vertical bone loss distal to the LR6.")
+    report = ("The mental foramen lies 2.1 mm from the [LR4 lamina dura surface] of the LR4. "
+              "Vertical bone loss on the mesial surface of the LR6.")
+    fi = [{'placeholder': '[LR4 lamina dura surface]', 'options': ['mesial lamina dura', 'distal lamina dura']}]
+    rep, keep = v.restore_correct_facing(report, list(fi), draft)
+    assert 'distal lamina dura of the LR4' in rep and keep == []
+    corr = v.surface_silent_facing_fixes(rep, [], draft)
+    assert corr and corr[0]['original'] == 'distal to the LR6'

@@ -6202,6 +6202,7 @@ document.addEventListener('DOMContentLoaded', function() {
             e.stopPropagation();
             var newText = spanEl.textContent.trim();
             if (!newText) { showToast('Enter a value first.', 'warning'); return; }
+            newText = _fillValue(fi, newText);
             spanEl.contentEditable = 'false';
             spanEl.classList.remove('diff-editing');
             editPopup.remove();
@@ -6668,9 +6669,18 @@ document.addEventListener('DOMContentLoaded', function() {
         _updateProminentCopyLabel();
     }
 
+    // A bare number typed into a measurement blank ('[__ mm ...]') keeps its unit:
+    // '12.3' -> '12.3 mm'. Anything else is inserted as typed.
+    function _fillValue(fi, value) {
+        var v = (value || '').trim();
+        if (fi && /\bmm\b/i.test(fi.placeholder || '') && /^\d+(?:\.\d+)?$/.test(v)) return v + ' mm';
+        return v;
+    }
+
     window.applyFillIn = function(index, value) {
         const fi = state.aiAssistFillIns[index];
         if (!fi || fi.status === 'applied' || fi.status === 'rejected' || !value) return;
+        value = _fillValue(fi, value);
 
         // Save undo state for PACS
         var output = document.getElementById('editorOutput');
@@ -6753,6 +6763,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Apply all at once
         pending.forEach(function(p) {
             var fi = state.aiAssistFillIns[p.index];
+            p.value = _fillValue(fi, p.value);
             _replaceInBox('editorOutput', fi.placeholder, p.value);
             _replaceInBox('editorInput', fi.placeholder, p.value);
             fi.status = 'applied';
