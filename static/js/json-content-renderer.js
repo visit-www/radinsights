@@ -275,8 +275,31 @@
                       TABLE:1, THEAD:1, TBODY:1, TR:1, TH:1, TD:1};
     var _SAFE_ATTRS = {class:1, style:1, src:1, href:1, alt:1, title:1, target:1, rel:1,
                        loading:1, width:1, height:1, colspan:1, rowspan:1, scope:1};
-    function _safeUrl(v) {
-        return /^(https?:)?\/\//i.test(v) || /^\/(?!\/)/.test(v);
+    // Images: https only, or the app's own /static/ files — never another same-origin
+    // path (an <img> GET to e.g. a logout route would fire without a click).
+    function _safeImgSrc(v) {
+        return /^https:\/\//i.test(v) || /^\/static\//.test(v);
+    }
+    // Links are user-clicked: http(s) or a site-relative path.
+    function _safeHref(v) {
+        return /^https?:\/\//i.test(v) || /^\/(?!\/)/.test(v);
+    }
+    // Only presentational properties; nothing that can position or overlay content.
+    var _SAFE_CSS = /^(?:color|background(?:-color)?|border(?:-(?:top|bottom|left|right))?(?:-(?:color|width|style|radius))?|border-radius|margin(?:-(?:top|bottom|left|right))?|padding(?:-(?:top|bottom|left|right))?|max-width|max-height|width|height|text-align|font-size|font-style|font-weight|line-height|display|object-fit|vertical-align)$/i;
+    function _cleanStyle(v) {
+        return v.split(';').map(function (d) {
+            var i = d.indexOf(':');
+            if (i < 0) return '';
+            var prop = d.slice(0, i).trim(), val = d.slice(i + 1).trim();
+            if (!_SAFE_CSS.test(prop) || /url\s*\(|expression|javascript:|fixed|sticky|absolute/i.test(val)) return '';
+            if (prop.toLowerCase() === 'display' && !/^(?:block|inline|inline-block|none)$/i.test(val)) return '';
+            return prop + ':' + val;
+        }).filter(Boolean).join(';');
+    }
+    // Drop utility classes that position or overlay (Bootstrap position-*, fixed-*, z-*, modal...).
+    var _BAD_CLASS = /^(?:position-|fixed-|sticky-|top-|bottom-|start-|end-|translate-|z-|vh-|vw-|min-vh-|min-vw-|modal|offcanvas|toast|tooltip|popover|dropdown|overflow-)/i;
+    function _cleanClass(v) {
+        return v.split(/\s+/).filter(function (c) { return c && !_BAD_CLASS.test(c); }).join(' ');
     }
     function sanitizeHtml(html) {
         if (!html || typeof html !== 'string') return '';
@@ -292,9 +315,15 @@
                 Array.prototype.slice.call(ch.attributes).forEach(function (a) {
                     var n = a.name.toLowerCase(), v = (a.value || '').trim();
                     if (!_SAFE_ATTRS[n] ||
-                        ((n === 'src' || n === 'href') && !_safeUrl(v)) ||
-                        (n === 'style' && /expression|url\s*\(|javascript:/i.test(v))) {
+                        (n === 'src' && !_safeImgSrc(v)) ||
+                        (n === 'href' && !_safeHref(v))) {
                         ch.removeAttribute(a.name);
+                    } else if (n === 'style') {
+                        var st = _cleanStyle(v);
+                        if (st) ch.setAttribute('style', st); else ch.removeAttribute('style');
+                    } else if (n === 'class') {
+                        var cl = _cleanClass(v);
+                        if (cl) ch.setAttribute('class', cl); else ch.removeAttribute('class');
                     }
                 });
                 if (ch.tagName === 'A') ch.setAttribute('rel', 'noopener noreferrer');
