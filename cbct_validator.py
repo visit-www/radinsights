@@ -1034,6 +1034,15 @@ def _chip(report, fill_ins, iss):
 _COURTESY_RE = re.compile(r'\[Thank you for referring[^\]\n]*\]\s*\n?', re.IGNORECASE)
 
 
+def _letter_suffix(n):
+    """Digit-free unique suffix: 1 -> 'b', 25 -> 'z', 26 -> 'ba', ... (unbounded)."""
+    out = ''
+    while n:
+        n, r = divmod(n, 26)
+        out = 'abcdefghijklmnopqrstuvwxyz'[r] + out
+    return out
+
+
 def _chip_measure(report, fill_ins, iss):
     """Plausibility chip for one implausible value: the value (in its own
     sentence) becomes a digit-free placeholder; options keep the trainee's
@@ -1052,7 +1061,9 @@ def _chip_measure(report, fill_ins, iss):
     ph, n = base + ']', 0
     while ph in taken or ph in report:
         n += 1
-        ph = base + ' (' + 'bcdefghijklmnop'[min(n - 1, 14)] + ')]'
+        if n > 200:                      # pathological input: leave the report unchanged
+            return report
+        ph = base + ' (' + _letter_suffix(n) + ')]'
     fill_ins.append({
         'placeholder': ph, 'label': 'Check measurement', 'type': 'options',
         'options': list(iss['options']),

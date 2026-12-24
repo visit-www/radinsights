@@ -210,3 +210,10 @@ def test_site_facing_caught_in_separate_headed_paragraph():
             "loss on the distal surface of LR6, extending approximately 4 mm from the CEJ.\n")
     issues = v.check_site_facing(text)
     assert any('mesial surface of LR6' in (i.get('options') or [''])[0] for i in issues)
+
+
+def test_letter_suffix_is_unbounded_and_digit_free():
+    import cbct_validator as v
+    seen = {v._letter_suffix(n) for n in range(1, 500)}
+    assert len(seen) == 499 and not any(ch.isdigit() for s in seen for ch in s)
+    assert v._letter_suffix(1) == 'b'

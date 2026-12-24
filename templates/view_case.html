@@ -3963,7 +3963,8 @@
 
         // Appended images
         if (disc._appended_images_html) {
-            parts.push(disc._appended_images_html);
+            parts.push(window.JsonContentRenderer && JsonContentRenderer.sanitizeHtml
+                ? JsonContentRenderer.sanitizeHtml(disc._appended_images_html) : '');
         }
 
         // Attribution footer

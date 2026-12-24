@@ -235,7 +235,7 @@
 
         // Appended images
         if (disc._appended_images_html) {
-            parts.push(disc._appended_images_html);
+            parts.push(sanitizeHtml(disc._appended_images_html));
         }
 
         // Attribution footer
@@ -267,6 +267,43 @@
         } catch(e) { return false; }
     }
 
+    // ── Allowlist sanitiser for stored HTML fragments (_appended_images_html) ──
+    // The fragment is stored in the case discussion JSON, which student
+    // contributors can edit on their own drafts — never trust it as markup.
+    var _SAFE_TAGS = {DIV:1, SPAN:1, P:1, FIGURE:1, FIGCAPTION:1, IMG:1, A:1, SMALL:1, STRONG:1,
+                      EM:1, B:1, I:1, BR:1, H3:1, H4:1, H5:1, H6:1, UL:1, OL:1, LI:1,
+                      TABLE:1, THEAD:1, TBODY:1, TR:1, TH:1, TD:1};
+    var _SAFE_ATTRS = {class:1, style:1, src:1, href:1, alt:1, title:1, target:1, rel:1,
+                       loading:1, width:1, height:1, colspan:1, rowspan:1, scope:1};
+    function _safeUrl(v) {
+        return /^(https?:)?\/\//i.test(v) || /^\/(?!\/)/.test(v);
+    }
+    function sanitizeHtml(html) {
+        if (!html || typeof html !== 'string') return '';
+        var doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+        var root = doc.body.firstChild;
+        (function clean(node) {
+            Array.prototype.slice.call(node.childNodes).forEach(function (ch) {
+                if (ch.nodeType === 3) return;                       // text
+                if (ch.nodeType !== 1 || !_SAFE_TAGS[ch.tagName]) {  // comments, script, iframe, svg...
+                    ch.parentNode.removeChild(ch);
+                    return;
+                }
+                Array.prototype.slice.call(ch.attributes).forEach(function (a) {
+                    var n = a.name.toLowerCase(), v = (a.value || '').trim();
+                    if (!_SAFE_ATTRS[n] ||
+                        ((n === 'src' || n === 'href') && !_safeUrl(v)) ||
+                        (n === 'style' && /expression|url\s*\(|javascript:/i.test(v))) {
+                        ch.removeAttribute(a.name);
+                    }
+                });
+                if (ch.tagName === 'A') ch.setAttribute('rel', 'noopener noreferrer');
+                clean(ch);
+            });
+        })(root);
+        return root ? root.innerHTML : '';
+    }
+
     // ── Public API ──
     window.JsonContentRenderer = {
         render: render,
@@ -275,5 +312,6 @@
         isJson: isJson,
         renderStagingTable: renderStagingTable,
         esc: esc,
+        sanitizeHtml: sanitizeHtml,
     };
 })();
