@@ -314,14 +314,56 @@
                 <div class="table-responsive">
                     <table class="table table-sm align-middle growth-table">
                         <thead>
-                            <tr><th>Date</th><th>Channel</th><th>Goal</th><th>Topic / first line</th><th>Campaign</th><th>Status</th></tr>
+                            <tr><th>Date</th><th>Channel</th><th>Goal</th><th>Topic / first line</th><th>Campaign</th><th>Status</th><th></th></tr>
                         </thead>
                         <tbody id="postlog-tbody"></tbody>
                     </table>
                 </div>
+                <p class="growth-muted small mb-0">Click a row to open the full draft, edit it, copy it and post it.</p>
             </div>
         </div>
     </section>
+</div>
+
+<!-- Open draft (from the post log) -->
+<div class="modal fade app-content-modal" id="pd-modal" tabindex="-1" aria-labelledby="pd-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pd-title"><i class="fas fa-pen-nib me-2"></i><span id="pd-title-text">Draft</span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2 small">
+                    <span id="pd-status" class="pw-status-pill pw-status-draft">draft</span>
+                    <span class="growth-muted" id="pd-meta"></span>
+                </div>
+                <div class="small growth-muted mb-2 text-break" id="pd-topic"></div>
+                <label for="pd-body" class="form-label fw-semibold mb-1">Post text (hashtags and tracked link included)</label>
+                <textarea id="pd-body" class="form-control pd-body" rows="14"></textarea>
+                <div class="d-flex justify-content-between small growth-muted mt-1">
+                    <span id="pd-dirty" class="d-none"><i class="fas fa-circle me-1 pd-dirty-dot"></i>Unsaved changes</span>
+                    <span class="ms-auto" id="pd-count"></span>
+                </div>
+                <div class="growth-err mt-2 d-none" id="pd-error" role="alert"></div>
+                <div class="input-group input-group-sm mt-3 d-none" id="pd-url-row">
+                    <input type="url" class="form-control" id="pd-url" maxlength="500" placeholder="Link to the live post (optional)" aria-label="Link to the live post">
+                    <button type="button" class="btn btn-brand-success" id="pd-url-save">Save</button>
+                    <button type="button" class="btn btn-outline-secondary" id="pd-url-cancel">Cancel</button>
+                </div>
+                <div class="small mt-2 d-none" id="pd-live"></div>
+            </div>
+            <div class="modal-footer flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-brand-primary" id="pd-copy"><i class="fas fa-copy me-1"></i>Copy</button>
+                <button type="button" class="btn btn-sm btn-brand-primary d-none" id="pd-open"><i class="fas fa-external-link-alt me-1"></i><span id="pd-open-label">Copy &amp; open</span></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="pd-save" disabled><i class="fas fa-save me-1"></i>Save edits</button>
+                <span class="flex-grow-1"></span>
+                <button type="button" class="btn btn-sm btn-brand-success" id="pd-posted"><i class="fas fa-check me-1"></i>Mark as posted</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="pd-redraft"><i class="fas fa-undo me-1"></i>Back to draft</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="pd-discard"><i class="fas fa-trash-alt me-1"></i>Discard</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script type="application/json" id="growth-initial">{{ {'settings': (settings or {}), 'defaults': (defaults or {})}|tojson }}</script>
@@ -379,6 +421,10 @@
 .pw-status-posted { background: var(--brand-success); color: var(--brand-text-primary); }
 .pw-status-discarded { background: var(--brand-bg-offwhite); color: var(--brand-text-secondary); border: 1px solid rgba(0,0,0,.08); }
 .pw-status-draft { background: var(--brand-secondary); color: var(--brand-text-primary); }
+#postlog-tbody tr.pd-row { cursor: pointer; }
+#postlog-tbody tr.pd-row:hover td { background: var(--brand-bg-offwhite); }
+.pd-body { font-size: .9rem; min-height: 260px; white-space: pre-wrap; }
+.pd-dirty-dot { font-size: .5rem; vertical-align: middle; color: var(--brand-primary); }
 </style>
 {% endblock %}
 
@@ -1243,6 +1289,158 @@
         });
     }
 
+    // ---------------------------------------------------------------
+    // Open a saved draft (post log -> modal)
+    // ---------------------------------------------------------------
+    // Compose pages that accept prefilled text. The text is always copied first,
+    // so if a site ignores the prefill the admin can just paste.
+    var COMPOSE_URL = {
+        linkedin: function (t) { return 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(t); },
+        x: function (t) { return 'https://x.com/intent/post?text=' + encodeURIComponent(t); },
+        whatsapp: function (t) { return 'https://wa.me/?text=' + encodeURIComponent(t); }
+    };
+    var pdCurrent = null;   // the row dict being shown
+    var pdSaved = '';       // body as last saved
+    var pdModal = null;
+
+    function pdSetStatusPill(status) {
+        var pill = $('pd-status');
+        pill.className = 'pw-status-pill pw-status-' + status;
+        pill.textContent = status;
+        $('pd-posted').classList.toggle('d-none', status === 'posted');
+        $('pd-discard').classList.toggle('d-none', status === 'discarded');
+        $('pd-redraft').classList.toggle('d-none', status === 'draft');
+        var live = $('pd-live');
+        clear(live);
+        var u = safeExternalUrl(pdCurrent && pdCurrent.posted_url);
+        if (status === 'posted' && u) {
+            live.appendChild(icon('fas fa-link me-1'));
+            live.appendChild(el('a', { text: 'View the live post', attrs: { href: u, target: '_blank', rel: 'noopener noreferrer nofollow' } }));
+            live.classList.remove('d-none');
+        } else {
+            live.classList.add('d-none');
+        }
+    }
+
+    function pdUpdateDirty() {
+        var dirty = $('pd-body').value !== pdSaved;
+        $('pd-dirty').classList.toggle('d-none', !dirty);
+        $('pd-save').disabled = !dirty;
+        var n = $('pd-body').value.length;
+        $('pd-count').textContent = n + ' characters' + (pdCurrent && pdCurrent.channel === 'x' ? ' (X counts the link as 23)' : '');
+    }
+
+    function pdError(msg) {
+        var box = $('pd-error');
+        if (!msg) { box.classList.add('d-none'); box.textContent = ''; return; }
+        box.textContent = msg;
+        box.classList.remove('d-none');
+    }
+
+    function openDraft(p) {
+        pdCurrent = Object.assign({}, p);
+        pdSaved = String(p.body || '');
+        var ch = CHANNEL_LABEL[p.channel] || p.channel || 'Post';
+        $('pd-title-text').textContent = ch + ' draft';
+        $('pd-meta').textContent = [fmtDate(p.created_at), GOAL_LABEL[p.goal] || p.goal, p.utm_campaign ? ('campaign: ' + p.utm_campaign) : ''].filter(Boolean).join(' · ');
+        var topic = String(p.topic || '').trim();
+        $('pd-topic').textContent = topic ? ('Topic: ' + topic) : '';
+        $('pd-topic').classList.toggle('d-none', !topic);
+        $('pd-body').value = pdSaved;
+        $('pd-url').value = p.posted_url || '';
+        $('pd-url-row').classList.add('d-none');
+        var openBtn = $('pd-open');
+        if (COMPOSE_URL[p.channel]) {
+            $('pd-open-label').textContent = 'Copy & open ' + ch;
+            openBtn.classList.remove('d-none');
+        } else {
+            openBtn.classList.add('d-none');
+        }
+        pdError('');
+        pdSetStatusPill(String(p.status || 'draft'));
+        pdUpdateDirty();
+        if (!pdModal && window.bootstrap && bootstrap.Modal) pdModal = new bootstrap.Modal($('pd-modal'));
+        if (pdModal) pdModal.show();
+    }
+
+    function pdSaveText() {
+        if (!pdCurrent) return Promise.resolve();
+        var body = $('pd-body').value;
+        if (body === pdSaved) return Promise.resolve();
+        if (!body.trim()) { pdError('The draft text cannot be empty.'); return Promise.reject(new Error('empty')); }
+        pdError('');
+        $('pd-save').disabled = true;
+        return api('/api/admin/growth/posts/' + encodeURIComponent(pdCurrent.id) + '/text', { method: 'POST', body: { body: body } })
+            .then(function (d) {
+                pdSaved = (d && d.draft && typeof d.draft.body === 'string') ? d.draft.body : body.trim();
+                pdCurrent.body = pdSaved;
+                if ($('pd-body').value.trim() === pdSaved) $('pd-body').value = pdSaved;
+                pdUpdateDirty();
+                loadPostLog();
+            })
+            .catch(function (e) { pdError(e.message); pdUpdateDirty(); throw e; });
+    }
+
+    function pdSetStatus(status, url) {
+        if (!pdCurrent) return;
+        pdError('');
+        var body = { status: status };
+        if (url) body.posted_url = url;
+        var btns = ['pd-posted', 'pd-discard', 'pd-redraft', 'pd-url-save'].map($);
+        btns.forEach(function (b) { b.disabled = true; });
+        // Keep any edits: save the text first, then change the status.
+        pdSaveText().then(function () {
+            return api('/api/admin/growth/posts/' + encodeURIComponent(pdCurrent.id) + '/status', { method: 'POST', body: body });
+        }).then(function (d) {
+            if (d && d.draft) { pdCurrent.status = d.draft.status; pdCurrent.posted_url = d.draft.posted_url; }
+            else pdCurrent.status = status;
+            $('pd-url-row').classList.add('d-none');
+            pdSetStatusPill(pdCurrent.status);
+            toast(status === 'posted' ? 'Marked as posted' : (status === 'discarded' ? 'Draft discarded' : 'Moved back to draft'), 'success');
+            loadPostLog();
+        }).catch(function (e) {
+            pdError(e.message === 'empty' ? 'The draft text cannot be empty.' : e.message);
+        }).then(function () {
+            btns.forEach(function (b) { b.disabled = false; });
+        });
+    }
+
+    $('pd-body').addEventListener('input', pdUpdateDirty);
+    $('pd-save').addEventListener('click', function () {
+        pdSaveText().then(function () { toast('Draft saved', 'success'); }).catch(function () {});
+    });
+    $('pd-copy').addEventListener('click', function () {
+        var text = $('pd-body').value;
+        copyText(text).then(function () { toast('Draft copied', 'success'); })
+            .catch(function () { $('pd-body').select(); toast('Press Ctrl/Cmd+C to copy the selected text', 'warning'); });
+    });
+    $('pd-open').addEventListener('click', function () {
+        if (!pdCurrent || !COMPOSE_URL[pdCurrent.channel]) return;
+        var text = $('pd-body').value;
+        // Copy first (needs the click's user activation), then open the compose
+        // page in the same click so pop-up blockers allow it.
+        copyText(text).then(function () {
+            toast('Copied. If the post box is empty, paste it in (Ctrl/Cmd+V).', 'success');
+        }).catch(function () { toast('Could not copy: select the text and copy it yourself', 'warning'); });
+        window.open(COMPOSE_URL[pdCurrent.channel](text), '_blank', 'noopener');
+    });
+    $('pd-posted').addEventListener('click', function () {
+        $('pd-url-row').classList.remove('d-none');
+        $('pd-url').focus();
+    });
+    $('pd-url-cancel').addEventListener('click', function () { $('pd-url-row').classList.add('d-none'); });
+    $('pd-url-save').addEventListener('click', function () {
+        var u = $('pd-url').value.trim();
+        if (u && !safeExternalUrl(u)) { pdError('The link must start with https://'); return; }
+        pdSetStatus('posted', u);
+    });
+    $('pd-url').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('pd-url-save').click(); } });
+    $('pd-discard').addEventListener('click', function () { pdSetStatus('discarded'); });
+    $('pd-redraft').addEventListener('click', function () { pdSetStatus('draft'); });
+    $('pd-modal').addEventListener('hide.bs.modal', function (ev) {
+        if ($('pd-body').value !== pdSaved && !window.confirm('Close without saving your edits?')) ev.preventDefault();
+    });
+
     function loadPostLog() {
         setState('postlog', 'loading', 'Loading post log...');
         api('/api/admin/growth/posts').then(function (d) {
@@ -1250,7 +1448,7 @@
             var tb = $('postlog-tbody');
             clear(tb);
             if (!rows.length) {
-                tb.appendChild(el('tr', {}, [el('td', { cls: 'growth-muted', text: 'No drafts yet.', attrs: { colspan: '6' } })]));
+                tb.appendChild(el('tr', {}, [el('td', { cls: 'growth-muted', text: 'No drafts yet.', attrs: { colspan: '7' } })]));
             }
             rows.forEach(function (p) {
                 var first = String(p.topic || '').trim() || String(p.body || '').trim().split('\n')[0];
@@ -1263,14 +1461,24 @@
                     statusCell.appendChild(document.createTextNode(' '));
                     statusCell.appendChild(el('a', { cls: 'small', text: 'view', attrs: { href: u, target: '_blank', rel: 'noopener noreferrer nofollow' } }));
                 }
-                tb.appendChild(el('tr', {}, [
+                var openBtn = el('button', { cls: 'btn btn-sm btn-outline-secondary', attrs: { type: 'button', 'aria-label': 'Open draft' } }, [icon('fas fa-folder-open me-1'), el('span', { text: 'Open' })]);
+                var tr = el('tr', { cls: 'pd-row', attrs: { tabindex: '0' } }, [
                     el('td', { cls: 'text-nowrap', text: fmtDate(p.created_at) }),
                     el('td', { cls: 'text-nowrap', text: CHANNEL_LABEL[p.channel] || p.channel || '-' }),
                     el('td', { cls: 'text-nowrap', text: GOAL_LABEL[p.goal] || p.goal || '-' }),
                     el('td', { cls: 'text-break', text: first || '-' }),
                     el('td', { cls: 'growth-mono small', text: p.utm_campaign || '-' }),
-                    statusCell
-                ]));
+                    statusCell,
+                    el('td', { cls: 'text-end text-nowrap' }, [openBtn])
+                ]);
+                tr.addEventListener('click', function (ev) {
+                    if (ev.target.closest('a')) return; // let the "view" link work
+                    openDraft(p);
+                });
+                tr.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openDraft(p); }
+                });
+                tb.appendChild(tr);
             });
             setState('postlog', 'ok');
         }).catch(function (e) {

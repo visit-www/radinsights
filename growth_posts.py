@@ -852,6 +852,36 @@ def growth_post_list():
     return jsonify({'drafts': list_drafts(50)})
 
 
+@admin_bp.route('/growth/posts/<int:draft_id>/text', methods=['POST'])
+@require_admin
+def growth_post_text(draft_id):
+    """Save the admin's edited text of a draft (whatever they will paste)."""
+    bad = _json_only()
+    if bad:
+        return bad
+    data = request.get_json(silent=True) or {}
+    body = data.get('body')
+    if not isinstance(body, str) or not body.strip():
+        return jsonify({'error': 'The draft text cannot be empty.'}), 400
+    body = body.strip()
+    if len(body) > MAX_BODY_CHARS + 1000:
+        return jsonify({'error': f'The draft is too long (max {MAX_BODY_CHARS + 1000} characters).'}), 400
+    if not ensure_post_table():
+        return jsonify({'error': 'Draft log is unavailable right now.'}), 503
+    t = post_draft_table
+    try:
+        if not db.session.execute(t.select().where(t.c.id == draft_id)).fetchone():
+            return jsonify({'error': 'Draft not found.'}), 404
+        db.session.execute(t.update().where(t.c.id == draft_id).values(body=body))
+        db.session.commit()
+        row = db.session.execute(t.select().where(t.c.id == draft_id)).fetchone()
+    except Exception as e:
+        db.session.rollback()
+        logger.error('growth post text update failed: %s', e)
+        return jsonify({'error': 'Could not save the draft.'}), 500
+    return jsonify({'draft': _row_dict(row)})
+
+
 @admin_bp.route('/growth/posts/<int:draft_id>/status', methods=['POST'])
 @require_admin
 def growth_post_status(draft_id):

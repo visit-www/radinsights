@@ -44,7 +44,8 @@ def _post(client, url, payload):
 def test_routes_registered(app):
     rules = {r.rule for r in app.url_map.iter_rules()}
     for path in ('/api/admin/growth/brief', '/api/admin/growth/posts/draft',
-                 '/api/admin/growth/posts', '/api/admin/growth/posts/<int:draft_id>/status'):
+                 '/api/admin/growth/posts', '/api/admin/growth/posts/<int:draft_id>/status',
+                 '/api/admin/growth/posts/<int:draft_id>/text'):
         assert path in rules, path
 
 
@@ -123,6 +124,7 @@ def test_non_admin_forbidden(logged_in_client):
     assert logged_in_client.get('/api/admin/growth/posts').status_code == 403
     r = _post(logged_in_client, '/api/admin/growth/posts/draft', {'channel': 'linkedin'})
     assert r.status_code == 403
+    assert _post(logged_in_client, '/api/admin/growth/posts/1/text', {'body': 'hi'}).status_code == 403
     assert gp.call_claude.calls == []
 
 
@@ -251,6 +253,28 @@ def test_status_update(admin_client):
     r = _post(admin_client, url, {'status': 'discarded'})
     assert r.get_json()['draft']['status'] == 'discarded'
     assert r.get_json()['draft']['posted_url'] == 'https://www.linkedin.com/posts/abc'
+
+
+def test_text_update(admin_client):
+    d = _post(admin_client, '/api/admin/growth/posts/draft', {'channel': 'linkedin'}).get_json()
+    did = d['draft_ids'][0]
+    url = f'/api/admin/growth/posts/{did}/text'
+
+    assert _post(admin_client, url, {'body': '   '}).status_code == 400
+    assert _post(admin_client, url, {'body': 123}).status_code == 400
+    assert _post(admin_client, url, {'body': 'x' * 8000}).status_code == 400
+    assert _post(admin_client, '/api/admin/growth/posts/999999/text', {'body': 'hi'}).status_code == 404
+    assert admin_client.post(url, data={'body': 'hi'}).status_code == 400  # JSON only
+
+    r = _post(admin_client, url, {'body': '  Edited post\n\n#Radiology  '})
+    assert r.status_code == 200
+    assert r.get_json()['draft']['body'] == 'Edited post\n\n#Radiology'
+    rows = admin_client.get('/api/admin/growth/posts').get_json()['drafts']
+    assert next(x for x in rows if x['id'] == did)['body'] == 'Edited post\n\n#Radiology'
+
+    # Status changes keep the edited text; a draft can go back to draft.
+    sr = _post(admin_client, f'/api/admin/growth/posts/{did}/status', {'status': 'draft'})
+    assert sr.get_json()['draft']['body'] == 'Edited post\n\n#Radiology'
 
 
 def test_list_shape_and_limit(admin_client):
