@@ -417,6 +417,8 @@ def clean_source(d):
             v = d.get(k)
             if isinstance(v, str):
                 v = _strip_ctrl(v).lower()[:_SOURCE_CAPS[k]].strip()
+                # Slug characters only: these values reach admin pages and the post-writer brief.
+                v = re.sub(r'[^a-z0-9._-]+', '-', v).strip('-')
                 if v:
                     out[k] = v
         ref = d.get('referrer_host')
@@ -531,6 +533,33 @@ def needs_email_verification(user):
     except Exception as e:
         logger.warning('[growth] needs_email_verification failed: %s', e)
         return False
+
+
+def reset_email_verification(user_id):
+    """The user's address changed: mark it unverified again (method 'email') and clear
+    any old token. SAVEPOINT + session commit, like record_signup_source. Never raises."""
+    try:
+        if not user_id or not ensure_growth_tables():
+            return None
+        db = _db()
+        try:
+            with db.session.begin_nested():
+                exists = db.session.execute(
+                    text('SELECT 1 FROM growth_signup_source WHERE user_id = :u'), {'u': int(user_id)}).first()
+                if exists:
+                    db.session.execute(
+                        text("UPDATE growth_signup_source SET method = 'email', email_verified_at = NULL, "
+                             "verify_token = NULL WHERE user_id = :u"), {'u': int(user_id)})
+                else:
+                    db.session.execute(
+                        text("INSERT INTO growth_signup_source (user_id, method, created_at) "
+                             "VALUES (:u, 'email', :t)"), {'u': int(user_id), 't': datetime.utcnow()})
+            db.session.commit()
+        except Exception as e:
+            logger.warning('[growth] reset_email_verification write failed: %s', e)
+    except Exception as e:
+        logger.warning('[growth] reset_email_verification failed: %s', e)
+    return None
 
 
 def create_verify_token(user_id):

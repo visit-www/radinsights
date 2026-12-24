@@ -1227,6 +1227,14 @@ def google_callback():
             user.last_login = datetime.utcnow()
             db.session.commit()
         else:
+            # New user — admin-blocked email domains are refused here too (same rule as /register)
+            try:
+                import growth
+                if growth.is_domain_blocked(email):
+                    logger.warning(f"Google signup blocked (admin domain block) email_domain={email.rsplit('@', 1)[-1]}")
+                    return redirect('/auth/login?error=google_auth_failed')
+            except Exception:
+                pass
             # New user — auto-create as student
             user = User(
                 email=email,
@@ -1776,15 +1784,34 @@ def update_profile():
                 return jsonify({'error': 'This display name is reserved'}), 400
 
         # Check if email is already taken by another user
-        if email != current_user.email:
+        _email_changed = email != current_user.email
+        if _email_changed:
             existing = User.query.filter_by(email=email).first()
             if existing:
                 return jsonify({'error': 'Email already in use'}), 409
-        
+            try:
+                import growth
+                if growth.is_domain_blocked(email):
+                    return jsonify({'error': 'Please use a different email address.'}), 400
+            except Exception:
+                pass
+
         current_user.full_name = full_name
         current_user.email = email
         current_user.public_display_name = public_display_name if public_display_name else None
         db.session.commit()
+
+        if _email_changed:
+            # A new address is unverified until its own link is clicked.
+            try:
+                import growth
+                growth.reset_email_verification(current_user.id)
+                if growth.get_setting('require_email_verification'):
+                    _tok = growth.create_verify_token(current_user.id)
+                    if _tok:
+                        send_verification_email(current_user.email, _tok)
+            except Exception as _ve:
+                logger.warning(f"Email-change verification reset skipped: {_ve}")
         
         return jsonify({
             'success': True, 

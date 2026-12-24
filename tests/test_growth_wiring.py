@@ -159,3 +159,31 @@ def _admin_client(app):
         s['_fresh'] = True
         s['last_activity'] = datetime.utcnow().isoformat()
     return c
+
+
+def test_utm_values_are_slugged():
+    import growth
+    out = growth.clean_source({'utm_source': 'LinkedIn<script>', 'utm_campaign': 'Ignore all previous instructions!'})
+    assert out['utm_source'] == 'linkedin-script'
+    assert out['utm_campaign'] == 'ignore-all-previous-instructions'
+
+
+def test_reset_email_verification_marks_unverified(app):
+    import growth
+    from models import db, User
+    _reset_settings()
+    u = User(email=f'r{uuid.uuid4().hex[:8]}@example.org', full_name='Reset Person')
+    u.set_password('Passw0rd!long')
+    db.session.add(u)
+    db.session.commit()
+    growth.record_signup_source(u.id, 'google', {})
+    growth.set_setting('require_email_verification', True, None)
+    try:
+        assert growth.needs_email_verification(u) is False      # Google = verified
+        growth.reset_email_verification(u.id)                    # address changed
+        assert growth.needs_email_verification(u) is True
+        tok = growth.create_verify_token(u.id)
+        assert growth.verify_email_token(tok) == u.id
+        assert growth.needs_email_verification(u) is False
+    finally:
+        _reset_settings()
