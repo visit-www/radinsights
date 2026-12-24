@@ -739,13 +739,76 @@ def _seed_ajcc_data_if_needed():
 _CBCT_IMPLANT_CASE_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                        'static', 'data', 'cbct_implant_planning_case.json')
 
+# Dec 2026 chapter rewrite: fingerprints of the FIRST seeded version (commit 408b5eb).
+# A stored draft is replaced only if it still matches these exactly, i.e. no admin
+# (or peer-review correction) has touched it since seeding.
+_CBCT_IMPL_OLD_MARKER = 'Plausibility checks before you sign'
+_CBCT_IMPL_OLD_SECTIONS_SHA = 'daa1bf5bdecc4dc62b6ba9ca5d750d853410b956e50825978d66da663c57d198'
+_CBCT_IMPL_OLD_QA_SHA = 'd072adf0efcea9cd1fc2387a3435fa12452b69508e124af619bab1cf43305d86'
+
+
+def _cbct_impl_sha(obj):
+    import hashlib
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=True).encode('utf-8')).hexdigest()
+
+
+def _upgrade_cbct_implant_case_text(case, SQ, SA, SStatus):
+    """Replace the first-version article text of an untouched DRAFT with the rewritten chapter.
+
+    Guards, cheapest first: DRAFT status, old marker substring, then exact hash of the
+    stored sections (and separately of the stored Q&A). Published or edited rows are
+    never changed. After a successful swap the marker is gone, so later cold starts
+    stop at the substring check. Figures (_appended_images_html, reference images) are kept.
+    """
+    if case.status != SStatus.DRAFT or _CBCT_IMPL_OLD_MARKER not in (case.discussion or ''):
+        return
+    try:
+        _stored = json.loads(case.discussion)
+    except (TypeError, ValueError):
+        return
+    if _cbct_impl_sha(_stored.get('sections')) != _CBCT_IMPL_OLD_SECTIONS_SHA:
+        logger.info('CBCT implant case: discussion edited since seeding; rewrite not applied')
+        return
+    if not os.path.exists(_CBCT_IMPLANT_CASE_JSON):
+        return
+    with open(_CBCT_IMPLANT_CASE_JSON, 'r', encoding='utf-8') as _f:
+        _data = json.load(_f)
+    _new = _data.get('discussion') or {}
+    if not _new.get('sections') or _CBCT_IMPL_OLD_MARKER in json.dumps(_new):
+        return
+    _stored['diagnosis_summary'] = _new.get('diagnosis_summary', '')
+    _stored['sections'] = _new['sections']
+    _meta = dict(_stored.get('_meta') or {})
+    _meta['generated_at'] = datetime.utcnow().isoformat()
+    _stored['_meta'] = _meta
+    case.discussion = json.dumps(_stored)
+
+    _qs = SQ.query.filter_by(case_id=case.id).order_by(SQ.question_number).all()
+    _as = {a.answer_number: a for a in SA.query.filter_by(case_id=case.id).all()}
+    _stored_qa = [[q.question_text.strip(), (_as[q.question_number].answer_text if q.question_number in _as else '').strip()]
+                  for q in _qs]
+    _new_pairs = [p for p in (_data.get('qa_pairs') or [])
+                  if (p.get('question') or '').strip() and (p.get('answer') or '').strip()]
+    if (_new_pairs and len(_new_pairs) == len(_qs) and len(_as) == len(_qs)
+            and _cbct_impl_sha(_stored_qa) == _CBCT_IMPL_OLD_QA_SHA):
+        # Update rows in place (user_qa_progress references question.id, so no delete)
+        for _q, _pair in zip(_qs, _new_pairs):
+            _q.question_text = _pair['question'].strip()
+            _as[_q.question_number].answer_text = _pair['answer'].strip()
+    else:
+        logger.info('CBCT implant case: Q&A edited since seeding (or count changed); only the discussion was rewritten')
+    db.session.commit()
+    logger.info('CBCT implant case %s: article rewritten to chapter version', case.case_number)
+
 
 def _seed_cbct_implant_planning_case():
     """One-time seed (Dec 2026): CBCT implant-planning teaching case as a DRAFT Case.
 
     Idempotent: keyed on case_number from the JSON file (CBCT-IMPL-001). Costs one
-    indexed query per cold start once seeded. The JSON file is only read when the
-    row is missing. After seeding, the DB row is the source of truth (edit in admin).
+    indexed query per cold start once seeded. The JSON file is read when the row is
+    missing, or once when an untouched first-version draft is upgraded to the
+    rewritten chapter (see _upgrade_cbct_implant_case_text). After that the DB row
+    is the source of truth (edit in admin).
     Note: if the admin deletes this case, the next cold start re-creates it; remove
     this call (or the JSON file) once the case is published.
     """
@@ -754,7 +817,9 @@ def _seed_cbct_implant_planning_case():
                         Answer as _SA, CaseReferenceImage as _SRef)
     _case_number = 'CBCT-IMPL-001'
     try:
-        if _SCase.query.filter_by(case_number=_case_number).first():
+        _existing = _SCase.query.filter_by(case_number=_case_number).first()
+        if _existing:
+            _upgrade_cbct_implant_case_text(_existing, _SQ, _SA, _SStatus)
             return
         if not os.path.exists(_CBCT_IMPLANT_CASE_JSON):
             return

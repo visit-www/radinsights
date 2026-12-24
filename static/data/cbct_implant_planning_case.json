@@ -8,507 +8,313 @@
     "age_group": "ADULT"
   },
   "discussion": {
-    "diagnosis_summary": "A pre-implant CBCT report is a measurement-and-risk document, not a list of findings. For every planned site the reader must state the space available (mesiodistal, buccolingual and vertical) on correctly oriented cross-sections, name every vital structure that limits that space, describe the neighbouring teeth on the surfaces that face the site, and still report the whole volume. This article gives a complete per-site checklist, the measurement method and its pitfalls, the mesial/distal convention with a worked error-and-addendum example, UK house-style disclaimers and a fill-in-the-blanks model report, so that every trainee covers every point regardless of experience.",
+    "diagnosis_summary": "An implant-planning CBCT report is written for one reader with a very practical problem: a surgeon who is about to drill into bone and needs to know how much there is, what shape it is, what lies beyond it and whether anything in the jaw will spoil the result. This chapter works through the scan the way an experienced reporter does, from checking the reconstructions to describing each site, its neighbours and the rest of the volume, and ends with an example report and the errors that most often reach the surgeon.",
     "sections": [
       {
         "type": "custom",
-        "title": "What the surgeon needs from the report",
-        "content": [
-          "Is there enough bone, in all three dimensions, for an implant of a realistic size at each site, or will grafting or a sinus lift be needed?",
-          "Where exactly are the structures that must not be breached (inferior dental canal, mental foramen and anterior loop, antral floor, nasal floor, nasopalatine canal, lingual cortex and lingual foramina, lateral antral wall artery)?",
-          "Which way does the ridge point, and is there a lingual undercut that the drill could perforate?",
-          "Are the neighbouring teeth healthy on the surfaces facing the site, and is there pathology anywhere in the volume that changes the plan?",
-          "The report supports planning; it does not replace the surgeon's own measurements along the intended insertion path in planning software. Say so explicitly (see the verbatim disclaimers below)."
-        ]
-      },
-      {
-        "type": "classification",
-        "title": "Justification, selection criteria and field of view",
-        "content": {
-          "system": "AAOMR 2012 position statement, SEDENTEXCT 2012 and ITI consensus (settled points only)",
-          "stages": [
-            {
-              "name": "Justification",
-              "guidance": "Each exposure must be justified for the individual patient. Cross-sectional imaging is recommended for the assessment of potential implant sites, and CBCT is the cross-sectional method of choice in most dental settings.",
-              "reporting_consequence": "Record the clinical question and the planned sites in the referral section of the report."
-            },
-            {
-              "name": "Initial imaging",
-              "guidance": "Panoramic (supplemented by intraoral views where needed) is used for initial evaluation; it cannot show buccolingual width or ridge angulation.",
-              "reporting_consequence": "Do not quote widths or lingual anatomy from a panoramic image."
-            },
-            {
-              "name": "Field of view",
-              "guidance": "Use the smallest field of view that covers the planned sites plus the structures needed to plan them (for example the full height to the antral floor, or the mandible down to the lower border).",
-              "reporting_consequence": "State the region imaged. If the field truncates a structure you need (antral floor, ostium, lower border), say it is not fully included."
-            },
-            {
-              "name": "Single site or single quadrant",
-              "guidance": "Small or medium field of view centred on the site, including the adjacent teeth on both sides.",
-              "reporting_consequence": "Both neighbouring teeth must be in the field so that their facing surfaces can be reported."
-            },
-            {
-              "name": "Multiple sites or full arch",
-              "guidance": "Medium field of view covering one or both jaws as required; a scan template with radiopaque markers improves restorative planning.",
-              "reporting_consequence": "Report each site under its own heading, in a fixed order (for example UR to UL, then LL to LR)."
-            },
-            {
-              "name": "Grafting or sinus augmentation anticipated",
-              "guidance": "Include the whole maxillary sinus height and the ostiomeatal complex if sinus floor elevation is likely.",
-              "reporting_consequence": "Report sinus mucosa, septa, lateral wall vessel and ostial patency where visible."
-            },
-            {
-              "name": "Reporting responsibility",
-              "guidance": "The whole dataset must be evaluated by an appropriately trained person, not only the implant site (EADMFR basic principles; SEDENTEXCT).",
-              "reporting_consequence": "Include a sentence confirming review of the remainder of the volume and report incidental findings."
-            }
-          ]
-        }
-      },
-      {
-        "type": "dangerous_anatomy",
-        "title": "Whole-volume reporting duty: what lies outside the site",
-        "content": [
-          "Remaining dentition: caries, periapical radiolucencies, root fractures, resorption and periodontal bone loss, especially on teeth adjacent to or opposing the sites.",
-          "Jaw lesions: residual cysts, retained roots, odontogenic tumours, fibro-osseous lesions, idiopathic osteosclerosis versus condensing osteitis.",
-          "Maxillary sinuses in the field: mucosal thickening, fluid levels, retention cysts, polyps, ostial obstruction, oroantral communication.",
-          "Nasal cavity, nasal septum and turbinates where included.",
-          "Temporomandibular joints, cervical spine, airway and soft tissues where included; carotid calcification may be seen at the edge of large fields and should be mentioned if clearly present.",
-          "If a structure is only partly in the field, say so rather than declaring it normal."
-        ]
-      },
-      {
-        "type": "imaging_approach",
-        "title": "The per-site checklist: complete every item for every site",
-        "content": [
-          "Site identification — Name the site in house notation (e.g. LR5 site) and confirm it against the referral and the dentition actually present. Count teeth from the midline on the axial and panoramic reconstructions, not from the gap.",
-          "Site healing — Describe the extraction socket stage: persistent lamina dura or socket outline, degree of infill, sclerosis, residual root fragments, sequestra, foreign bodies or a residual cyst. Note any periapical scar.",
-          "Mesiodistal space — Measure the gap between the neighbouring teeth at three levels: at the alveolar crest, at mid-root level, and at the subocclusal level (contact points or maximum crown convexity). State each level.",
-          "Neighbouring root convergence — State whether the roots of the teeth either side converge into the site or tilt towards it, and the narrowest root-to-root distance with its level.",
-          "Buccolingual (buccopalatal) width — Measure on cross-sections at the mesial, central and distal parts of the site, at the crest and at a stated depth below it. A ridge can be adequate centrally and knife-edged mesially.",
-          "Vertical height — Measure from the crest to the roof of the inferior dental canal, to the mental foramen, to the antral floor or to the nasal floor, as relevant. Measure along the likely implant axis and state that axis.",
-          "Cortical thickness and density — Describe the crestal and buccal/lingual cortex (thin, moderate, thick) and the trabecular pattern qualitatively (e.g. dense, sparse, mixed). Do NOT quote Hounsfield units from CBCT.",
-          "Ridge angulation and undercuts — Describe the ridge axis relative to the expected crown position and any lingual (submandibular fossa) or buccal concavity, with the depth of the undercut and its height above the canal.",
-          "Vital structures — Report, by distance from the site, the inferior dental canal, mental foramen, anterior loop, accessory mental foramina, mandibular incisive canal, lingual foramina, nasopalatine canal, antral floor, antral septa and the lateral antral wall artery.",
-          "Neighbouring teeth — Report periapical status and the periodontal bone level of the teeth on both sides, describing any defect on the surface that faces the site.",
-          "Restorative space — Measure the interarch (crest to opposing occlusal plane) distance and reconcile the mesiodistal gap with the crown width that will be needed. Use the scan template markers if present.",
-          "Implant simulation — If a virtual implant is placed, state its diameter and length and check the commonly cited margins to the buccal and lingual plates, adjacent roots, the canal and the sinus floor.",
-          "Plausibility check — Before signing, check every number against anatomy (see the plausibility table) and every direction word against the tooth and surface (see the direction section).",
-          "Rest of the volume — Complete the whole-volume review and finish the findings with a closing line."
-        ]
-      },
-      {
-        "type": "classification",
-        "title": "Measurement set per site and how to acquire each value",
-        "content": {
-          "system": "Measure on cross-sections reconstructed perpendicular to the arch curve unless stated",
-          "stages": [
-            {
-              "name": "Mesiodistal space at crest",
-              "where_to_measure": "Axial or panoramic reconstruction at crest level",
-              "landmarks": "Nearest point of the neighbouring tooth or root surface on each side",
-              "common_error": "Measuring crown to crown above the bone and calling it crestal space"
-            },
-            {
-              "name": "Mesiodistal space at mid-root",
-              "where_to_measure": "Axial slice at mid-root level of the neighbouring teeth",
-              "landmarks": "Root surface to root surface at the narrowest point",
-              "common_error": "Missing root convergence, which narrows the space below the crest"
-            },
-            {
-              "name": "Mesiodistal space subocclusally",
-              "where_to_measure": "Axial or panoramic reconstruction at contact point level",
-              "landmarks": "Maximum convexity of the neighbouring crowns",
-              "common_error": "Ignoring drifted or tilted crowns that limit the restoration"
-            },
-            {
-              "name": "Buccolingual width at crest",
-              "where_to_measure": "Cross-sections at the mesial, central and distal parts of the site",
-              "landmarks": "Outer buccal cortex to outer lingual (or palatal) cortex at the crest",
-              "common_error": "Single central section only; oblique section that overestimates width"
-            },
-            {
-              "name": "Buccolingual width below the crest",
-              "where_to_measure": "Same cross-sections, at a stated depth (e.g. 2 mm below the crest and at mid-height of the available bone)",
-              "landmarks": "Buccal to lingual cortex, parallel to the crest tangent",
-              "common_error": "Not stating the depth, so the value cannot be reproduced"
-            },
-            {
-              "name": "Vertical height (mandible)",
-              "where_to_measure": "Central cross-section of the site, along the likely implant axis",
-              "landmarks": "Alveolar crest to the superior border (roof) of the inferior dental canal",
-              "common_error": "Measuring to the canal centre or to the lower border, or vertically when the ridge is inclined"
-            },
-            {
-              "name": "Vertical height (maxilla)",
-              "where_to_measure": "Central cross-section of the site",
-              "landmarks": "Alveolar crest to the antral floor or nasal floor cortex",
-              "common_error": "Measuring into a septum or a sinus recess instead of the floor above the site"
-            },
-            {
-              "name": "Interarch (restorative) space",
-              "where_to_measure": "Sagittal or cross-sectional view including the opposing dentition or template",
-              "landmarks": "Alveolar crest to the opposing occlusal plane",
-              "common_error": "Opposing arch not in the field; report that it could not be assessed"
-            },
-            {
-              "name": "Distance to adjacent structures",
-              "where_to_measure": "Cross-section, axial and sagittal views as needed",
-              "landmarks": "Site or virtual implant to mental foramen, anterior loop, nasopalatine canal, adjacent root",
-              "common_error": "Distances given without stating which structure and from which point"
-            }
-          ]
-        }
-      },
-      {
-        "type": "classification",
-        "title": "Plausibility checks before you sign: does the number fit the anatomy?",
-        "content": {
-          "system": "Sanity checks (red flags prompt re-measurement, not automatic correction)",
-          "stages": [
-            {
-              "name": "Mesiodistal gap",
-              "plausible_pattern": "Roughly the width of the missing tooth (premolar about 7 mm, molar about 10 to 11 mm), less any drift",
-              "red_flag": "A single premolar gap reported as 15 mm or 3 mm; recount the teeth and check the landmarks"
-            },
-            {
-              "name": "Crestal versus subcrestal width",
-              "plausible_pattern": "Width usually increases or stays similar below the crest in a healed ridge",
-              "red_flag": "Subcrestal width much smaller than crestal width, unless an undercut has been described"
-            },
-            {
-              "name": "Vertical height to the canal",
-              "plausible_pattern": "Must be less than the total crest to lower border height at that section",
-              "red_flag": "Height to canal equal to or greater than total mandibular height; the lower border was probably measured"
-            },
-            {
-              "name": "Maxillary posterior height",
-              "plausible_pattern": "Often reduced in the molar region by sinus pneumatisation after extraction",
-              "red_flag": "Large values in a pneumatised sinus; check that the floor and not a septum was used"
-            },
-            {
-              "name": "Three widths at one site",
-              "plausible_pattern": "Mesial, central and distal values are usually of the same order",
-              "red_flag": "One value very different from the other two without a described defect; check the section angle"
-            },
-            {
-              "name": "Units and decimals",
-              "plausible_pattern": "Millimetres to one decimal place at most; CBCT precision does not support more",
-              "red_flag": "Values in cm, two decimal places, or a missing unit"
-            },
-            {
-              "name": "Virtual implant margins",
-              "plausible_pattern": "Implant diameter plus both buccal and lingual margins should not exceed the reported width",
-              "red_flag": "A 4 mm implant reported with 1.5 mm margins in a 5 mm ridge; the numbers cannot all be true"
-            }
-          ]
-        }
-      },
-      {
-        "type": "classification",
-        "title": "Vital structures: where to look and what to say",
-        "content": {
-          "system": "Report presence, course and distance from the site for each structure in the field",
-          "stages": [
-            {
-              "name": "Inferior dental (alveolar) canal",
-              "where_to_look": "Trace it from the mandibular foramen to the mental foramen on serial cross-sections and a panoramic reconstruction",
-              "what_to_report": "Course, buccolingual position under the site, distance from crest to canal roof, cortication (often poorly corticated), bifid or accessory canals",
-              "why_it_matters": "Breach risks inferior alveolar nerve injury with altered sensation of lip and chin"
-            },
-            {
-              "name": "Mental foramen and anterior loop",
-              "where_to_look": "Premolar region on cross-sections and axial slices; follow the canal as it turns up and back to exit",
-              "what_to_report": "Position relative to the premolar roots, height above the lower border, and whether an anterior loop is seen with its measured extent mesial to the foramen",
-              "why_it_matters": "The loop is variable in presence and length; measure it on CBCT rather than relying on a fixed rule-of-thumb margin"
-            },
-            {
-              "name": "Accessory mental foramina",
-              "where_to_look": "Buccal cortex near the main foramen on 3D or cross-sectional views",
-              "what_to_report": "Presence and position",
-              "why_it_matters": "Present in a minority of patients and easily missed; an unrecognised accessory branch can be damaged"
-            },
-            {
-              "name": "Mandibular incisive canal",
-              "where_to_look": "Anterior continuation of the canal beyond the mental foramen in the interforaminal region",
-              "what_to_report": "Whether it is visible and its course under anterior sites",
-              "why_it_matters": "Can carry a neurovascular bundle; injury may cause altered sensation of anterior teeth"
-            },
-            {
-              "name": "Lingual foramina and lingual canals",
-              "where_to_look": "Midline and paramedian lingual cortex of the anterior mandible, near the genial tubercles",
-              "what_to_report": "Presence, number and position relative to anterior sites",
-              "why_it_matters": "Transmit branches of the sublingual and submental arteries; lingual perforation here can cause floor-of-mouth haemorrhage and airway compromise"
-            },
-            {
-              "name": "Submandibular fossa",
-              "where_to_look": "Lingual surface of the posterior mandible below the mylohyoid ridge on cross-sections",
-              "what_to_report": "Depth of the concavity and its height relative to the crest and canal",
-              "why_it_matters": "A deep undercut can be perforated by a vertically directed drill, with haemorrhage or infection in the floor of mouth"
-            },
-            {
-              "name": "Nasopalatine (incisive) canal",
-              "where_to_look": "Midline anterior maxilla on sagittal and axial views",
-              "what_to_report": "Width, course and proximity to central incisor sites; any enlargement suggesting a nasopalatine duct cyst",
-              "why_it_matters": "A wide canal can occupy the planned central incisor site"
-            },
-            {
-              "name": "Antral floor and sinus",
-              "where_to_look": "Posterior maxillary sites on cross-sections and coronal views",
-              "what_to_report": "Residual bone height, floor contour, mucosal thickening, retention cysts, fluid, ostial patency where visible",
-              "why_it_matters": "Determines whether sinus floor elevation is needed and whether sinus disease must be treated first"
-            },
-            {
-              "name": "Antral septa",
-              "where_to_look": "Axial and cross-sectional views of the sinus floor",
-              "what_to_report": "Presence, position relative to the site, height and orientation",
-              "why_it_matters": "Increase the risk of membrane perforation during sinus floor elevation and complicate window design"
-            },
-            {
-              "name": "Lateral antral wall artery",
-              "where_to_look": "Lateral sinus wall on cross-sections and coronal views",
-              "what_to_report": "Whether an intraosseous canal is seen, its height above the crest and its calibre",
-              "why_it_matters": "Branch of the posterior superior alveolar artery anastomosing with the infraorbital artery; bleeding risk during lateral window access"
-            },
-            {
-              "name": "Nasal floor",
-              "where_to_look": "Anterior maxillary sites on cross-sections and coronal views",
-              "what_to_report": "Residual height from crest to nasal floor",
-              "why_it_matters": "Limits implant length in the anterior maxilla"
-            }
-          ]
-        }
-      },
-      {
-        "type": "dangerous_anatomy",
-        "title": "Ridge angulation and the lingual submandibular fossa undercut",
-        "content": [
-          "Describe the ridge axis on the central cross-section: upright, lingually inclined or buccally inclined, relative to the expected crown position.",
-          "In the posterior mandible the lingual cortex often curves inwards below the mylohyoid ridge (the submandibular fossa). An implant placed along the ridge axis may be safe, while one placed vertically may perforate the lingual plate.",
-          "Report the depth of the undercut and the height above the canal at which the concavity begins, so that the surgeon can see how much usable vertical bone there is before the lingual plate turns inwards.",
-          "In the anterior maxilla, a labial concavity and a thin labial plate are common; describe them because they affect angulation and the need for grafting.",
-          "Lingual perforation in the anterior mandible is a recognised cause of life-threatening floor-of-mouth haemorrhage. ALWAYS describe the lingual contour and any lingual foramina at anterior mandibular sites."
-        ]
-      },
-      {
-        "type": "classification",
-        "title": "Implant simulation: commonly cited margins (guidance, not absolutes)",
-        "content": {
-          "system": "Commonly cited planning margins; the surgeon chooses the final plan",
-          "stages": [
-            {
-              "name": "Buccal and lingual bone",
-              "commonly_cited_margin": "At least 1.5 mm of bone on the buccal and on the lingual (palatal) aspect of the implant",
-              "note": "Many clinicians aim for more buccally in the aesthetic zone; thin plates may not be resolved on CBCT"
-            },
-            {
-              "name": "Adjacent natural root",
-              "commonly_cited_margin": "At least 1.5 mm between implant and neighbouring root",
-              "note": "Check at crest and at mid-root, where convergence narrows the space"
-            },
-            {
-              "name": "Between two implants",
-              "commonly_cited_margin": "About 3 mm between adjacent implants",
-              "note": "Relevant when more than one site is planned side by side"
-            },
-            {
-              "name": "Inferior dental canal",
-              "commonly_cited_margin": "About 2 mm between implant apex and the roof of the canal",
-              "note": "A safety zone that allows for measurement error and drill overshoot; it is not a guarantee"
-            },
-            {
-              "name": "Mental foramen and anterior loop",
-              "commonly_cited_margin": "Keep clear of the foramen and of any measured anterior loop",
-              "note": "Measure the loop on CBCT for each patient rather than applying a fixed distance"
-            },
-            {
-              "name": "Antral and nasal floor",
-              "commonly_cited_margin": "Implant length limited by residual height unless augmentation is planned",
-              "note": "State residual height; the decision on augmentation is the surgeon's"
-            },
-            {
-              "name": "Single-tooth gap check",
-              "commonly_cited_margin": "Gap should be at least implant diameter plus 1.5 mm each side",
-              "note": "For example a 4.0 mm implant needs roughly 7 mm of mesiodistal space at crest and mid-root"
-            }
-          ]
-        }
-      },
-      {
-        "type": "imaging_approach",
-        "title": "Measurement method on cross-sectional reconstructions",
-        "content": [
-          "Draw the arch curve — Place the panoramic curve through the centre of the ridge on an axial slice at crest level, not through the teeth or the tongue. A poorly placed curve distorts both the panoramic and every cross-section.",
-          "Make cross-sections perpendicular to the curve — Cross-sections must be at right angles to the arch tangent at the site. An oblique section cuts the ridge diagonally and overestimates width.",
-          "Align with the implant axis — Where the ridge is inclined, tilt the section or measure along the intended implant axis rather than perpendicular to the occlusal plane.",
-          "Use several sections per site — Measure on the mesial, central and distal cross-sections; record the slice spacing and thickness used.",
-          "Use thin slices — Thick slab reconstructions blur the canal and thin cortices; use thin cross-sections for measurement.",
-          "Label every value — Each number carries its axis and level, e.g. buccolingual width 2 mm below the crest at the central LR5 section, 6.8 mm.",
-          "Orient and label the image — Mark buccal and lingual on cross-sections and right and left on axial images, and check the orientation marker before describing a side or surface.",
-          "Window for bone — Use a bone window and adjust grey levels until cortical margins are crisp; record that the canal was traced on serial sections.",
-          "Cross-check in a second plane — Confirm key values (canal distance, root convergence) in an orthogonal plane before reporting them."
-        ]
-      },
-      {
-        "type": "pitfalls",
-        "title": "Measurement pitfalls and artefacts",
-        "content": [
-          "Oblique cross-sections: a section that is not perpendicular to the arch overestimates buccolingual width and can hide a narrow crest.",
-          "Panoramic-curve distortion: a curve that drifts off the ridge centre makes the canal appear higher or lower and changes apparent widths; never take measurements from the panoramic reconstruction alone.",
-          "Voxel size: precision is limited by voxel size, so report to one decimal place at most and treat sub-millimetre differences with caution; smaller voxels improve detail at the cost of noise and dose.",
-          "Partial volume averaging: thin buccal plates and fine canal walls may fall below the resolution of the scan, so an apparent dehiscence or absent cortex may be an artefact.",
-          "Scatter and beam hardening: streak artefact from restorations and existing implants can obscure adjacent bone and the canal; state when a site is degraded.",
-          "Patient movement: double contours and blurred canal walls; decide whether the scan is diagnostic before measuring.",
-          "Poorly corticated canals: in many patients the inferior dental canal has an indistinct wall; trace it on serial sections from the mandibular foramen and say when its course is uncertain.",
-          "Grey values are not Hounsfield units: CBCT grey values vary with field of view, position in the volume, scatter and the scanner, so bone density must be described qualitatively."
-        ]
+        "title": "1. What the implant surgeon is asking",
+        "content": "Before you open the scan, put yourself in the surgeon's chair. They have usually examined the patient, looked at a panoramic radiograph and already have a restoration in mind. What they cannot see clinically is the bone in three dimensions, and every question they bring to your report comes back to the drill and the fixture. Is there enough bone in height and width for an implant of sensible proportions? Where is the nerve, the sinus or the nasal floor, and how close will the apex be to it? What is the cross-sectional shape of the ridge, and if they drill along the line the crown needs, where will the drill come out? Is the ridge so narrow, so concave or so low that they will need to graft, either before the implant or at the same visit? Is there anything in or near the site, such as a retained root, residual infection or a fibro-osseous lesion, that will compromise healing or integration? And finally, will there be room for the crown, between the neighbouring teeth and between the ridge and the opposing teeth? A good report answers each of these questions site by site, in the surgeon's terms, without telling them which implant to choose. The surgeon still plans the case in their own software along the axis they intend to use, so your measurements are a careful, reproducible estimate that tells them what to expect and where to look."
       },
       {
         "type": "custom",
-        "title": "Direction and surface conventions (where errors are made)",
-        "content": [
-          "Mesial means towards the midline along the arch; distal means away from the midline. The surfaces of the teeth that face an implant site are the distal surface of the tooth in front of it and the mesial surface of the tooth behind it.",
-          "For an LR5 site the facing surfaces are the distal of LR4 and the mesial of LR6. A defect described as distal to LR6 lies on the side towards LR7, away from the site.",
-          "Buccal is towards the cheek, lingual towards the tongue (mandible) and palatal towards the palate (maxilla); labial replaces buccal for anterior teeth.",
-          "Right and left refer to the patient. Confirm the orientation marker on axial images before writing a side.",
-          "Use one notation throughout the report (UK house style uses quadrant and tooth number, e.g. UR6, LL5) and check that every tooth named actually exists in this patient.",
-          "Directionality self-check: for every sentence with mesial, distal, buccal, lingual, right or left, ask which tooth and which surface, and whether that surface faces the site. If it does not, it is either the wrong word or not relevant to the site."
-        ]
+        "title": "2.1 Getting the images right before you report",
+        "content": "Most measurement errors in implant reports are made before a single number is written down, at the stage of building the reconstructions. Start on an axial slice at the level of the alveolar crest and draw the panoramic curve through the middle of the ridge, not through the tongue, the buccal sulcus or the crowns of the remaining teeth. Every cross-section the software produces is cut at right angles to that curve, so a badly placed curve gives you oblique sections at the very site you care about. An oblique section cuts the ridge diagonally: it makes the ridge look wider than it is, blurs the inferior dental canal and can hide a narrow crest. At each site, check that the cross-section is truly perpendicular to the arch at that point, step through the sections from the mesial to the distal edge of the site, and use thin sections for measurement, because thick slabs average away thin cortices and the canal wall (see Figure 1)."
       },
       {
         "type": "custom",
-        "title": "Worked example: the LR5 site and the wrong surface (de-identified)",
-        "content": [
-          "Referral: assessment of the LR5 site for a single implant. LR4 and LR6 are present.",
-          "Draft report sentence: There is a vertical bone defect distal to LR6 adjacent to the planned implant site.",
-          "The error: distal to LR6 places the defect on the side of LR6 facing LR7, away from the site. On review of the images the defect is on the mesial surface of LR6, which faces the LR5 site.",
-          "Why it matters: a defect on the mesial surface of LR6 reduces bone support next to the implant and may influence the emergence profile, papilla height and the decision to graft. A defect on the distal surface would not affect the site.",
-          "How the error is caught: the directionality self-check. The surfaces facing an LR5 site can only be the distal of LR4 and the mesial of LR6.",
-          "Correct statement: There is a vertical bone defect on the mesial aspect of LR6, adjacent to the LR5 site.",
-          "Because the report had been issued, the correction was made by addendum (see below) and the referrer was told directly."
-        ]
+        "title": "2.2 The panoramic reconstruction and orientation",
+        "content": "The panoramic reconstruction is a map, not a measuring tool. It is built by flattening a curved slab, so distances along it depend on where the curve was drawn, and a curve that drifts buccally or lingually at the site will move the canal up or down and change the apparent bone height. Use it to count teeth, to follow the canal from the mandibular foramen to the mental foramen and to see the site in context, then take your measurements on the cross-sections and axial slices. Confirm orientation before you write a side: check the right-left marker on the axial images, count the teeth from the midline rather than from the gap, and make sure the teeth you name actually exist in this patient. If a radiopaque scan guide or a scanning prosthesis was worn, it shows where the planned crown will sit, and every comment you make about angulation should be made against it."
       },
       {
         "type": "custom",
-        "title": "Writing an addendum",
-        "content": [
-          "Never silently alter a report that has been issued. Issue a dated addendum that stays attached to the original.",
-          "State what was wrong, give the corrected statement in full, and say whether the correction changes the clinical implications.",
-          "Example addendum: Addendum (date). The report of (date) stated a vertical bone defect distal to LR6. This should read: There is a vertical bone defect on the mesial aspect of LR6, adjacent to the LR5 site. This may be relevant to implant planning at the LR5 site. The remainder of the report is unchanged.",
-          "If the error could change treatment, contact the referrer directly and record that you did so.",
-          "Keep the language factual and non-defensive; the addendum is part of the patient record."
-        ]
+        "title": "2.3 Resolution, artefact and the whole volume",
+        "content": "Note the voxel size and remember what it means. A structure thinner than about two voxels is averaged with its surroundings, so a buccal plate under about half a millimetre thick may simply not be visible on a standard scan. An apparently absent plate is therefore described as thin or not resolved rather than declared absent, unless the defect is clearly larger than the resolution. Metal restorations, posts and existing implants cause streak and beam-hardening artefact that can hide the canal, the crest and the surfaces of neighbouring teeth; patient movement doubles edges and makes canal walls and cortices look indistinct. Say plainly when a site is degraded, because a surgeon reading a confident measurement has no way of knowing it was taken through artefact. Finally, the whole field of view is yours. The referral may ask only about one site, but you are responsible for everything that was irradiated, including the sinuses, the nasal cavity, the joints, the airway and the soft tissues where they are included. If a structure is only partly in the field, say so rather than calling it normal."
+      },
+      {
+        "type": "custom",
+        "title": "3.1 Reading the site: socket healing",
+        "content": "Start by describing what the site looks like, because it tells the surgeon how mature the bone is and whether anything is left behind. After extraction the socket fills with woven bone over the first few months, and the outline of the socket, including its lamina dura, often remains visible on CBCT well after the gum has healed. Most of the loss of ridge width happens in the first three months and falls mainly on the buccal side, where the thin bundle bone resorbs, so a recent socket may already be narrower buccally than the neighbouring ridge. Describe whether the socket outline is still seen, how far it has filled, whether the infill is uniform or patchy, and whether there is sclerosis, a retained root fragment, a sequestrum, a residual cyst or a periapical scar. Look specifically for root fragments, which are easy to miss among partly mineralised infill and which an implant drill will meet. If graft material has been placed, note its extent and whether it appears integrated with the native bone or still particulate and separate, and remember that graft particles can be denser than the surrounding bone and mislead you about bone quality."
+      },
+      {
+        "type": "custom",
+        "title": "3.2 Ridge shape",
+        "content": "Next describe the shape of the ridge on the cross-sections through the site. Surgeons think in terms of the residual ridge: is it broad and rounded, narrow at the crest but wide below, or low and flat? The Cawood and Howell classification (table below) is a useful shorthand because it describes the natural sequence of resorption after tooth loss, from the fresh socket to the knife-edge ridge and finally to loss of basal bone. A knife-edge ridge is the classic trap: it has reasonable height on the panoramic view, but the crest is too thin to hold an implant, and the surgeon will have to reduce the crest, expand it or graft it. Say where the ridge narrows and by how much, rather than simply labelling it."
       },
       {
         "type": "classification",
-        "title": "UK house-style report structure for implant planning CBCT",
+        "title": "Cawood and Howell classification of the residual ridge, explained clinically",
         "content": {
-          "system": "Order of the report",
           "stages": [
             {
-              "name": "1. Referral details",
-              "content": "Clinical question and planned sites as given by the referrer; keep the referrer's wording"
+              "class": "I",
+              "ridge_form": "Dentate",
+              "what_it_means_for_the_surgeon": "Tooth still present; relevant when planning immediate placement"
             },
             {
-              "name": "2. Courtesy line (optional)",
-              "content": "Thank you for referring the above patient for CBCT imaging and report."
+              "class": "II",
+              "ridge_form": "Immediately after extraction",
+              "what_it_means_for_the_surgeon": "Socket walls define the bone; the buccal wall is often thin and will resorb"
             },
             {
-              "name": "3. Region imaged",
-              "content": "Field of view, the teeth present and absent, and any structure only partly in the field"
+              "class": "III",
+              "ridge_form": "Well-rounded, adequate height and width",
+              "what_it_means_for_the_surgeon": "Usually the most straightforward site for implant placement"
             },
             {
-              "name": "4. Each implant site",
-              "content": "A heading per site, then the full per-site checklist in a fixed order"
+              "class": "IV",
+              "ridge_form": "Knife-edge: adequate height, inadequate width",
+              "what_it_means_for_the_surgeon": "Thin crest; width is the limiting dimension, so report widths at several depths"
             },
             {
-              "name": "5. Remaining dentition",
-              "content": "Per quadrant: caries, periapical and periodontal status, especially teeth next to the sites"
+              "class": "V",
+              "ridge_form": "Flat: inadequate height and width",
+              "what_it_means_for_the_surgeon": "Little alveolar bone left; height to the canal or sinus becomes critical"
             },
             {
-              "name": "6. Relevant anatomy and sinuses",
-              "content": "Inferior dental canals, mental foramina, antra and nasal floor as relevant"
-            },
-            {
-              "name": "7. Other findings and closing line",
-              "content": "Incidental findings, then the line: No further finding of note."
-            },
-            {
-              "name": "8. Comment",
-              "content": "Short answer to the referrer's question, at the same certainty as the findings, with specific recommendations only"
-            },
-            {
-              "name": "9. Disclaimers",
-              "content": "The verbatim implant-planning and image disclaimers"
+              "class": "VI",
+              "ridge_form": "Depressed, with loss of basal bone",
+              "what_it_means_for_the_surgeon": "Basal bone resorbed; vital structures may lie close to the crest"
             }
           ]
         }
       },
       {
         "type": "custom",
-        "title": "Verbatim disclaimers (do not paraphrase)",
+        "title": "3.3 Concavities on the buccal and the lingual side, in either jaw",
+        "content": "A ridge that looks adequate at the crest can still be dangerous if its outer contour curves inwards further down. Look at both cortical outlines on every cross-section and describe any concavity on either side, in either jaw, with its depth and the level at which it begins. The best known is the lingual concavity of the posterior mandible, the submandibular fossa below the mylohyoid ridge. An implant placed upright in the molar region can pass straight through the lingual plate into the floor of the mouth while appearing safely above the canal on the panoramic view; this is why surgeons fear it (see Figure 2). In the anterior mandible the lingual plate is crossed by small canals carrying branches of the sublingual and submental arteries, and a lingual perforation here can cause a rapidly expanding floor-of-mouth haematoma that threatens the airway. On the buccal side, concavities are common in the anterior maxilla, where the labial contour dips below the crest, and they also occur in the premolar region of both jaws and beneath the zygomatic buttress. A buccal concavity, or a crest that is angled away from the planned crown, leads to fenestration (a window through the buccal plate over the implant body) or dehiscence (loss of the plate down from the crest), both of which threaten soft tissue support and long-term stability. Describe the side, the depth of the concavity, the level below the crest at which it starts and how much straight bone remains above it."
+      },
+      {
+        "type": "custom",
+        "title": "3.4 Ridge angulation and the restorative axis",
+        "content": "The ridge does not have to be upright to be usable, but the surgeon needs to know which way it leans. On the central cross-section, describe the long axis of the ridge as upright, buccally inclined or lingually inclined, ideally relative to the planned crown position from a scan guide, or otherwise relative to the occlusal plane and the neighbouring teeth. The implant usually has to point towards the centre of the future crown. If the ridge leans one way and the crown needs the other, the surgeon must either accept an angled implant and an angled abutment, place the implant along the ridge and compromise the restoration, or graft to change the ridge. In the posterior mandible a lingually inclined ridge combined with a lingual concavity is the setting for lingual perforation; in the anterior maxilla a labially inclined ridge often means that an implant placed in the right restorative position will have little or no labial bone."
+      },
+      {
+        "type": "custom",
+        "title": "4.1 The measurements that matter: height",
+        "content": "Vertical height is measured on the cross-section from the crest to the limiting structure, and the limiting structure changes with the region: the roof of the inferior dental canal in the posterior mandible, the floor of the maxillary sinus in the posterior maxilla, the nasal floor or the nasopalatine canal anteriorly, and the lower border only in the anterior mandible where there is no canal in the way. Measure to the superior cortex of the canal, not to its centre, and measure along the axis the implant is likely to take; if the ridge is inclined, a vertical measurement will overstate the usable height. Many surgeons keep a margin of about 2 mm between the implant tip and the canal, so a fraction of a millimetre matters. If the crest is irregular, state where on the crest you measured from."
+      },
+      {
+        "type": "custom",
+        "title": "4.2 Width at the crest and deeper",
+        "content": "Buccolingual width is the measurement that most often decides whether a graft is needed, and a single value is almost never enough. Measure on more than one cross-section across the site, because a ridge can be adequate centrally and knife-edged at one end. On each section measure at the crest and again at one or two stated depths below it, so the surgeon can see whether the ridge widens below a thin crest (which may be managed by reducing the crest) or stays thin (which usually means grafting or a narrower implant). Always state the depth at which a deeper width was taken, and take matching depths on each section so the values can be compared. Width is measured between the outer surfaces of the buccal and lingual cortices, perpendicular to the ridge axis, and where cortices are thin it is worth describing their thickness separately, because a ridge of adequate total width with a paper-thin buccal plate behaves very differently from one with a thick plate."
+      },
+      {
+        "type": "custom",
+        "title": "4.3 Mesiodistal space and interarch space",
+        "content": "Mesiodistal space is the room between the neighbouring teeth, and it must be measured at more than one level. At the crest it is the distance between the root surfaces of the adjacent teeth, which governs how far the implant will be from each root. At the level of the contact points or the maximum convexity of the crowns it is the room for the crown itself. If a neighbour has tilted into the gap, typically a lower molar drifting mesially after loss of the tooth in front, the two values can differ by several millimetres; report both, say which tooth is tilted and in which direction, and do not describe the smaller value as a measurement error. Check the roots at mid-root level too, because converging roots can narrow the space below the crest even when the crest looks generous. Interarch or restorative space is measured from the crest to the occlusal surface of the opposing tooth, and it is only meaningful if the patient was scanned in occlusion. If a bite block was used or the mouth was open, say that the restorative space cannot be assessed rather than quoting a number. Note supra-eruption of the opposing tooth, which commonly eats into this space."
+      },
+      {
+        "type": "custom",
+        "title": "4.4 Taking and writing the numbers",
+        "content": "CBCT measurements are estimates, accurate to a fraction of a millimetre in good conditions but limited by voxel size, section orientation and artefact, and the surgeon will re-measure along the planned axis in their own software. Your job is to make each number reproducible. Give every value with its site, its cross-section or level and the two landmarks it runs between, quote to one decimal place, and read the sentence back to check that it says what you measured. A surgeon who cannot find the section you measured on, or who finds a different number there, will stop trusting the rest of the report. The table below lists the errors that trainees most often make."
+      },
+      {
+        "type": "classification",
+        "title": "Common measuring errors and how to avoid them",
+        "content": {
+          "stages": [
+            {
+              "type": "Oblique cross-section",
+              "what_goes_wrong": "Ridge cut diagonally; width overestimated, thin crest hidden",
+              "how_to_avoid_it": "Redraw the curve through the ridge centre and confirm the section is perpendicular at the site"
+            },
+            {
+              "type": "Measuring on the panoramic reconstruction",
+              "what_goes_wrong": "Distances depend on curve placement; canal height shifts if the curve drifts",
+              "how_to_avoid_it": "Use the panoramic view to navigate; measure on cross-sections and axial slices"
+            },
+            {
+              "type": "Wrong cortex or wrong landmark",
+              "what_goes_wrong": "Height taken to the canal centre or the lower border; width taken to the inner cortex",
+              "how_to_avoid_it": "Name both landmarks in the sentence; measure to the canal roof and outer cortices"
+            },
+            {
+              "type": "Mixing levels",
+              "what_goes_wrong": "Crestal width on one section compared with deeper width on another",
+              "how_to_avoid_it": "Measure matching depths on each section and state the depth every time"
+            },
+            {
+              "type": "Vertical measurement on an inclined ridge",
+              "what_goes_wrong": "Usable height overstated",
+              "how_to_avoid_it": "Measure along the ridge axis or the planned implant axis and say which"
+            },
+            {
+              "type": "Measuring through artefact",
+              "what_goes_wrong": "Streaks or movement shift edges and hide the canal",
+              "how_to_avoid_it": "Find a clean section or state that the measurement is degraded"
+            },
+            {
+              "type": "Decimal and unit slips",
+              "what_goes_wrong": "A value ten times too large or too small reaches the surgeon",
+              "how_to_avoid_it": "Read each value back against the image and check it fits the anatomy"
+            }
+          ]
+        }
+      },
+      {
+        "type": "classification",
+        "title": "5. Region by region: the anatomy at a glance",
+        "content": {
+          "stages": [
+            {
+              "category": "Posterior mandible",
+              "limiting_structures": "Inferior dental canal, mental foramen and anterior loop, accessory foramina, lingual concavity",
+              "main_risk": "Nerve injury with altered sensation of lip and chin; lingual perforation"
+            },
+            {
+              "category": "Anterior mandible",
+              "limiting_structures": "Lingual canals and foramina, sublingual and submental vessels, mandibular incisive canal",
+              "main_risk": "Floor-of-mouth haemorrhage and airway compromise"
+            },
+            {
+              "category": "Posterior maxilla",
+              "limiting_structures": "Sinus floor, septa, sinus mucosa and drainage, posterior superior alveolar artery",
+              "main_risk": "Sinus perforation, membrane tear, bleeding during a lateral window"
+            },
+            {
+              "category": "Anterior maxilla",
+              "limiting_structures": "Nasopalatine canal, labial plate, labial concavity, nasal floor",
+              "main_risk": "Labial fenestration or dehiscence, poor aesthetics, canal contact"
+            }
+          ]
+        }
+      },
+      {
+        "type": "custom",
+        "title": "5.1 Posterior mandible",
+        "content": "The inferior dental canal is the structure that defines the posterior mandible. Trace it on serial cross-sections and on the panoramic reconstruction from the mandibular foramen forwards, and describe its course beneath each site, its position from buccal to lingual and how well it is corticated; in many patients the canal wall is faint, and it is better to say the canal is poorly corticated and its roof estimated than to give a confident number. Look for bifid and retromolar canals. The mental foramen most often lies below the second premolar or between the two premolars, but its position varies, and in a resorbed ridge it can come to lie close to the crest. Report where it is relative to the site and to the neighbouring teeth, because a premolar site may sit directly over it (see Figures 4 and 8). The nerve often runs forwards beyond the foramen before turning back up to exit; this anterior loop varies widely in length between patients and is better shown on cross-sectional imaging than on panoramic films, so look for it and measure it when it is present. Small accessory mental foramina are found in a minority of patients and carry branches that can be injured. Finally, describe the lingual contour of every posterior mandibular site, as discussed above (see Figures 2 and 3)."
+      },
+      {
+        "type": "custom",
+        "title": "5.2 Anterior mandible",
+        "content": "The anterior mandible between the mental foramina is often thought of as a safe zone, but it has its own hazards. On the lingual surface in the midline lie one or more lingual foramina, close to the genial tubercles, leading into canals that carry branches of the sublingual and submental arteries; lateral lingual foramina are found in the premolar region too. Describe them and their height above the lower border, and describe the lingual contour, because perforation of the lingual plate here is the classic cause of life-threatening floor-of-mouth bleeding after implant surgery. The mandibular incisive canal, the continuation of the inferior dental canal beyond the mental foramen, is frequently visible on CBCT; implants placed into it have been associated with pain and sensory disturbance, so mention it when it is clearly seen and large. In the edentulous anterior mandible the height to the lower border and the shape of the symphysis, including any lingual inclination, matter for overdenture and fixed full-arch planning."
+      },
+      {
+        "type": "custom",
+        "title": "5.3 Posterior maxilla",
+        "content": "In the posterior maxilla the limiting structure is the sinus, and the key number is the residual bone height between the crest and the sinus floor at each site. This figure, together with the width, guides the surgeon towards a standard implant, a short implant, a crestal sinus floor elevation or a lateral window augmentation, so measure it carefully on each cross-section (see Figure 7). Describe septa, which divide the floor into recesses and make a lateral window harder to design and the membrane more likely to tear, with their position and height (see Figure 6). Look at the sinus lining. Mucosal thickening along the floor is common in people with no sinus symptoms and should be described by its thickness and pattern, not labelled as sinusitis, which is a clinical diagnosis. An air-fluid level, complete opacification or a dome-shaped retention cyst are worth stating clearly. When augmentation is likely, comment on the drainage pathway at the ostium and middle meatus if it is in the field, because an obstructed sinus is more likely to become infected after the floor is raised. Look also for the posterior superior alveolar artery in the lateral wall; it may run on the outer surface, within the bone or beneath the membrane, and its height above the crest tells the surgeon where a lateral window can safely be cut (see Figure 5). Finally, check the roots and periapical tissues of teeth next to the sinus, since dental infection is a common cause of sinus disease."
+      },
+      {
+        "type": "custom",
+        "title": "5.4 Anterior maxilla",
+        "content": "The anterior maxilla is the aesthetic zone, and here the surgeon's concerns shift from nerves to bone volume and soft tissue support. The labial plate over the incisors and canines is usually thin, often under a millimetre in health, and resorbs quickly after extraction, so report its thickness where it can be resolved and say when it cannot. Describe any labial concavity above the crest and the inclination of the ridge relative to the planned crown, because an implant placed in the right position for the crown may emerge through a concavity or have no bone labially. Describe the nasopalatine canal, its width and its relation to the central incisor sites; it often widens after the incisors are lost and can occupy the space where an implant would go, and an unusually wide canal may represent a nasopalatine duct cyst. Measure height to the nasal floor and note the incisive fossa. Where a canine site is planned, look for the canalis sinuosus, a small canal carrying the anterior superior alveolar nerve and vessels, which can run close to the lateral incisor and canine roots."
+      },
+      {
+        "type": "custom",
+        "title": "6. Bone quality: what CBCT can and cannot tell you",
+        "content": "Surgeons want to know about bone quality because it affects how firmly an implant engages at placement and how they prepare the site. CBCT can show this only qualitatively. Its grey values are not Hounsfield units: they vary with the scanner, the field of view, the position of the site within the volume, the amount of tissue outside the field and scatter from nearby restorations, so the same bone can give very different numbers on two scans (Pauwels and colleagues set this out clearly). Do not quote density values. Instead, describe what you can see: the thickness of the crestal and basal cortices, and whether the medullary bone is dense, moderately trabeculated or sparse with large marrow spaces. These descriptions map well on to the Lekholm and Zarb scale that surgeons use (table below), and you may use it as shorthand provided it is clear that it is an estimate from appearance. Be cautious about calling bone dense: sclerotic bone may reflect a healed scar, condensing osteitis or a fibro-osseous lesion rather than good-quality bone, and it may heal poorly. Lekholm and Zarb also graded jaw shape from A (most alveolar bone present) to E (extreme resorption of basal bone), which overlaps with Cawood and Howell."
+      },
+      {
+        "type": "classification",
+        "title": "Lekholm and Zarb bone quality, as it appears on CBCT",
+        "content": {
+          "stages": [
+            {
+              "type": "1",
+              "description": "Almost the whole bone is homogeneous compact bone",
+              "how_it_looks": "Thick cortices with little or no visible medullary space"
+            },
+            {
+              "type": "2",
+              "description": "Thick layer of compact bone around a core of dense trabecular bone",
+              "how_it_looks": "Thick cortices and a fine, dense trabecular pattern"
+            },
+            {
+              "type": "3",
+              "description": "Thin layer of cortical bone around dense trabecular bone of favourable strength",
+              "how_it_looks": "Thin cortices with a moderately dense trabecular pattern"
+            },
+            {
+              "type": "4",
+              "description": "Thin layer of cortical bone around a core of low-density trabecular bone",
+              "how_it_looks": "Thin cortices with sparse trabeculae and large marrow spaces"
+            }
+          ]
+        }
+      },
+      {
+        "type": "custom",
+        "title": "7.1 The neighbouring teeth",
+        "content": "The teeth either side of the site are part of the site. An implant placed next to a tooth with periapical disease can become infected, a root that leans into the gap can be damaged by the drill, and the bone level on the neighbour largely determines the papilla and the emergence profile of the crown. For each neighbour, describe the surface that faces the site: the distal surface of the tooth in front and the mesial surface of the tooth behind. Report the periodontal bone level on that surface, any vertical defect, any periapical radiolucency or root resorption, the quality of a root filling if present, any tilt or rotation and how close the root comes to the site. Mention caries or a failing restoration if it is clearly seen, but remember that streak artefact from restorations mimics caries, and say so when it limits assessment."
+      },
+      {
+        "type": "custom",
+        "title": "7.2 Pathology near the site",
+        "content": "Look carefully around the site and the apices of the neighbouring teeth, because some lesions directly change the surgical risk. Periapical inflammatory lesions on adjacent teeth need treatment before or alongside implant surgery. Residual cysts and retained roots must be found before the drill finds them. Cemento-osseous dysplasia deserves special mention: it typically appears in the tooth-bearing mandible as a mixed lesion at or near the apices of vital teeth, with a lucent rim and a variable amount of central cementum-like mineralisation, and in its florid form involves several quadrants. The dysplastic tissue is poorly vascularised, so surgery into or next to it, including extraction and implant preparation, can be followed by infection, sequestration and poor integration. Describe its extent and its distance from the site, suggest that the adjacent teeth are tested for vitality before endodontic treatment is considered, because the appearance can mimic periapical disease on a vital tooth, and point out the clinical relevance to the surgeon. Look too for features that suggest previous radiotherapy or antiresorptive-related osteonecrosis, such as sequestra, persistent sockets or diffuse sclerosis, which change the risk of surgery altogether and should prompt a check of the medical history."
+      },
+      {
+        "type": "custom",
+        "title": "7.3 Incidental findings and how to prioritise them",
+        "content": "Everything else in the volume is reported in a separate section after the sites, ranked by clinical importance rather than by anatomical order. Findings that need action before implant surgery come first: acute dental infection, a lesion that needs diagnosis, significant sinus disease where augmentation is planned. Findings that need follow-up or onward referral come next, such as an unexplained lytic or expansile lesion, a soft tissue mass or an apparent fracture. Common variants and incidental findings that need no action, such as mild sinus mucosal thickening in an asymptomatic patient, idiopathic osteosclerosis or calcified lymph nodes, are mentioned briefly. Calcification in the region of the carotid bifurcation may be seen at the edge of larger fields; describe it if it is clearly present and suggest the patient's general practitioner is made aware, without overstating what a dental CBCT can show. When a finding is important, tell the referrer directly rather than relying on the written report alone."
+      },
+      {
+        "type": "custom",
+        "title": "8.1 Writing a report the surgeon can use",
+        "content": "Organise the report around the sites, because that is how the surgeon will read it. After the clinical question and a line on the field of view and the teeth present, give each planned site its own heading and describe it in the same order every time: healing, ridge shape and any concavity, angulation, height to the limiting structure, widths at stated levels, mesiodistal space at the crest and at crown level, the vital structures nearby and the facing surfaces of the neighbouring teeth. Then report the rest of the dentition, the sinuses and other structures, and any incidental findings. State limitations where they apply, such as artefact over a site, a canal that cannot be traced or a structure only partly in the field. Describe; do not prescribe. The report should not recommend an implant length or diameter, state that a graft or sinus lift is needed, or choose between treatment options: those decisions depend on the clinical examination, the restorative plan and the surgeon's experience. What you can and should do is make the relevant fact unmistakable, for example that the crest is narrow with a deep lingual concavity beginning a stated distance below it. Finish with a short summary that answers the referral question in two or three sentences, site by site, and makes any finding that needs action before surgery impossible to miss."
+      },
+      {
+        "type": "custom",
+        "title": "8.2 Example report: a single lower left first molar site (hypothetical)",
         "content": [
-          "Implant planning, estimates: Some estimate bone measurements are shown in the [site]; accurate bone measurements are to be confirmed by the referring clinician with respect to optimal implant planning in the designated site and angulation of interest.",
-          "Implant planning, surgeon to measure: It is suggested that the surgeon planning implant placement takes accurate measurements along the path of intended implant insertion using the appropriate software. The measurements given in the images below are for illustrative purposes.",
-          "Images not to scale (last line of the report): Please note: Images seen here are for illustrative purposes only and are not 'to scale'.",
-          "Artefact, only when artefact was actually seen: Beam hardening and streak artefacts associated with the dental restorations partially obscure the crowns of the present dentition and may mask/mimic dental caries."
+          "Clinical question: Assessment of the LL6 site for a single implant. Please comment on any other findings.",
+          "Field of view: Limited field of view of the mandible from LL8 to the lower midline, scanned in occlusion with the maxillary teeth partly included. LL6 is absent; the remaining lower left teeth are present. The left maxillary sinus is not included.",
+          "Healing: The LL6 site shows a healed socket. A faint outline of the mesial root socket remains, with uniform infill. No retained root fragment or residual lesion is seen.",
+          "Ridge form: On the central cross-section the ridge is well rounded at the crest. There is a moderate lingual concavity in the submandibular fossa, beginning about 7 mm below the crest. No buccal concavity is seen.",
+          "Angulation: The ridge is inclined lingually relative to the occlusal plane and to the long axes of LL5 and LL7.",
+          "Bone height: Crest to the roof of the inferior dental canal measures 14.6 mm on the central cross-section, measured along the ridge axis. The canal is well corticated and lies towards the lingual cortex beneath the site.",
+          "Bone width: Buccolingual width measures 7.4 mm at the crest and 9.1 mm at 4 mm below the crest on the mesial cross-section, and 7.9 mm and 9.6 mm at the same levels on the distal cross-section. The buccal cortex is thin but continuous at the crest.",
+          "Mesiodistal space: The space between the distal root surface of LL5 and the mesial root surface of LL7 measures 11.2 mm at the crest. At contact-point level it measures 9.5 mm, reduced by mild mesial tilting of LL7.",
+          "Restorative space: The distance from the crest to the occlusal surface of UL6 measures 8.3 mm. UL6 is not supra-erupted.",
+          "Vital structures: The left mental foramen lies below and between the apices of LL4 and LL5, mesial to the site. No anterior loop or accessory foramen is identified. No lingual foramina are seen at the site.",
+          "Bone quality: The crestal cortex is moderately thick, with a moderately dense trabecular pattern.",
+          "Neighbouring teeth: LL5 shows normal bone levels and no periapical abnormality on its distal aspect. LL7 shows horizontal bone loss to the coronal third of the root on its mesial aspect, with no vertical defect and no periapical radiolucency.",
+          "Other findings: LL3 is root filled and has a well-defined periapical radiolucency at the root apex, consistent with apical periodontitis. No other significant abnormality is seen in the imaged volume.",
+          "Summary: The LL6 site has healed with no retained root. There is good vertical height above a well-corticated inferior dental canal, and the ridge is of adequate width at and below the crest. The ridge is inclined lingually, with a moderate lingual concavity beginning about 7 mm below the crest, which is relevant to the planned implant axis. Incidental apical periodontitis is seen on LL3.",
+          "Note on measurements: Measurements are estimates from the CBCT reconstructions and should be confirmed by the treating clinician along the planned implant axis in implant planning software."
         ]
       },
       {
         "type": "custom",
-        "title": "Model report template: fill every blank before signing",
-        "content": [
-          "Referral: CBCT for implant planning at the ____ site(s). Clinical question: ____.",
-          "[Thank you for referring the above patient for CBCT imaging and report.]",
-          "Region imaged: ____ field of view of the ____ region. Teeth present: ____. Teeth absent: ____. Structures only partly included: ____ (or none).",
-          "Site ____ (healing): ____ (socket outline / infill / sclerosis / retained root fragment / none seen).",
-          "Site ____ (mesiodistal space): at crest ____ mm; at mid-root ____ mm; subocclusally ____ mm. Root convergence: ____.",
-          "Site ____ (buccolingual width): mesial section ____ mm at crest, ____ mm at ____ mm below crest; central section ____ mm and ____ mm; distal section ____ mm and ____ mm.",
-          "Site ____ (vertical height): crest to ____ (roof of inferior dental canal / antral floor / nasal floor) ____ mm along the ____ axis.",
-          "Site ____ (bone quality): crestal cortex ____ (thin / moderate / thick); trabecular pattern ____ (qualitative only).",
-          "Site ____ (ridge form): ridge axis ____ (upright / lingually inclined / buccally inclined); lingual or buccal undercut ____ (depth ____ mm, beginning ____ mm above the canal) or none.",
-          "Site ____ (vital structures): inferior dental canal ____; mental foramen ____; anterior loop ____ (measured extent ____ mm or not seen); accessory foramina ____; lingual foramina ____; nasopalatine canal ____; antral septa ____; lateral wall artery ____.",
-          "Site ____ (neighbouring teeth): ____ (distal surface of the tooth in front) periapical ____, periodontal bone level ____; ____ (mesial surface of the tooth behind) periapical ____, periodontal bone level ____.",
-          "Site ____ (restorative space): interarch distance ____ mm; crown width required ____ mm against mesiodistal space ____ mm.",
-          "Site ____ (simulation, if performed): ____ mm by ____ mm implant; buccal bone ____ mm, lingual bone ____ mm, to adjacent roots ____ mm and ____ mm, to canal or floor ____ mm.",
-          "Remaining dentition and jaws: ____.",
-          "Maxillary sinuses and nasal cavity (if in field): ____.",
-          "No further finding of note.",
-          "Comment: ____ (direct answer to the referral question; specific recommendations only).",
-          "Some estimate bone measurements are shown in the [site]; accurate bone measurements are to be confirmed by the referring clinician with respect to optimal implant planning in the designated site and angulation of interest.",
-          "It is suggested that the surgeon planning implant placement takes accurate measurements along the path of intended implant insertion using the appropriate software. The measurements given in the images below are for illustrative purposes.",
-          "[Please note: Images seen here are for illustrative purposes only and are not 'to scale'.]"
-        ]
+        "title": "8.3 Why the example reads the way it does",
+        "content": "Notice what the example does and does not say. Each measurement carries its level and its landmarks, so the surgeon can find the same section and check it. The lingual concavity is described with its depth and starting level, and the summary links it to the implant axis without telling the surgeon what angle to choose. The two mesiodistal values are reported together with the reason they differ. The neighbouring teeth are described on the surfaces that face the site, and the incidental finding outside the site is reported in its own section and repeated in the summary because it needs treatment. Nowhere does the report name an implant size or say that grafting is or is not required."
       },
       {
-        "type": "pitfalls",
-        "title": "Common reporting pitfalls",
-        "content": [
-          "Reporting only the implant site and ignoring the rest of the volume.",
-          "Giving a single width at a single level, without mesial, central and distal sections or the depth below the crest.",
-          "Quoting numbers without their axis, level and reference landmark, so the surgeon cannot reproduce them.",
-          "Measuring vertical height to the centre of the canal or to the lower border instead of the canal roof.",
-          "Not describing the submandibular fossa or lingual foramina at mandibular sites.",
-          "Describing a neighbouring tooth defect on the wrong surface (mesial versus distal) or the wrong tooth.",
-          "Quoting Hounsfield units or density numbers from CBCT.",
-          "Declaring a structure normal when it is only partly in the field.",
-          "Adding generic advice instead of a specific, actionable recommendation.",
-          "Omitting the implant-planning disclaimers."
-        ]
+        "type": "custom",
+        "title": "9.1 Pitfall: the wrong surface on a neighbouring tooth",
+        "content": "Mesial means towards the midline along the arch and distal means away from it, so the surfaces that face a gap are always the distal surface of the tooth in front and the mesial surface of the tooth behind. Errors creep in when the reporter thinks in terms of left and right on the screen rather than along the arch. A defect described as distal to the tooth behind the site is on the far side of that tooth, away from the implant, and the surgeon will reasonably conclude that it does not affect the site. Before you sign, read every sentence that contains mesial or distal and ask whether it puts the finding next to the site or away from it."
+      },
+      {
+        "type": "custom",
+        "title": "9.2 Pitfall: comparing measurements taken at different levels",
+        "content": "A crestal width on one section and a deeper width on another are not a pair, and neither are a mesiodistal space at the crest and one at the contact points. Reported side by side without their levels, they look contradictory, or they make the ridge appear to widen or narrow when it does not. Take each comparison on the same section and at stated depths, and when two values legitimately differ, as with a tilted neighbour, give the reason in the same sentence."
+      },
+      {
+        "type": "custom",
+        "title": "9.3 Pitfall: missing the foramen within the site",
+        "content": "In the premolar region the mental foramen may lie directly beneath the planned site, and in a resorbed ridge it can sit only a few millimetres below the crest. A reporter who measures the height to the canal on a section behind the foramen may give a reassuring figure for a site whose mesial part overlies the foramen and its anterior loop. Step through every section across the site, find the foramen on the axial and cross-sectional images, and say where it is relative to the site and to the neighbouring roots."
+      },
+      {
+        "type": "custom",
+        "title": "9.4 Pitfall: calling mucosal thickening sinusitis, and over-calling density",
+        "content": "Thickening of the sinus floor mucosa is one of the commonest findings on maxillary CBCT and is usually asymptomatic. Labelling it as sinusitis can delay treatment unnecessarily or prompt an inappropriate referral; describe its thickness and pattern and leave the diagnosis to the clinical picture, while clearly reporting fluid, opacification or an obstructed drainage pathway. In the same spirit, do not convert grey values into density, and do not call sclerotic bone good bone. Both errors give the surgeon false confidence about something CBCT cannot measure."
+      },
+      {
+        "type": "custom",
+        "title": "9.5 Correcting a released report",
+        "content": "When you find an error in a report that has already been issued, do not quietly change the original. Issue a dated addendum that remains attached to it, quote what the original said, give the corrected statement in full and say whether the correction changes the clinical implications for the site. If it could alter treatment, telephone or message the referrer directly and record that you have done so. Keep the language factual and brief; the addendum becomes part of the patient's record and will be read by the surgeon at the moment they plan the operation."
       },
       {
         "type": "teaching_points",
-        "title": "Key teaching points",
+        "title": "10. Key points",
         "content": [
-          "Three dimensions, three levels, three sections: mesiodistal at crest, mid-root and subocclusal; buccolingual at mesial, central and distal sections; vertical height along the implant axis.",
-          "Every number carries its axis, level and landmarks; a value that cannot be reproduced is not useful.",
-          "Cross-sections must be perpendicular to a well-placed arch curve; obliquity inflates width.",
-          "CBCT grey values are not Hounsfield units; describe density qualitatively.",
-          "The anterior loop and accessory mental foramina vary between patients; look for them and measure them.",
-          "The lingual cortex of the posterior mandible and the lingual foramina of the anterior mandible are haemorrhage risks; always describe them.",
-          "The surfaces facing a site are the distal of the tooth in front and the mesial of the tooth behind.",
-          "Correct issued reports by dated addendum, and tell the referrer when the error could change treatment.",
-          "Safety margins are commonly cited guidance; the final plan and final measurements belong to the surgeon."
+          "Write for the surgeon at the drill: how much bone, what shape, what lies beyond it, what will spoil healing and whether the crown will fit.",
+          "Measure on thin cross-sections cut perpendicular to a curve drawn through the ridge centre, never on the panoramic reconstruction alone.",
+          "Give height to the correct limiting structure, widths at the crest and at stated depths on more than one section, and mesiodistal space at the crest and at crown level.",
+          "Describe concavities on both the buccal and the lingual side, in either jaw, with their depth and starting level, and describe ridge angulation against the planned crown.",
+          "Locate the mental foramen, look for an anterior loop and accessory foramina, and describe lingual foramina in the anterior mandible.",
+          "CBCT grey values are not Hounsfield units; describe cortices and trabecular pattern in words.",
+          "Describe the neighbouring teeth on the surfaces that face the site, and look for pathology such as cemento-osseous dysplasia that will affect healing.",
+          "Report the whole volume, describe rather than prescribe, and correct any released error with a dated addendum and a call to the referrer."
         ]
       },
       {
@@ -522,6 +328,9 @@
           "Bornstein MM, Horner K, Jacobs R. Use of cone beam computed tomography in implant dentistry, current concepts, indications and limitations for clinical practice and research. Periodontol 2000 2017;73(1):51-72.",
           "Pauwels R, Jacobs R, Singer SR, Mupparapu M. CBCT-based bone quality assessment, are Hounsfield units applicable? Dentomaxillofac Radiol 2015;44(1):20140238.",
           "Greenstein G, Tarnow D. The mental foramen and nerve, clinical and anatomical factors related to dental implant placement, a literature review. J Periodontol 2006;77(12):1933-1943.",
+          "Cawood JI, Howell RA. A classification of the edentulous jaws. Int J Oral Maxillofac Surg 1988;17(4):232-236.",
+          "Lekholm U, Zarb GA. Patient selection and preparation. In Branemark P-I, Zarb GA, Albrektsson T (eds). Tissue-integrated prostheses, osseointegration in clinical dentistry. Chicago, Quintessence, 1985, pp 199-209.",
+          "Schropp L, Wenzel A, Kostopoulos L, Karring T. Bone healing and soft tissue contour changes following single-tooth extraction, a clinical and radiographic 12-month prospective study. Int J Periodontics Restorative Dent 2003;23(4):313-323.",
           "Mallya SM, Lam EWN (eds). White and Pharoah's Oral Radiology, Principles and Interpretation. 8th edition. Elsevier, 2019."
         ]
       }
@@ -529,32 +338,32 @@
   },
   "qa_pairs": [
     {
-      "question": "Which three mesiodistal levels should be measured at a single-tooth implant site, and why?",
-      "answer": "At the alveolar crest, at mid-root level and subocclusally (contact points). Root convergence can narrow the space below the crest, and tilted crowns can limit the restoration above it."
+      "question": "You are asked to report a CBCT for a single implant at a lower first molar site. Talk me through how you would review the scan before writing anything.",
+      "answer": "I would check the field of view, voxel size and orientation, then draw the panoramic curve through the centre of the ridge on an axial slice at crest level and confirm the cross-sections are perpendicular to the arch at the site. I would step through thin cross-sections from the mesial to the distal edge of the site, trace the inferior dental canal and find the mental foramen, and look at both cortical outlines for concavities. I would check the facing surfaces of the neighbouring teeth, note artefact or movement, and then review the whole volume, including anything only partly in the field, before taking measurements on the cross-sections rather than the panoramic reconstruction."
     },
     {
-      "question": "Why should buccolingual width be measured on more than one cross-section at each site?",
-      "answer": "Ridge width varies along the site; a ridge can be adequate centrally but knife-edged mesially or distally. Measure mesial, central and distal sections at the crest and at a stated depth below it."
+      "question": "Where would you expect to find the mental foramen, and what is the anterior loop? Why does it matter to the surgeon?",
+      "answer": "The mental foramen most often lies below the second premolar or between the first and second premolars, though its position varies and it can approach the crest in a resorbed ridge. The anterior loop is the part of the nerve that runs forwards beyond the foramen before turning back to exit. Its length varies widely and it is better seen on cross-sectional imaging than on panoramic films. An implant placed just mesial to the foramen can injure the loop and cause altered sensation of the lip and chin, so the foramen should be located and any loop described and measured."
     },
     {
-      "question": "Why must bone density not be reported in Hounsfield units on CBCT?",
-      "answer": "CBCT grey values vary with field of view, position in the volume, scatter and the scanner, so they are not calibrated Hounsfield units. Describe cortex and trabecular pattern qualitatively."
+      "question": "A surgeon telephones because a patient has developed rapidly increasing floor-of-mouth swelling after implant placement in the anterior mandible. What has probably happened, and what on the planning scan should have warned you?",
+      "answer": "The lingual cortex has probably been perforated, injuring a branch of the sublingual or submental artery and causing a floor-of-mouth haematoma, which can obstruct the airway and is an emergency. On the planning scan the warning signs are a lingual concavity or lingually inclined symphysis, a thin lingual plate and lingual canals or foramina at or near the site. The report should describe the lingual contour and those canals at every anterior mandibular site."
     },
     {
-      "question": "What is the haemorrhage risk at anterior and posterior mandibular implant sites?",
-      "answer": "Lingual cortical perforation, through the submandibular fossa posteriorly or near the lingual foramina anteriorly, can injure sublingual or submental vessels and cause floor-of-mouth haemorrhage with airway compromise."
+      "question": "Can you tell the surgeon the bone density at a site from the CBCT?",
+      "answer": "Not quantitatively. CBCT grey values are not Hounsfield units; they vary with the scanner, field of view, position in the volume and scatter, so they cannot be compared between sites or scans. I would describe bone quality qualitatively, giving the thickness of the cortices and whether the trabecular pattern is dense or sparse, and I could relate that to the Lekholm and Zarb types as an estimate. I would be cautious about calling sclerotic bone good quality, because it may be scar, condensing osteitis or a fibro-osseous lesion."
     },
     {
-      "question": "For an LR5 implant site, which surfaces of the neighbouring teeth face the site?",
-      "answer": "The distal surface of LR4 and the mesial surface of LR6. A defect described as distal to LR6 is on the side towards LR7 and is not adjacent to the site."
+      "question": "In the posterior maxilla you find 4 mm of bone below the sinus floor and 3 mm of smooth mucosal thickening along the floor. What do you report, and what do you avoid saying?",
+      "answer": "I would report the residual bone height at each site on the cross-sections, the width, any septa with their position and height, the thickness and pattern of the mucosal thickening, whether there is fluid or opacification, the patency of the drainage pathway if it is in the field, the position of the posterior superior alveolar artery in the lateral wall and the state of the neighbouring teeth. I would not call the mucosal thickening sinusitis, which is a clinical diagnosis, and I would not state that a sinus lift is needed or specify an implant length; those are the surgeon's decisions."
     },
     {
-      "question": "How should an error in an issued CBCT report be corrected?",
-      "answer": "By a dated addendum that states the original wording, gives the corrected statement in full and its clinical relevance, with direct communication to the referrer if treatment could be affected. The original report is never silently altered."
+      "question": "Next to a planned lower premolar site you see a well-defined lesion at the apex of a neighbouring tooth, with a lucent rim and central mineralisation. What is your differential, and why does it matter for the implant?",
+      "answer": "The appearance suggests cemento-osseous dysplasia, with periapical inflammatory disease with sclerosis, cementoblastoma and other fibro-osseous lesions in the differential. Cemento-osseous dysplasia occurs at the apices of vital teeth, so I would suggest vitality testing before any endodontic treatment. It matters because dysplastic bone is poorly vascularised; surgery into or next to it can be followed by infection, sequestration and poor integration, so I would describe its extent, its distance from the site and whether other quadrants are involved."
     },
     {
-      "question": "What margin to the inferior dental canal is commonly cited, and how should it be presented?",
-      "answer": "About 2 mm between the implant apex and the roof of the canal is commonly cited as a safety zone. It is guidance, not an absolute, and final measurements along the insertion path are the surgeon's responsibility."
+      "question": "After your report has been issued you realise you described a bone defect as distal to the tooth behind the implant site, when it is on its mesial surface. What do you do?",
+      "answer": "The mesial surface of the tooth behind the site faces the implant, so the error changes the clinical picture. I would issue a dated addendum attached to the original report, quoting the original wording and giving the corrected statement in full with its relevance to the site, and I would not alter the original report. Because the correction could affect planning, I would contact the referrer directly and document that I had done so."
     }
   ],
   "figures": [
