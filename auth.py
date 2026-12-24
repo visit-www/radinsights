@@ -543,6 +543,9 @@ def register():
             if len(password) < 8:
                 return jsonify({'error': 'Password must be at least 8 characters'}), 400
 
+            if not _EMAIL_RE.fullmatch(email):
+                return jsonify({'error': 'Please enter a valid email address.'}), 400
+
             try:
                 import growth
                 if growth.is_domain_blocked(email):
