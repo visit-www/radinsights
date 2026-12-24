@@ -195,7 +195,7 @@
 
   <section class="hero" id="download">
     <img class="heroicon" src="/static/worklist-manager/assets/ctdent-icon.png" alt="CT Dent Assistant" width="88" height="88">
-    <div class="pill">Windows app for CT Dent reporters · <b>v2.4.57</b></div>
+    <div class="pill">Windows app for CT Dent reporters · <b>v2.4.58</b></div>
     <h1>Your cases, ready to <span>open in one click</span></h1>
     <p class="sub">CT Dent Assistant sits next to the CT Dent portal and shows your case list.
       Click a case: it downloads the scan and opens it in your own viewer. It also keeps a note of
@@ -448,7 +448,7 @@
     </details>
     <details>
       <summary>Does the invoice contain patient names?</summary>
-      <p>No. It summarises the month per fee band, for example "12 x small-volume scans", with no names and no
+      <p>No. It summarises the month, for example "12 x reported cases", with no names and no
         clinical details. It is a document that leaves your computer, so nothing identifiable goes
         on it.</p>
     </details>
@@ -517,8 +517,17 @@
 
 
   <details class="whatsnew" id="history">
-    <summary><h2>Version history <span class="tag">v2.4.57</span></h2></summary>
+    <summary><h2>Version history <span class="tag">v2.4.58</span></h2></summary>
     <ul>
+      <li><b>New in 2.4.58 — your currency, your rates, and cases you don't bill.</b> In
+        Advanced setup → Rates, choose the currency you invoice in (pounds or rupees) and enter
+        one rate per case - or, if you charge differently for different kinds of case, use
+        "Create slabs" to name your own. Any case can be marked "Don't bill this case" from its
+        fee button (and brought back later), and Create invoice has "Review all cases this month"
+        to leave cases out before you save. With one rate, a case is billed once you press
+        Done reporting after saving your draft. Also: the side strip shows each case's status as a
+        word, the format buttons never disappear on a narrow window (a sideways scroll bar appears
+        instead), and after Done reporting the list stays on the case you just finished.</li>
       <li><b>New in 2.4.57 — Carestream stays safe.</b> If Carestream is already open with other
         work (you opened it yourself, not from this app), opening a case now asks before closing it,
         so nothing unsaved is lost. Viewers the app opened itself still close quietly when you open
@@ -526,7 +535,7 @@
         rates, the month report and case details no longer show fee or £ wording.</li>
       <li><b>New in 2.4.56 — invoice breakdown.</b> Two new options when you create an invoice:
         a breakdown page in the PDF and/or an Excel file beside it, listing every case the invoice
-        charges by Report ID, with scan and reporting dates, scan type, region, fee band, format,
+        charges by Report ID, with scan and reporting dates, scan type, region, format,
         studies, final status and fee. No patient names or clinical details. Also: when the
         portal signs you out, the app now says so in plain words.</li>
       <li><b>New in 2.4.55 — was this your report?</b> A case that was already past Pending
@@ -713,8 +722,8 @@
         a case already on your drive opens at once instead of queueing behind a batch download. The
         row updates the moment a download finishes, without a redraw. Batch downloads no longer
         surface in the browser window you are working in, and never fetch the same patient twice.</li>
-      <li><b>One fee per patient, not per study.</b> CT Dent's rates are written per patient: two
-        small volumes, or a single jaw, is one fee. Earlier versions priced each study separately,
+      <li><b>One fee per patient, not per study.</b> The fee is per patient: several studies of
+        one patient are one fee. Earlier versions priced each study separately,
         so a patient scanned on both sides was billed twice. If you have used an earlier version,
         it is worth checking any patient who had more than one study.</li>
       <li><b>Batch download.</b> Fetch every case, or just the pending ones, in one go. It runs in
