@@ -872,7 +872,7 @@
                         {% if current_user.is_authenticated %}
                         <button onclick="startCheckout('standard')" class="btn-pricing" style="background: var(--brand-primary); color: #fff; border: none; cursor: pointer;">Choose Standard</button>
                         {% else %}
-                        <a href="/auth/register?plan=standard" class="btn-pricing" style="background: var(--brand-primary); color: #fff;">Choose Standard</a>
+                        <a href="/auth/register?plan=standard" class="btn-pricing" style="background: var(--brand-primary); color: #fff;">Start free trial</a>
                         {% endif %}
                     </div>
                 </div>
@@ -897,7 +897,7 @@
                         {% if current_user.is_authenticated %}
                         <button onclick="startCheckout('elite')" class="btn-pricing" style="background: #6b46c1; color: #fff; border: none; cursor: pointer;">Choose Elite</button>
                         {% else %}
-                        <a href="/auth/register?plan=elite" class="btn-pricing" style="background: #6b46c1; color: #fff;">Choose Elite</a>
+                        <a href="/auth/register?plan=elite" class="btn-pricing" style="background: #6b46c1; color: #fff;">Start free trial</a>
                         {% endif %}
                     </div>
                 </div>
@@ -919,7 +919,7 @@
                         {% if current_user.is_authenticated %}
                         <button onclick="startCheckout('elite_pro')" class="btn-pricing" style="background: #7c3aed; color: #fff; border: none; cursor: pointer;">Choose Elite Pro</button>
                         {% else %}
-                        <a href="/auth/register?plan=elite_pro" class="btn-pricing" style="background: #7c3aed; color: #fff;">Choose Elite Pro</a>
+                        <a href="/auth/register?plan=elite_pro" class="btn-pricing" style="background: #7c3aed; color: #fff;">Start free trial</a>
                         {% endif %}
                     </div>
                 </div>

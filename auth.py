@@ -1092,6 +1092,7 @@ def google_callback():
         return redirect('/auth/login?error=google_email_not_verified')
 
     # Look up user by google_id or email
+    _new_signup = False
     user = User.query.filter_by(google_id=google_id).first()
     if not user:
         user = User.query.filter_by(email=email).first()
@@ -1125,6 +1126,7 @@ def google_callback():
             user.last_login = datetime.utcnow()
             db.session.add(user)
             db.session.commit()
+            _new_signup = True
             # Stripe customer is created lazily at checkout, not at signup.
 
         # Check soft-deleted account
@@ -1152,6 +1154,9 @@ def google_callback():
 
         logger.info(f"Google OAuth login successful for {email}")
         pending_plan = session.pop('pending_plan', None)
+        if pending_plan and _new_signup:
+            # New account: start the free trial in the product, not on a payment page.
+            return redirect('/smart-reporter?welcome=trial')
         if pending_plan:
             return redirect(f'/pricing?plan={pending_plan}')
         return redirect('/')

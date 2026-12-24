@@ -14,6 +14,17 @@
     <div class="row justify-content-center">
         <div class="col-12" id="smartReporterCol">
 
+            {% if request.args.get('welcome') == 'trial' %}
+            <!-- New account: free trial starts here, upgrade is optional -->
+            <div class="alert alert-dismissible fade show mb-3" role="alert"
+                 style="background: var(--brand-bg-offwhite); border: 1px solid var(--brand-primary); border-radius: 10px;">
+                <strong><i class="fas fa-gift me-1" style="color: var(--brand-primary);"></i>Your 7-day free trial has started.</strong>
+                Paste a draft report below and click <strong>Finalize</strong> to see what Smart Reporter does: no card needed.
+                You can choose a plan any time from <a href="/pricing">Pricing</a>.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
             <!-- Disclaimer -->
             <div class="p-2 rounded mb-3" style="background: #f8f9fa; border: 1px solid #e9ecef;">
                 <small class="text-muted">

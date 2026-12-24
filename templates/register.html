@@ -634,7 +634,8 @@
                     // Honour ?next= (public pages pass it) — relative paths only, no protocol-relative //
                     const nextParam = urlParams.get('next');
                     const safeNext = (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) ? nextParam : null;
-                    const redirectUrl = planParam ? '/pricing?plan=' + encodeURIComponent(planParam) : (safeNext || '/');
+                    // New account: start the free trial in the product, not on a payment page.
+                    const redirectUrl = planParam ? '/smart-reporter?welcome=trial' : (safeNext || '/');
                     setTimeout(() => {
                         window.location.href = redirectUrl;
                     }, 1000);
