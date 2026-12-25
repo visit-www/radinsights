@@ -3070,8 +3070,11 @@ def _capture_ugi_silently(insights, modality, body_section, clinical_question, e
         logger.warning(f"UGI silent capture failed (non-blocking): {exc}")
 
 
-# Model for Smart Reporter report mode (Review / Finalize / Regenerate).
+# Models for Smart Reporter report mode (Review / Finalize / Regenerate).
+# General reports on Sonnet for cost; dental CBCT stays on Opus, which in a
+# Dec 2026 side-by-side caught a lingual/buccal contradiction Sonnet missed.
 REPORT_MODEL = 'claude-sonnet-4-6'
+CBCT_REPORT_MODEL = 'claude-opus-4-6'
 
 
 @reporting_bp.route('/api/smart-reporter/ai-assist', methods=['POST'])
@@ -3110,9 +3113,10 @@ def smart_reporter_ai_assist():
         from ai_smart_reporter import unified_ai_assist, SmartReporterError
         # Opus mode: use unified_ai_assist with Opus model override
         # Hybrid mode: V1 Sonnet with previous Opus insights injected
-        # Report mode (Review / Finalize / Regenerate) runs on Sonnet for cost
-        # (Dec 2026); set REPORT_MODEL back to 'claude-opus-4-6' to revert.
-        model_override = REPORT_MODEL if use_opus else None
+        # Report mode (Review / Finalize / Regenerate): CBCT on Opus, general on Sonnet.
+        from ai_smart_reporter import is_cbct_context
+        _cbct_model = is_cbct_context(modality, body_section, is_cbct)  # same test the prompt uses
+        model_override = (CBCT_REPORT_MODEL if _cbct_model else REPORT_MODEL) if use_opus else None
         result = unified_ai_assist(
             report_text=report_text,
             question=question,

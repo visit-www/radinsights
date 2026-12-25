@@ -143,7 +143,7 @@ CASES['lr8_endo_perio'] = (
     ['buccal'], True)
 
 
-WRITER_MODEL = os.environ.get('CBCT_WRITER_MODEL', 'claude-sonnet-4-6')
+WRITER_MODEL = os.environ.get('CBCT_WRITER_MODEL', 'claude-opus-4-6')
 CONSENSUS = os.environ.get('CBCT_CONSENSUS') == '1'   # Gemini audit + Sonnet repair after the writer
 
 
