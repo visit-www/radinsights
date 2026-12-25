@@ -1482,6 +1482,50 @@ document.addEventListener('DOMContentLoaded', function() {
         '<rect x="10" y="8" width="4" height="2" rx="0.5"/>' +
         '<path d="M8.4 10.6h7.2l-.7 9.6a2 2 0 0 1-1 1.6L12 22.8l-1.9-1a2 2 0 0 1-1-1.6z"/>' +
         '<path d="M8.2 13h7.6M8.4 15.6h7.2M8.6 18.2h6.8" style="stroke: var(--bs-body-bg, white); stroke-width: 1.1;"/></svg>';
+    // Small Yes/No pop-up anchored to the button the trainee clicked.
+    window._showImplantPopover = function(anchor) {
+        _closeImplantPopover();
+        var pop = document.createElement('div');
+        pop.id = 'implantPopover';
+        pop.className = 'implant-popover';
+        pop.setAttribute('role', 'dialog');
+        pop.setAttribute('aria-label', 'Is this an implant planning report?');
+        pop.innerHTML = '<div class="implant-popover-q"><strong>Is this an implant planning report?</strong></div>' +
+            '<div class="d-flex gap-2 mt-2">' +
+            '<button type="button" class="btn btn-sm btn-brand-primary" data-ip="1">Yes, implant planning</button>' +
+            '<button type="button" class="btn btn-sm btn-outline-secondary" data-ip="0">No</button></div>';
+        document.body.appendChild(pop);
+        var r = (anchor || document.body).getBoundingClientRect();
+        var w = pop.offsetWidth, h = pop.offsetHeight;
+        var left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+        var top = r.bottom + 8;
+        if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
+        pop.style.left = (left + window.scrollX) + 'px';
+        pop.style.top = (top + window.scrollY) + 'px';
+        pop.querySelectorAll('button[data-ip]').forEach(function(b) {
+            b.addEventListener('click', function() {
+                _closeImplantPopover();
+                _setImplantChoice(b.getAttribute('data-ip') === '1');
+                window.askClaude();
+            });
+        });
+        setTimeout(function() {
+            document.addEventListener('mousedown', _implantPopoverOutside, true);
+            document.addEventListener('keydown', _implantPopoverKey, true);
+        }, 0);
+        var first = pop.querySelector('button'); if (first) first.focus();
+    };
+    function _implantPopoverOutside(e) {
+        var pop = document.getElementById('implantPopover');
+        if (pop && !pop.contains(e.target)) _closeImplantPopover();
+    }
+    function _implantPopoverKey(e) { if (e.key === 'Escape') _closeImplantPopover(); }
+    window._closeImplantPopover = function() {
+        var pop = document.getElementById('implantPopover');
+        if (pop) pop.remove();
+        document.removeEventListener('mousedown', _implantPopoverOutside, true);
+        document.removeEventListener('keydown', _implantPopoverKey, true);
+    };
     window._setImplantChoice = function(val) {
         state.implantPlanning = (val === null || val === undefined) ? null : !!val;
         var icon = document.getElementById('implantChoiceIcon');
@@ -4027,14 +4071,16 @@ document.addEventListener('DOMContentLoaded', function() {
         // CBCT: the trainee must say whether this is an implant planning report
         // before any report is written or reviewed.
         if (ctx.isCbct && _useOpus && state.implantPlanning === null) {
-            var _ipBar = document.getElementById('implantChoiceBar');
-            if (_ipBar) {
-                _ipBar.classList.remove('d-none');
-                _ipBar.classList.add('implant-choice-pending');
-                _ipBar.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+            // Undo the loading state started above, then ask right at the button:
+            // one click answers and runs the request.
+            _btnStopLoading(btn);
+            if (_isFinalize) _btnStopLoading(_finBtn);
+            loadingEl.classList.add('d-none');
             if (_isRegenMode) { state._regenerateMode = true; }
-            showToast('Choose whether this is an implant planning report (above the draft), then try again.', 'warning', 5000);
+            var _ipBar = document.getElementById('implantChoiceBar');
+            if (_ipBar) { _ipBar.classList.remove('d-none'); _ipBar.classList.add('implant-choice-pending'); }
+            var _anchor = (_finBtn && _finBtn.offsetParent && (_isFinalize || _isRegenMode)) ? _finBtn : btn;
+            _showImplantPopover(_anchor);
             return;
         }
         // In regen mode, prefix the question so the prompt treats it as a rewrite request
@@ -8656,6 +8702,12 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 <style>
 /* CBCT implant planning choice (above the draft box) */
+.implant-popover {
+    position: absolute; z-index: 1080; max-width: 320px;
+    background: var(--bs-body-bg); border: 2px solid var(--brand-primary);
+    border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    font-size: 0.85rem;
+}
 .implant-choice-bar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
     padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; border-radius: 8px;
