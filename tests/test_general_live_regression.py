@@ -24,7 +24,7 @@ if not os.environ.get('CLAUDE_API_KEY') and os.path.exists('.env'):
 
 import ai_smart_reporter as asr  # noqa: E402
 
-MODEL = os.environ.get('GENERAL_WRITER_MODEL', 'claude-sonnet-4-6')
+MODEL = os.environ.get('GENERAL_WRITER_MODEL', 'claude-opus-4-6')
 
 # name: (modality, clinical question, draft)
 CASES = {

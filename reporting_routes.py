@@ -3071,9 +3071,10 @@ def _capture_ugi_silently(insights, modality, body_section, clinical_question, e
 
 
 # Models for Smart Reporter report mode (Review / Finalize / Regenerate).
-# General reports on Sonnet for cost; dental CBCT stays on Opus, which in a
-# Dec 2026 side-by-side caught a lingual/buccal contradiction Sonnet missed.
-REPORT_MODEL = 'claude-sonnet-4-6'
+# Both on Opus (Dec 2026): in a side-by-side Sonnet missed a lingual/buccal
+# contradiction Opus caught. Set REPORT_MODEL to 'claude-sonnet-4-6' to cut
+# general-report cost by ~40%.
+REPORT_MODEL = 'claude-opus-4-6'
 CBCT_REPORT_MODEL = 'claude-opus-4-6'
 
 
