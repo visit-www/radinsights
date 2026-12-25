@@ -670,6 +670,14 @@
                                     <strong>Shorthand accepted</strong> &mdash; type abbreviated notes and click <em>Review &amp; finalize</em> to auto-convert to a consultant-grade report.
                                     To include normal findings, type <strong>rest normal</strong> or click the chip below.
                                 </div>
+                                <!-- CBCT only: the trainee decides whether the implant planning framework runs -->
+                                <div id="implantChoiceBar" class="implant-choice-bar implant-choice-pending d-none" role="group" aria-label="Implant planning report?">
+                                    <span class="implant-choice-label"><i class="fas fa-tooth me-1"></i><strong>Is this an implant planning report?</strong></span>
+                                    <button type="button" id="btnImplantYes" class="btn btn-sm btn-outline-secondary" onclick="_setImplantChoice(true)">Yes, implant planning</button>
+                                    <button type="button" id="btnImplantNo" class="btn btn-sm btn-outline-secondary" onclick="_setImplantChoice(false)">No</button>
+                                    <span id="implantChoiceHint" class="implant-choice-hint">Choose before Review &amp; finalize</span>
+                                </div>
+                                <div id="implantNotice" class="alert alert-warning py-2 px-3 mb-2 d-none" role="status" style="font-size:0.82rem;"></div>
                                 <textarea class="form-control" id="editorInput" spellcheck="true"
                                           placeholder="Type shorthand or paste a full report...&#10;&#10;Shorthand example:&#10;  ct abdo contrast. 3cm hypo seg vi liver. kidneys ok. no ascites.&#10;  rest normal&#10;&#10;Full report example:&#10;  FINDINGS: There is a 3cm hypodense lesion in segment VI...&#10;&#10;Click AI Review &amp; Finalize → AI converts to consultant-grade prose."
                                           style="font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.6;"></textarea>
@@ -1238,6 +1246,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const _currentUserId = {{ current_user.id | default(0) }};
     const state = {
         scene: 'landing',
+        implantPlanning: null,   // CBCT: trainee's answer, true/false; null = not chosen yet
         algorithmTree: null,
         // Walkthrough tracking
         stepHistory: [],        // Array of step IDs in visit order
@@ -1445,6 +1454,9 @@ document.addEventListener('DOMContentLoaded', function() {
         var active = _isCbctActive(mod, bs);
         var badge = document.getElementById('ctxBarCbctBadge');
         if (badge) badge.classList.toggle('d-none', !active);
+        var ipBar = document.getElementById('implantChoiceBar');
+        if (ipBar) ipBar.classList.toggle('d-none', !active);
+        if (!active) { var ipN = document.getElementById('implantNotice'); if (ipN) ipN.classList.add('d-none'); }
         var btn = document.getElementById('btnCbctToggle');
         if (btn) {
             btn.innerHTML = '<i class="fas fa-tooth me-1"></i>CBCT: ' + (active ? 'On' : 'Off');
@@ -1461,6 +1473,44 @@ document.addEventListener('DOMContentLoaded', function() {
             bCbct.classList.toggle('btn-outline-secondary', !active);
         }
     }
+
+    // CBCT implant planning choice: the ONLY switch for the implant framework.
+    // Blinks until answered; reset when the draft is cleared (new patient).
+    window._setImplantChoice = function(val) {
+        state.implantPlanning = (val === null || val === undefined) ? null : !!val;
+        var bar = document.getElementById('implantChoiceBar');
+        var yes = document.getElementById('btnImplantYes');
+        var no = document.getElementById('btnImplantNo');
+        var hint = document.getElementById('implantChoiceHint');
+        if (bar) bar.classList.toggle('implant-choice-pending', state.implantPlanning === null);
+        if (yes) {
+            yes.classList.toggle('btn-brand-primary', state.implantPlanning === true);
+            yes.classList.toggle('btn-outline-secondary', state.implantPlanning !== true);
+            yes.setAttribute('aria-pressed', state.implantPlanning === true ? 'true' : 'false');
+        }
+        if (no) {
+            no.classList.toggle('btn-brand-neutral', state.implantPlanning === false);
+            no.classList.toggle('btn-outline-secondary', state.implantPlanning !== false);
+            no.setAttribute('aria-pressed', state.implantPlanning === false ? 'true' : 'false');
+        }
+        if (hint) hint.textContent = state.implantPlanning === null ? 'Choose before Review & finalize'
+            : (state.implantPlanning ? 'Implant planning framework will be applied' : 'Implant framework off');
+        var n = document.getElementById('implantNotice');
+        if (n) n.classList.add('d-none');
+    };
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.id === 'editorInput' && !e.target.value.trim() && state.implantPlanning !== null) {
+            _setImplantChoice(null);
+        }
+    });
+    // A paste that replaces the whole draft (or fills an empty box) is a new
+    // patient: the previous answer must not carry over.
+    document.addEventListener('paste', function(e) {
+        var t = e.target;
+        if (!t || t.id !== 'editorInput' || state.implantPlanning === null) return;
+        var whole = !t.value.trim() || (t.selectionStart === 0 && t.selectionEnd >= t.value.length);
+        if (whole) _setImplantChoice(null);
+    });
 
     // Single source of truth for CBCT mode. ON: tick checkbox + set modality
     // to CBCT. OFF: untick checkbox AND clear any CBCT/dental modality/region
@@ -3963,6 +4013,19 @@ document.addEventListener('DOMContentLoaded', function() {
         // After finalization: only Opus for explicit re-generation (finalize/redo/rewrite)
         // Before finalization: Opus for any report-generation or review action
         var _useOpus = _isRegenMode || _isReportGen || (_isReviewAction && !state.hasReceivedFinalizedReport);
+        // CBCT: the trainee must say whether this is an implant planning report
+        // before any report is written or reviewed.
+        if (ctx.isCbct && _useOpus && state.implantPlanning === null) {
+            var _ipBar = document.getElementById('implantChoiceBar');
+            if (_ipBar) {
+                _ipBar.classList.remove('d-none');
+                _ipBar.classList.add('implant-choice-pending');
+                _ipBar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (_isRegenMode) { state._regenerateMode = true; }
+            showToast('Choose whether this is an implant planning report (above the draft), then try again.', 'warning', 5000);
+            return;
+        }
         // In regen mode, prefix the question so the prompt treats it as a rewrite request
         var _effectiveQuestion = _isRegenMode
             ? 'Rewrite and finalize the full report with the following changes: ' + question
@@ -3981,6 +4044,7 @@ document.addEventListener('DOMContentLoaded', function() {
             use_opus: _useOpus,
             is_cbct: ctx.isCbct,
         };
+        if (ctx.isCbct) assistPayload.implant_planning = (state.implantPlanning === true);
         // Include external context if user arrived from another tool
         if (state.externalContext) {
             assistPayload.external_context = state.externalContext;
@@ -4118,6 +4182,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // RadInsight Peer Review data (if present)
             state.latestPeerReview = data.peer_review || null;
+
+            // CBCT: "implant planning" was chosen but the draft is not one -> framework not applied
+            var _ipNotice = document.getElementById('implantNotice');
+            if (_ipNotice) {
+                if (ctx.isCbct && data.implant_notice) {
+                    _ipNotice.innerHTML = '<i class="fas fa-info-circle me-1"></i><strong>Implant framework not applied.</strong> ' +
+                        String(data.implant_notice).replace(/</g, '&lt;');
+                    _ipNotice.classList.remove('d-none');
+                    showToast('Not an implant planning case: implant framework not applied.', 'warning', 6000);
+                } else {
+                    _ipNotice.classList.add('d-none');
+                }
+            }
 
             // CBCT: independent Gemini second read of the finalised report, in the
             // background so the report is never delayed.
@@ -7097,6 +7174,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Restore CBCT module state (explicit flag or auto-detected from modality/region)
             var _rCbct = document.getElementById('inputCbctMode');
             if (_rCbct) _rCbct.checked = !!savedData.isCbct || _isCbctActive(savedData.modality || '', savedData.bodySection || '');
+            if (window._setImplantChoice) _setImplantChoice(null);   // restored session: ask again
             _updateCbctBadge();
             _clearAutosave();
             updateActionButtonState();
@@ -8566,6 +8644,21 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 <style>
+/* CBCT implant planning choice (above the draft box) */
+.implant-choice-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+    padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; border-radius: 8px;
+    border: 2px solid var(--brand-neutral); background: color-mix(in srgb, var(--brand-neutral) 6%, transparent);
+    font-size: 0.85rem;
+}
+.implant-choice-hint { font-size: 0.75rem; color: var(--brand-neutral); }
+.implant-choice-pending { border-color: var(--brand-primary); animation: implantChoiceBlink 1.1s ease-in-out infinite; }
+.implant-choice-pending .implant-choice-hint { color: var(--brand-primary); font-weight: 600; }
+@keyframes implantChoiceBlink {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; background: color-mix(in srgb, var(--brand-primary) 4%, transparent); }
+    50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-primary) 35%, transparent); background: color-mix(in srgb, var(--brand-primary) 12%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .implant-choice-pending { animation: none; } }
 #upgradeModal.show { opacity:1; }
 #upgradeModal.show > div { transform:translateY(0); }
 #upgradeModal:not(.show) { opacity:0; }

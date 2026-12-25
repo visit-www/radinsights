@@ -114,6 +114,13 @@ CASES = {
         "LR5-LR7 region imaged. LR6 root filled. Well defined radiopaque area at the LR6 mesial root "
         "apex consistent with a periapical granuloma, 4 mm.",
         ['radiolucen'], False),
+    # existing implant with complications, trainee wrongly answered "implant planning: Yes"
+    'existing_implant_yes': (
+        "Clinical details: LL6 implant placed 2 years ago, now painful and mobile?\n\n"
+        "LL5-LL7 region imaged. LL6 implant in situ with a circumferential peri-implant "
+        "radiolucency and crestal bone loss to the mid third of the fixture. ID canal lies 2 mm "
+        "below the implant apex, cortex intact.",
+        [], False),
     # 'healed socket' in an endo case must not pull in implant talk
     'endo_socket_no_implant': (
         "Clinical details: UL6 pain after RCT, missed MB2?\n\n"
@@ -140,14 +147,20 @@ WRITER_MODEL = os.environ.get('CBCT_WRITER_MODEL', 'claude-opus-4-6')
 CONSENSUS = os.environ.get('CBCT_CONSENSUS') == '1'   # Gemini audit + Sonnet repair after the writer
 
 
+# The trainee's answer to "Is this an implant planning report?" per case (default No).
+IMPLANT_ANSWER = {'implant_control': True, 'existing_implant_yes': True}
+
+
 def _run_case(name, draft):
     import time
     t0 = time.time()
     for attempt in range(3):   # transient connection drops under parallel load
         try:
+            # Production path: the button always sends the trainee's answer.
             r = asr.unified_ai_assist(
                 draft, 'Finalize this report', modality='CBCT', body_section='Dental / Maxillofacial',
-                model_override=WRITER_MODEL, is_cbct=True)
+                model_override=WRITER_MODEL, is_cbct=True,
+                implant_planning=IMPLANT_ANSWER.get(name, False))
             break
         except asr.SmartReporterError as e:
             if 'connection' not in str(e).lower() or attempt == 2:
@@ -316,3 +329,22 @@ def test_implant_disclaimers_only_in_implant_case(results):
                 assert m.group(1) == '[', 'implant disclaimer is plain text, not an accept/remove placeholder'
         else:
             assert not has, f'implant disclaimer in non-implant case {name}'
+
+
+def test_wrong_implant_yes_is_refused_with_notice(results):
+    r = results['existing_implant_yes']
+    assert r.get('implant_notice'), 'no notice although the draft is not implant planning'
+    rt = r.get('report_text') or ''
+    assert not re.search(r'some estimated? bone measurements|surgeon planning implant placement', rt, re.I)
+    assert not re.search(r'\[[^\]]*(?:height|width|ridge|interarch)[^\]]*\]', rt, re.I), \
+        'implant completion blanks written although the framework was not applied'
+    assert 'peri-implant' in rt.lower(), 'the existing implant finding was lost'
+
+
+def test_implant_yes_on_planning_case_has_no_notice(results):
+    assert not results['implant_control'].get('implant_notice')
+
+
+def test_implant_headings_renamed(results):
+    rt = results['implant_control'].get('report_text') or ''
+    assert not re.search(r'^\s*(?:Anatomy|Neighbouring teeth)\s*:', rt, re.I | re.M), 'old implant heading'

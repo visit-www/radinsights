@@ -623,7 +623,7 @@ def _site_blocks(text):
     if cur:
         blocks.append(cur)
     # Single-site report: every paragraph describes that site (reports split the
-    # site into headed paragraphs — 'Neighbouring teeth:', 'Comment:' — that never
+    # site into headed paragraphs — 'Adjacent teeth:', 'Comment:' — that never
     # repeat the site tooth), so the whole report is the site's block.
     keys = {s.key() for b in blocks for s in b['sites']}
     if len(keys) == 1:
@@ -1050,9 +1050,10 @@ def check_implant_arithmetic(text):
     return issues
 
 
-def check_implant(text, clinical_question=''):
-    """All implant-planning checks; [] unless this is an implant case."""
-    if not is_implant_context(text, clinical_question):
+def check_implant(text, clinical_question='', implant=None):
+    """All implant-planning checks; [] unless this is an implant case.
+    implant=True/False is the trainee's checked answer; None = read the text."""
+    if implant is False or (implant is None and not is_implant_context(text, clinical_question)):
         return []
     return check_site_facing(text) + check_implant_plausibility(text) + check_implant_arithmetic(text)
 
@@ -1183,7 +1184,7 @@ def check_invented_negatives(report, draft):
     return issues
 
 
-def validate_text(text, clinical_question='', is_output=False):
+def validate_text(text, clinical_question='', is_output=False, implant=None):
     issues = []
     issues += check_directions(text)
     issues += check_structure_jaw(text)
@@ -1193,7 +1194,7 @@ def validate_text(text, clinical_question='', is_output=False):
     if clinical_question:
         issues += check_question_laterality(clinical_question, text)
     dir_spans = {i['span'] for i in issues if i['class'] == 'direction'}
-    issues += [i for i in check_implant(text, clinical_question)
+    issues += [i for i in check_implant(text, clinical_question, implant)
                if not (i['class'] == 'direction' and i['span'] in dir_spans)]
     issues += check_decimal_notation(text)   # every CBCT report, not only implant cases
     return issues
@@ -1499,7 +1500,13 @@ _IMPLANT_DISCLAIMER_RES = [
 ]
 
 
-def enforce_implant_disclaimers(parsed, clinical_question='', draft=''):
+_IMPLANT_TEETH_HEADING = re.compile(r'(^[ \t]*)(?:Neighbouring|Neighboring|Adjacent)\s+teeth\s*:', re.IGNORECASE | re.MULTILINE)
+_IMPLANT_ANATOMY_HEADING = re.compile(
+    r'(^[ \t]*)(?:(?:Relevant|Adjacent|Local|Regional)\s+)?(?:Anatomy|Anatomical\s+structures)\s*:',
+    re.IGNORECASE | re.MULTILINE)
+
+
+def enforce_implant_disclaimers(parsed, clinical_question='', draft='', implant=None):
     """The two implant-planning disclaimers belong ONLY to implant planning
     (or a ridge / graft referral), and there as accept/remove placeholders.
     Elsewhere they are removed (with their chips); in an implant case a plain
@@ -1509,11 +1516,15 @@ def enforce_implant_disclaimers(parsed, clinical_question='', draft=''):
         return
     try:
         from cbct_frameworks import implant_framework_applies
-        applies = implant_framework_applies(clinical_question, draft)
+        applies = implant_framework_applies(clinical_question, draft, implant)
     except Exception:  # pure-module fallback: never block the report
         return
     fill_ins = list(parsed.get('fill_ins') or [])
     head, body = split_referral(report)
+    if applies:
+        # House headings for the implant block (user decision, Dec 2026).
+        body = _IMPLANT_TEETH_HEADING.sub(r'\1Adjacent teeth:', body)
+        body = _IMPLANT_ANATOMY_HEADING.sub(r'\1Adjacent anatomical structures:', body)
     for rx in _IMPLANT_DISCLAIMER_RES:
         for m in list(rx.finditer(body)):
             span = m.group(0)
@@ -1537,7 +1548,7 @@ def enforce_implant_disclaimers(parsed, clinical_question='', draft=''):
     parsed['fill_ins'] = fill_ins
 
 
-def apply_validation(parsed, draft='', clinical_question=''):
+def apply_validation(parsed, draft='', clinical_question='', implant=None):
     """Run the deterministic net over the draft and the AI output; mutate parsed.
 
     Adds visible soft warnings, turns surviving impossible phrases into options
@@ -1548,7 +1559,7 @@ def apply_validation(parsed, draft='', clinical_question=''):
     Returns the list of issues.
     """
     strip_framework_meta(parsed, draft=draft)
-    enforce_implant_disclaimers(parsed, clinical_question, draft)
+    enforce_implant_disclaimers(parsed, clinical_question, draft, implant)
     full_report = parsed.get('report_text') or ''
     report_head, report = split_referral(full_report)
     report_head, report = _courtesy_below_referral(report_head, report)
@@ -1572,8 +1583,8 @@ def apply_validation(parsed, draft='', clinical_question=''):
 
     report = blank_placeholder_numbers(report, fill_ins)
     clean_option_blanks(fill_ins)
-    out_issues = validate_text(report, clinical_question, is_output=True) if report else []
-    draft_issues = validate_text(draft, clinical_question) if draft else []
+    out_issues = validate_text(report, clinical_question, is_output=True, implant=implant) if report else []
+    draft_issues = validate_text(draft, clinical_question, implant=implant) if draft else []
     out_spans = {(i['class'], i['span']) for i in out_issues}
 
     for iss in out_issues:

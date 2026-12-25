@@ -150,7 +150,7 @@ IMPLANT = (
     "cancellous bone: dense / moderately dense / sparse trabecular pattern (Lekholm & Zarb type "
     "only if the trainee used it; reference table). Never HU. Cortical thickness in mm only if "
     "the trainee measured it.\n"
-    "  6. 'Anatomy:' only the structures of THIS jaw region. Posterior mandible: ID canal course "
+    "  6. 'Adjacent anatomical structures:' only the structures of THIS jaw region. Posterior mandible: ID canal course "
     "and cortication; mental foramen relation to the site — mesial to the site / within the "
     "site / distal to the site, with its distance from the nearest site boundary as a number "
     "when it is within or within a few mm of the site; anterior loop — present / not "
@@ -159,7 +159,7 @@ IMPLANT = (
     "floor contour, septa (present / not identified), antral mucosa (normal / thickened), the "
     "posterior superior alveolar artery canal in the lateral wall (identified / not identified). "
     "Anterior maxilla: nasopalatine (incisive) canal relation to the site and labial plate.\n"
-    "  7. 'Neighbouring teeth:' one CHOICE chip per neighbour (not a number blank), written for "
+    "  7. 'Adjacent teeth:' one CHOICE chip per neighbour (not a number blank), written for "
     "its surface FACING the site "
     "— no periapical lesion and crestal bone level preserved / periodontal bone loss on the "
     "facing surface / periapical radiolucency; a tilt or root proximity is stated here. Depth "
@@ -309,26 +309,85 @@ def implant_planning_mode(clinical_question='', draft=''):
     return bool(_EDENTULOUS_SITE_RE.search(text) and _PLANNING_MEASURE_RE.search(text))
 
 
-def implant_framework_applies(clinical_question='', draft=''):
-    """The IMPLANT block (and its disclaimers) belongs to this case: implant
-    planning mode, or a referral that itself asks about the ridge / graft /
-    bone. 'socket' or 'ridge' in a draft about another question does not count."""
+# The trainee's own answer to "Is this an implant planning report?" (button
+# above the draft) decides the implant framework. Text is only used to check a
+# "Yes" against the draft, and for old callers that send no answer (None).
+# Planning words, strict: enough even next to an existing implant (e.g. a
+# replacement). 'implant site' / 'for implant' are NOT here: they also appear in
+# complication wording ("infection at the LL6 implant site").
+_STRICT_PLANNING_RE = re.compile(
+    r'\b(?:implant[- ]planning|planning\s+(?:for\s+)?(?:an?\s+)?implants?|pre-?\s?implant|'
+    r'(?:proposed|planned|future|potential|replacement|new|further|additional)\s+implants?|'
+    r'implant\s+(?:placement|work-?up|candidate)|graft\w*|augment\w*|sinus\s+lift)\b', re.IGNORECASE)
+# Softer planning evidence: counts only when no existing implant is described.
+_SOFT_PLANNING_RE = re.compile(
+    r'\b(?:implants?\s+(?:site|space|assessment|position)|for\s+(?:an?\s+)?implants?|'
+    r'ridge\s+(?:assessment|preservation|width|height|form)|edentulous|edentulism|'
+    r'bone\s+(?:height|width|available|volume)|available\s+bone|bucco-?(?:lingual|palatal)\s+width|'
+    r'mesio-?distal\s+(?:space|gap|width)|interarch)\b', re.IGNORECASE)
+# A named site. Not "<tooth> region" (every draft opens with "LL5-LL7 region
+# imaged") and not "<tooth> is absent" (routine: wisdom teeth, orthodontic
+# extractions); an absent tooth counts only with ridge/bone wording above.
+_PLANNING_SITE_RE = re.compile(
+    r'\b(?:UR|UL|LR|LL)\s?[1-8]\s+(?:site|space|gap|ridge)\b', re.IGNORECASE)
+_EXISTING_IMPLANT_RE = re.compile(
+    r'\b(?:implants?\s+(?:in\s+situ|present|fixture|crown|abutment|retained|placed|fractured?|'
+    r'fail\w*|loose|mobile|threads?)|existing\s+implants?|peri-?implant\w*|osseointegrat\w*|'
+    r'(?:previous|prior|placed|failed|failing|fractured|loose|mobile|existing)\s+(?:dental\s+)?implants?|'
+    r'implant\s+(?:failure|fracture|mobility|loss|complication\w*|infection)|'
+    r'(?:UR|UL|LR|LL)\s?[1-8]\s+implant\b(?!\s+(?:site|space|planning|placement|position|assessment))|'
+    r'fixture|abutment)\b', re.IGNORECASE)
+
+
+def implant_planning_check(clinical_question='', draft=''):
+    """When the trainee chose 'implant planning', does the draft describe a site
+    planned for an implant? Returns (ok, notice). ok=False -> the implant
+    framework is NOT applied and notice says why, for the trainee.
+    Next to an existing implant only an explicit planning phrase counts."""
+    text = (clinical_question or '') + '\n' + (draft or '')
+    if _STRICT_PLANNING_RE.search(text):
+        return True, ''
+    existing = bool(_EXISTING_IMPLANT_RE.search(text))
+    if not existing and (_SOFT_PLANNING_RE.search(text) or _PLANNING_SITE_RE.search(text)):
+        return True, ''
+    if existing:
+        return False, ("You selected implant planning, but this draft describes an existing implant "
+                       "(and its findings or complications), not a site planned for one. The "
+                       "implant planning framework was NOT applied; the report was reviewed with "
+                       "the checks that fit the case.")
+    return False, ("You selected implant planning, but this draft does not describe a site planned "
+                   "for an implant (no edentulous or absent-tooth site, ridge or bone "
+                   "measurements). The implant planning framework was NOT applied.")
+
+
+def implant_framework_applies(clinical_question='', draft='', implant=None):
+    """The IMPLANT block (and its disclaimers) belongs to this case. implant=
+    True/False is the trainee's (checked) answer and decides; None (no answer
+    sent) falls back to the text: implant planning mode, or a referral that
+    itself asks about the ridge / graft / bone."""
+    if implant is not None:
+        return bool(implant)
     if 'implant' not in select_frameworks(clinical_question, draft):
         return False
     return implant_planning_mode(clinical_question, draft) or \
         bool(_TRIGGER_RE['implant'].search(clinical_question or ''))
 
 
-def framework_section(clinical_question='', draft=''):
-    """Text block for the user prompt: the frameworks that apply to this case, or a note."""
+def framework_section(clinical_question='', draft='', implant=None):
+    """Text block for the user prompt: the frameworks that apply to this case, or a note.
+    implant=True/False (the trainee's checked answer) forces the IMPLANT block in or out."""
     keys = select_frameworks(clinical_question, draft)
-    implant_mode = implant_planning_mode(clinical_question, draft)
+    if implant is True and 'implant' not in keys:
+        keys = [k for k in _PRIORITY if k in set(keys) | {'implant'}][:MAX_FRAMEWORKS]
+        if 'implant' not in keys:
+            keys = (['implant'] + keys)[:MAX_FRAMEWORKS]
+    implant_mode = implant_planning_mode(clinical_question, draft) if implant is None else bool(implant)
     # 'socket', 'ridge', 'healed' etc. in a draft about another question (endo,
     # third molar) pull in 'implant' without implant planning. Sending the
     # IMPLANT block then made the model announce that it "does not apply".
     # Keep it only in implant mode or when the referral itself asks about the
     # ridge / graft / bone (e.g. "ridge augmentation assessment").
-    if 'implant' in keys and not implant_framework_applies(clinical_question, draft):
+    if 'implant' in keys and not implant_framework_applies(clinical_question, draft, implant):
         keys = [k for k in keys if k != 'implant']
     if not keys:
         return ("CASE-TYPE FRAMEWORK FOR THIS CASE: none; apply the general rules only and "

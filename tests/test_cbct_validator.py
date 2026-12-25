@@ -530,3 +530,23 @@ def test_canal_label_in_placeholder_is_not_a_measurement():
           "The root filling in the MB1 canal appears to approximate the apex]")
     assert not v.check_measurements(rt, is_output=True)
     assert v.check_measurements("[The root filling ends 2 mm short of the apex]", is_output=True)
+
+
+def test_implant_choice_no_switches_off_implant_checks_and_disclaimers():
+    text = "LL6 implant in situ. Bone height 45 mm to the ID canal."
+    assert v.check_implant(text, 'LL6 implant mobile?', implant=False) == []
+    p = {'report_text': "LL6 implant.\n[" + _EST + "]",
+         'fill_ins': [{'placeholder': '[' + _EST + ']', 'type': 'options', 'options': [_EST]}]}
+    v.enforce_implant_disclaimers(p, 'Implant planning LL6', 'LL6 absent', implant=False)
+    assert 'estimate bone' not in p['report_text'] and p['fill_ins'] == []
+
+
+def test_implant_headings_normalised_only_in_implant_case():
+    rt = "LR6 site.\nAnatomy: ID canal well corticated.\nNeighbouring teeth: LR5 and LR7 healthy."
+    p = {'report_text': rt, 'fill_ins': []}
+    v.enforce_implant_disclaimers(p, 'Implant planning LR6', 'LR6 absent', implant=True)
+    assert 'Adjacent anatomical structures: ID canal' in p['report_text']
+    assert 'Adjacent teeth: LR5 and LR7' in p['report_text']
+    q = {'report_text': rt, 'fill_ins': []}
+    v.enforce_implant_disclaimers(q, 'LR8 removal', 'LR8 mesioangular', implant=False)
+    assert q['report_text'] == rt

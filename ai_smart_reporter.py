@@ -2313,7 +2313,7 @@ def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
 def unified_ai_assist(report_text, question, clinical_question='', modality='',
                       body_section='', external_context=None, resources=None,
                       has_finalized_report=False, previous_insights=None,
-                      model_override=None, is_cbct=False):
+                      model_override=None, is_cbct=False, implant_planning=None):
     """
     Unified AI assistant: corrections + direct answer + clinical insights.
     Single API call returns all three layers.
@@ -2416,12 +2416,28 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
         if detected_cq:
             clinical_question = detected_cq
 
+    # Implant planning is the trainee's choice (button above the draft), not a
+    # guess from the text. A "Yes" is checked against the draft: an existing
+    # implant with complications, or no planned site, gets the framework NOT
+    # applied and a clear notice. None = old caller, text-based behaviour.
+    _implant = None
+    _implant_notice = ''
+    if effective_cbct and implant_planning is not None:
+        _implant = bool(implant_planning)
+        if _implant:
+            try:
+                from cbct_frameworks import implant_planning_check
+                _ok, _implant_notice = implant_planning_check(clinical_question, report_text)
+                _implant = _ok
+            except Exception as exc:
+                logger.warning("Implant planning check failed: %s", exc)
+
     # Case-type frameworks: only those relevant to this referral are sent (CBCT only).
     _framework_section = ''
     if effective_cbct:
         try:
             from cbct_frameworks import framework_section
-            _framework_section = framework_section(clinical_question, report_text)
+            _framework_section = framework_section(clinical_question, report_text, implant=_implant)
         except Exception as exc:
             logger.warning("CBCT framework selection failed: %s", exc)
 
@@ -2549,12 +2565,15 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
 
     if effective_cbct:
         parsed['detected_clinical_question'] = detected_cq
+        parsed['implant_notice'] = _implant_notice
+        parsed['implant_applied'] = _implant
         # Deterministic error-detection net (direction, anatomy/jaw, identity,
         # laterality vs question, classification tables, measurement form,
         # orphan placeholders). Runs on the draft AND the output. Never blocks.
         try:
             from cbct_validator import apply_validation
-            apply_validation(parsed, draft=report_text, clinical_question=clinical_question)
+            apply_validation(parsed, draft=report_text, clinical_question=clinical_question,
+                             implant=_implant)
         except Exception as exc:
             logger.warning("CBCT validator failed (non-blocking): %s", exc)
         if parsed.get('response_type') == 'full_report':

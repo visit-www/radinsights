@@ -1,6 +1,7 @@
 """Tests for per-case framework selection (cbct_frameworks).
 Run: python3 -m pytest tests/test_cbct_frameworks.py --noconftest -q
 """
+import pytest
 from cbct_frameworks import select_frameworks, framework_section, FRAMEWORKS
 
 
@@ -117,3 +118,40 @@ def test_implant_block_not_sent_for_non_implant_case():
 def test_implant_block_kept_when_referral_asks_about_ridge():
     assert 'IMPLANT PLANNING' in framework_section('Ridge augmentation assessment UL6 site', '')
     assert 'COMPLETION MODE' in framework_section('Implant planning UL6 please', 'UL6 absent')
+
+
+# ---- implant planning is the trainee's choice (button), checked against the draft ----
+from cbct_frameworks import implant_planning_check, implant_framework_applies  # noqa: E402
+
+_EXISTING = ("LL6 implant in situ with peri-implant radiolucency and loss of crestal bone. "
+             "Bone height to ID canal 4 mm.")
+
+
+def test_yes_on_existing_implant_complication_is_refused_with_notice():
+    ok, notice = implant_planning_check('LL6 implant painful, mobile?', _EXISTING)
+    assert not ok and 'existing implant' in notice and 'NOT applied' in notice
+
+
+def test_yes_on_non_planning_draft_is_refused_with_notice():
+    ok, notice = implant_planning_check('UL6 pain after RCT', 'UL6 root filled. MB2 unfilled.')
+    assert not ok and 'NOT applied' in notice
+
+
+@pytest.mark.parametrize('cq,draft', [
+    ('Implant planning LR6 please', 'LR6 absent. Healed ridge.'),
+    ('Failed implant LR6, plan replacement implant?', 'LR6 implant fractured. Bone height 9 mm.'),
+    ('', 'LR5 and LR6 are absent. Bone height 11 mm, width 6 mm.'),
+])
+def test_yes_on_planning_draft_is_accepted(cq, draft):
+    assert implant_planning_check(cq, draft) == (True, '')
+
+
+def test_choice_forces_framework_in_or_out():
+    # "No" wins even when the text says implant planning
+    assert 'IMPLANT' not in framework_section('Implant planning LR6', 'LR6 absent', implant=False)
+    assert not implant_framework_applies('Implant planning LR6', 'LR6 absent', implant=False)
+    # "Yes" (checked) switches completion mode on even without the word 'implant'
+    s = framework_section('', 'LR6 site. Bone height 10 mm.', implant=True)
+    assert 'COMPLETION MODE' in s
+    # an existing-implant complication case never gets the block when the answer is No
+    assert 'IMPLANT PLANNING' not in framework_section('LL6 implant mobile?', _EXISTING, implant=False)

@@ -3097,6 +3097,9 @@ def smart_reporter_ai_assist():
     has_finalized_report = bool(data.get('has_finalized_report', False))
     use_opus = bool(data.get('use_opus', False))  # Opus for Review & Finalize
     is_cbct = bool(data.get('is_cbct', False))  # CBCT dentoalveolar module toggle
+    # CBCT: the trainee's answer to "Implant planning report?" (true/false); absent = old client
+    _ip = data.get('implant_planning')
+    implant_planning = _ip if isinstance(_ip, bool) else None
     previous_review_insights = data.get('previous_review_insights')  # Opus/V2 insights for hybrid
 
     try:
@@ -3115,6 +3118,7 @@ def smart_reporter_ai_assist():
             previous_insights=previous_review_insights,
             model_override=model_override,
             is_cbct=is_cbct,
+            implant_planning=implant_planning,
         )
     except Exception as exc:
         logger.error(f"Smart Reporter AI assist failed: {exc}")
@@ -3197,6 +3201,7 @@ def smart_reporter_ai_assist():
         'model_used': result.get('model', ''),
         'peer_review': peer_review_data,
         'detected_clinical_question': result.get('detected_clinical_question', ''),
+        'implant_notice': result.get('implant_notice', ''),
         'validator_issues': result.get('validator_issues', []),
     }
 
