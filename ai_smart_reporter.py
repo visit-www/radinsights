@@ -2313,7 +2313,8 @@ def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
 def unified_ai_assist(report_text, question, clinical_question='', modality='',
                       body_section='', external_context=None, resources=None,
                       has_finalized_report=False, previous_insights=None,
-                      model_override=None, is_cbct=False, implant_planning=None):
+                      model_override=None, is_cbct=False, implant_planning=None,
+                      report_mode=None):
     """
     Unified AI assistant: corrections + direct answer + clinical insights.
     Single API call returns all three layers.
@@ -2441,11 +2442,16 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
         except Exception as exc:
             logger.warning("CBCT framework selection failed: %s", exc)
 
-    # Select prompts: CBCT module takes precedence; else V3 for Opus, V1 otherwise
+    # Report-writing mode (Review / Finalize / Regenerate) is chosen by the
+    # caller, not by which model runs it. None = legacy: an Opus override.
+    if report_mode is None:
+        report_mode = bool(model_override and 'opus' in model_override)
+
+    # Select prompts: CBCT module takes precedence; else V3 for report mode, V1 otherwise
     if effective_cbct:
         selected_system_prompt = CBCT_ASSIST_SYSTEM_PROMPT
         prompt_template = CBCT_ASSIST_PROMPT
-    elif model_override and 'opus' in model_override:
+    elif report_mode:
         selected_system_prompt = UNIFIED_ASSIST_V3_SYSTEM_PROMPT
         prompt_template = UNIFIED_ASSIST_V3_PROMPT
     else:
@@ -2469,7 +2475,7 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
 
     # Opus (finalize/review): lower temperature for consistent, reproducible output
     # Sonnet (advisory/follow-up): slightly higher for natural knowledge responses
-    _temperature = 0.1 if (model_override and 'opus' in model_override) else 0.3
+    _temperature = 0.1 if report_mode else 0.3
 
     # Dynamic output budget: finalize/redo echo the FULL corrected report plus
     # structured insights/corrections, so a fixed cap truncates long reports
@@ -2529,8 +2535,8 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
     parsed['token_count'] = tokens
     parsed['input_tokens'] = _input_tokens
     parsed['output_tokens'] = tokens
-    if model_override and 'opus' in model_override:
-        parsed['version'] = 'opus'
+    if report_mode:
+        parsed['version'] = 'opus'   # = report-mode schema (V3); name kept for the frontend
         # Ensure cognitive_traps field exists (V3 schema includes it)
         raw_insights = parsed.get('insights', {})
         if isinstance(raw_insights, dict):

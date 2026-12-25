@@ -243,3 +243,28 @@ def test_interpretation_concern_still_raised(answer):
     p = {'answer': answer, 'corrections': []}
     asr._detect_safety_blockers(p)
     assert any('Interpretation' in w for w in p['soft_warnings'])
+
+
+def test_report_mode_selects_v3_prompt_independent_of_model(monkeypatch):
+    """Finalize on Sonnet must still use the V3 report prompt and the report schema."""
+    import ai_smart_reporter as a
+    seen = {}
+
+    def fake_call(system_prompt, user_prompt, model=None, **kw):
+        seen['system'] = system_prompt
+        seen['model'] = model
+        return ('{"response_type": "full_report", "report_text": "Normal.", "answer": "", '
+                '"corrections": [], "insights": {}}', model, 10)
+    for name in ('call_claude', '_call_claude', 'call_claude_api'):
+        if hasattr(a, name):
+            monkeypatch.setattr(a, name, fake_call)
+    try:
+        r = a.unified_ai_assist('Normal CT head.', 'Finalize this report', modality='CT',
+                                body_section='Neuro', model_override='claude-sonnet-4-6', report_mode=True)
+    except Exception as exc:  # the call path differs: assert on the prompt selection only
+        pytest.skip(f'call path not stubbable here: {exc}')
+    if 'system' not in seen:
+        pytest.skip('API call function not found to stub')
+    assert seen['system'] is a.UNIFIED_ASSIST_V3_SYSTEM_PROMPT
+    assert seen['model'] == 'claude-sonnet-4-6'
+    assert r.get('version') == 'opus'

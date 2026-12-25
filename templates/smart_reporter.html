@@ -3433,7 +3433,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var _modelUsed = data.model_used || '';
             var _modelBadge = document.getElementById('modelUsedBadge');
             if (_modelBadge) {
-                var isOpus = _modelUsed.indexOf('opus') >= 0;
+                var isOpus = !!data.report_mode || _modelUsed.indexOf('opus') >= 0;
                 _modelBadge.textContent = isOpus ? 'Pro' : 'Standard';
                 _modelBadge.className = 'badge ms-2 ' + (isOpus ? 'bg-success' : 'bg-secondary');
                 _modelBadge.classList.remove('d-none');
@@ -4165,7 +4165,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Block Sonnet full_report after finalization (prevent unwanted PACS replacement)
             var _modelUsed = data.model_used || '';
-            if (_modelUsed.indexOf('opus') < 0 && data.response_type === 'full_report' && state.hasReceivedFinalizedReport) {
+            // report_mode = Review/Finalize/Regenerate (runs on Sonnet since Dec 2026)
+            var _isReportMode = !!data.report_mode || _modelUsed.indexOf('opus') >= 0;
+            if (!_isReportMode && data.response_type === 'full_report' && state.hasReceivedFinalizedReport) {
                 data.response_type = 'advisory';
                 state.aiAssistResponseType = 'advisory';
                 data.report_text = '';
@@ -4265,7 +4267,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var _modelUsed = data.model_used || '';
             var _modelBadge = document.getElementById('modelUsedBadge');
             if (_modelBadge) {
-                var isOpus = _modelUsed.indexOf('opus') >= 0;
+                var isOpus = !!data.report_mode || _modelUsed.indexOf('opus') >= 0;
                 _modelBadge.textContent = isOpus ? 'Pro' : 'Standard';
                 _modelBadge.className = 'badge ms-2 ' + (isOpus ? 'bg-success' : 'bg-secondary');
                 _modelBadge.classList.remove('d-none');

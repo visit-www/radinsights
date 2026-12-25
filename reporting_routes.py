@@ -3070,6 +3070,10 @@ def _capture_ugi_silently(insights, modality, body_section, clinical_question, e
         logger.warning(f"UGI silent capture failed (non-blocking): {exc}")
 
 
+# Model for Smart Reporter report mode (Review / Finalize / Regenerate).
+REPORT_MODEL = 'claude-sonnet-4-6'
+
+
 @reporting_bp.route('/api/smart-reporter/ai-assist', methods=['POST'])
 @login_required
 def smart_reporter_ai_assist():
@@ -3106,7 +3110,9 @@ def smart_reporter_ai_assist():
         from ai_smart_reporter import unified_ai_assist, SmartReporterError
         # Opus mode: use unified_ai_assist with Opus model override
         # Hybrid mode: V1 Sonnet with previous Opus insights injected
-        model_override = 'claude-opus-4-6' if use_opus else None
+        # Report mode (Review / Finalize / Regenerate) runs on Sonnet for cost
+        # (Dec 2026); set REPORT_MODEL back to 'claude-opus-4-6' to revert.
+        model_override = REPORT_MODEL if use_opus else None
         result = unified_ai_assist(
             report_text=report_text,
             question=question,
@@ -3117,6 +3123,7 @@ def smart_reporter_ai_assist():
             has_finalized_report=has_finalized_report,
             previous_insights=previous_review_insights,
             model_override=model_override,
+            report_mode=use_opus,
             is_cbct=is_cbct,
             implant_planning=implant_planning,
         )
@@ -3199,6 +3206,7 @@ def smart_reporter_ai_assist():
         'hard_blockers': result.get('hard_blockers', []),
         'soft_warnings': result.get('soft_warnings', []),
         'model_used': result.get('model', ''),
+        'report_mode': bool(use_opus),
         'peer_review': peer_review_data,
         'detected_clinical_question': result.get('detected_clinical_question', ''),
         'implant_notice': result.get('implant_notice', ''),

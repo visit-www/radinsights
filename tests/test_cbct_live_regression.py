@@ -143,7 +143,7 @@ CASES['lr8_endo_perio'] = (
     ['buccal'], True)
 
 
-WRITER_MODEL = os.environ.get('CBCT_WRITER_MODEL', 'claude-opus-4-6')
+WRITER_MODEL = os.environ.get('CBCT_WRITER_MODEL', 'claude-sonnet-4-6')
 CONSENSUS = os.environ.get('CBCT_CONSENSUS') == '1'   # Gemini audit + Sonnet repair after the writer
 
 
@@ -159,7 +159,7 @@ def _run_case(name, draft):
             # Production path: the button always sends the trainee's answer.
             r = asr.unified_ai_assist(
                 draft, 'Finalize this report', modality='CBCT', body_section='Dental / Maxillofacial',
-                model_override=WRITER_MODEL, is_cbct=True,
+                model_override=WRITER_MODEL, report_mode=True, is_cbct=True,
                 implant_planning=IMPLANT_ANSWER.get(name, False))
             break
         except asr.SmartReporterError as e:
