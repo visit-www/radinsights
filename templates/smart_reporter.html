@@ -672,7 +672,7 @@
                                 </div>
                                 <!-- CBCT only: the trainee decides whether the implant planning framework runs -->
                                 <div id="implantChoiceBar" class="implant-choice-bar implant-choice-pending d-none" role="group" aria-label="Implant planning report?">
-                                    <span class="implant-choice-label"><i class="fas fa-tooth me-1"></i><strong>Is this an implant planning report?</strong></span>
+                                    <span class="implant-choice-label"><span id="implantChoiceIcon" class="implant-choice-icon me-1"><i class="fas fa-tooth"></i></span><strong>Is this an implant planning report?</strong></span>
                                     <button type="button" id="btnImplantYes" class="btn btn-sm btn-outline-secondary" onclick="_setImplantChoice(true)">Yes, implant planning</button>
                                     <button type="button" id="btnImplantNo" class="btn btn-sm btn-outline-secondary" onclick="_setImplantChoice(false)">No</button>
                                     <span id="implantChoiceHint" class="implant-choice-hint">Choose before Review &amp; finalize</span>
@@ -1476,8 +1476,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // CBCT implant planning choice: the ONLY switch for the implant framework.
     // Blinks until answered; reset when the draft is cleared (new patient).
+    // Inline SVG: Font Awesome (free) has no dental-implant icon. currentColor.
+    var _IMPLANT_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-0.125em;">' +
+        '<path d="M7 1.5h10a2 2 0 0 1 2 2V5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 5V3.5a2 2 0 0 1 2-2z"/>' +
+        '<rect x="10" y="8" width="4" height="2" rx="0.5"/>' +
+        '<path d="M8.4 10.6h7.2l-.7 9.6a2 2 0 0 1-1 1.6L12 22.8l-1.9-1a2 2 0 0 1-1-1.6z"/>' +
+        '<path d="M8.2 13h7.6M8.4 15.6h7.2M8.6 18.2h6.8" style="stroke: var(--bs-body-bg, white); stroke-width: 1.1;"/></svg>';
     window._setImplantChoice = function(val) {
         state.implantPlanning = (val === null || val === undefined) ? null : !!val;
+        var icon = document.getElementById('implantChoiceIcon');
+        if (icon) {
+            icon.innerHTML = state.implantPlanning === true ? _IMPLANT_SVG : '<i class="fas fa-tooth"></i>';
+            icon.title = state.implantPlanning === true ? 'Implant planning report' : '';
+        }
         var bar = document.getElementById('implantChoiceBar');
         var yes = document.getElementById('btnImplantYes');
         var no = document.getElementById('btnImplantNo');
