@@ -461,7 +461,9 @@ def _digit_measure_placeholders(text):
     out = []
     for m in _PLACEHOLDER_RE.finditer(text or ''):
         inner = re.sub(_TOOTH_PAT, ' ', m.group(0), flags=re.IGNORECASE)
-        if re.search(r'\bmm\b', inner) and re.search(r'\d', inner):
+        # A standalone number only: canal / root labels such as MB1, MB2, DB
+        # carry a digit but are not values (same rule as blank_placeholder_numbers).
+        if re.search(r'\bmm\b', inner) and _PH_NUMBER.search(inner):
             out.append(m)
     return out
 
@@ -1421,43 +1423,118 @@ _META_NOT_APPLICABLE = re.compile(
 _SENTENCE_SPLIT = re.compile(r'(?<=[.!?])\s+')
 
 
-def _drop_meta_sentences(text):
+_EXPLICIT_META = re.compile(r'\b(?:framework|checklist|completion mode)\b', re.IGNORECASE)
+
+
+def _norm_ws(t):
+    return ' '.join((t or '').lower().split())
+
+
+def _drop_meta_sentences(text, explicit_only=False, draft=''):
+    """Remove sentences that only announce a framework / case type does not
+    apply. Returns (new_text, removed_sentences). With explicit_only (used for
+    report_text) a sentence must name a framework/checklist/mode, and a
+    sentence that appears in the trainee's draft is never removed."""
     if not text or not _META_NOT_APPLICABLE.search(text):
-        return text
-    out_lines = []
+        return text, []
+    dn = _norm_ws(draft)
+    removed, out_lines = [], []
     for line in text.split('\n'):
         if not _META_NOT_APPLICABLE.search(line):
             out_lines.append(line)
             continue
-        kept = [s for s in _SENTENCE_SPLIT.split(line) if not _META_NOT_APPLICABLE.search(s)]
+        kept = []
+        for sent in _SENTENCE_SPLIT.split(line):
+            drop = bool(_META_NOT_APPLICABLE.search(sent))
+            if drop and explicit_only and (not _EXPLICIT_META.search(sent)
+                                           or (dn and _norm_ws(sent) in dn)):
+                drop = False
+            (removed if drop else kept).append(sent)
         if kept:
             out_lines.append(' '.join(kept))
-    return '\n'.join(out_lines).strip() if text.strip() else text
+    if not removed:
+        return text, []
+    return '\n'.join(out_lines).strip(), removed
 
 
-def strip_framework_meta(parsed):
+def strip_framework_meta(parsed, draft=''):
     """Remove sentences that announce a framework or case type does not apply,
     from the answer, report_text and must_check. Frameworks apply silently.
+    In report_text only explicit framework wording is removed, never a sentence
+    from the trainee's draft, and every removal is shown as a soft warning.
     Records how many fields were changed in parsed['meta_stripped'] (live tests
     use it to check the prompt itself no longer produces this text)."""
-    before = (parsed.get('answer'), parsed.get('report_text'),
-              list((parsed.get('insights') or {}).get('must_check') or []))
+    changed = 0
     if parsed.get('answer'):
-        parsed['answer'] = _drop_meta_sentences(parsed['answer'])
+        new, rem = _drop_meta_sentences(parsed['answer'])
+        if rem:
+            parsed['answer'] = new
+            changed += 1
     if parsed.get('report_text'):
         # Only the findings body: the kept referral section is the referrer's
         # own words and is never altered.
         head, body = split_referral(parsed['report_text'])
-        new_body = _drop_meta_sentences(body)
-        if new_body != body:
+        new_body, rem = _drop_meta_sentences(body, explicit_only=True, draft=draft)
+        if rem:
             parsed['report_text'] = (head.rstrip('\n') + '\n\n' + new_body) if head.strip() else new_body
+            changed += 1
+            warns = parsed.setdefault('soft_warnings', [])
+            for r in rem:
+                warns.append('Removed from the report (not a finding): "' + r.strip()[:160] + '"')
     ins = parsed.get('insights')
     if isinstance(ins, dict) and isinstance(ins.get('must_check'), list):
-        ins['must_check'] = [m for m in ins['must_check']
-                             if not (isinstance(m, str) and _META_NOT_APPLICABLE.search(m))]
-    after = (parsed.get('answer'), parsed.get('report_text'),
-             list((parsed.get('insights') or {}).get('must_check') or []))
-    parsed['meta_stripped'] = sum(1 for a, b in zip(before, after) if a != b)
+        kept = [m for m in ins['must_check']
+                if not (isinstance(m, str) and _META_NOT_APPLICABLE.search(m))]
+        if len(kept) != len(ins['must_check']):
+            ins['must_check'] = kept
+            changed += 1
+    parsed['meta_stripped'] = changed
+
+
+_IMPLANT_DISCLAIMER_RES = [
+    re.compile(r'\[?Some estimated? bone measurements[^\]\n]*?angulations? of interest\.?\]?', re.IGNORECASE),
+    re.compile(r'\[?It is suggested that the surgeon planning implant placement[^\]\n]*?'
+               r'appropriate software\.?(?:\s*The measurements given[^\]\n]*?illustrative purposes\.?)?\]?',
+               re.IGNORECASE),
+]
+
+
+def enforce_implant_disclaimers(parsed, clinical_question='', draft=''):
+    """The two implant-planning disclaimers belong ONLY to implant planning
+    (or a ridge / graft referral), and there as accept/remove placeholders.
+    Elsewhere they are removed (with their chips); in an implant case a plain
+    (already accepted) disclaimer is turned into a placeholder with its chip."""
+    report = parsed.get('report_text') or ''
+    if not report:
+        return
+    try:
+        from cbct_frameworks import implant_framework_applies
+        applies = implant_framework_applies(clinical_question, draft)
+    except Exception:  # pure-module fallback: never block the report
+        return
+    fill_ins = list(parsed.get('fill_ins') or [])
+    head, body = split_referral(report)
+    for rx in _IMPLANT_DISCLAIMER_RES:
+        for m in list(rx.finditer(body)):
+            span = m.group(0)
+            if not applies:
+                body = body.replace(span, '')
+                fill_ins = [f for f in fill_ins
+                            if not (isinstance(f, dict) and f.get('placeholder') == span)]
+                continue
+            if span.startswith('[') and span.endswith(']'):
+                continue
+            text = span.strip('[]').strip()
+            ph = '[' + text + ']'
+            body = body.replace(span, ph, 1)
+            fill_ins.append({'placeholder': ph, 'label': 'Implant disclaimer', 'type': 'options',
+                             'options': [text], 'hint': 'Insert to include, or Remove to omit.'})
+    if body == split_referral(report)[1]:
+        return
+    if not applies:
+        body = re.sub(r'\n{3,}', '\n\n', re.sub(r'[ \t]+\n', '\n', body)).strip('\n')
+    parsed['report_text'] = (head.rstrip('\n') + '\n\n' + body) if head.strip() else body
+    parsed['fill_ins'] = fill_ins
 
 
 def apply_validation(parsed, draft='', clinical_question=''):
@@ -1470,7 +1547,8 @@ def apply_validation(parsed, draft='', clinical_question=''):
     parsed['insights']['must_check'] and listed in parsed['validator_advisories'].
     Returns the list of issues.
     """
-    strip_framework_meta(parsed)
+    strip_framework_meta(parsed, draft=draft)
+    enforce_implant_disclaimers(parsed, clinical_question, draft)
     full_report = parsed.get('report_text') or ''
     report_head, report = split_referral(full_report)
     report_head, report = _courtesy_below_referral(report_head, report)

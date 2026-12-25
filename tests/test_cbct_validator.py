@@ -471,3 +471,62 @@ def test_strip_framework_meta_never_touches_referral_section():
 ])
 def test_question_laterality_fdi_and_words(cq, report, flag):
     assert bool(v.check_question_laterality(cq, report)) == flag
+
+
+def test_strip_framework_meta_report_needs_explicit_wording_and_spares_draft():
+    rt = ("UL5-UL7 region is imaged. This is not a surgical referral. "
+          "The implant framework is not applicable. No further finding of note.")
+    p = {'report_text': rt, 'soft_warnings': []}
+    v.strip_framework_meta(p, draft="This is not a surgical referral.")
+    assert "This is not a surgical referral." in p['report_text']      # no framework word
+    assert "implant framework" not in p['report_text']
+    assert any('Removed from the report' in w for w in p['soft_warnings'])
+
+
+def test_strip_framework_meta_never_removes_draft_sentence():
+    rt = "The implant framework is not applicable to this region. LR6 root filled."
+    p = {'report_text': rt}
+    v.strip_framework_meta(p, draft=rt)
+    assert p['report_text'] == rt
+
+
+# ---- implant disclaimers: implant planning only, always as accept/remove placeholders ----
+_EST = ("Some estimate bone measurements are shown in the LR6 site, accurate bone measurements are "
+        "to be confirmed by the referring clinician with respect to optimal implant planning in the "
+        "designated site and angulation of interest.")
+_SURG = ("It is suggested that the surgeon planning implant placement takes accurate measurements "
+         "along the path of intended implant insertion using the appropriate software. The "
+         "measurements given in the images below are for illustrative purposes.")
+
+
+def test_implant_disclaimers_removed_from_non_implant_report():
+    rt = "LL8 mesioangular.\nComment: Increased risk of ID nerve injury.\n" + _EST + "\n[" + _SURG + "]"
+    p = {'report_text': rt, 'fill_ins': [{'placeholder': '[' + _SURG + ']', 'type': 'options',
+                                          'options': [_SURG]}]}
+    v.enforce_implant_disclaimers(p, 'LL8 surgical removal planning, relation to IDC?',
+                                  'LL8 mesioangular, roots contact ID canal.')
+    assert 'estimate bone' not in p['report_text'] and 'surgeon planning' not in p['report_text']
+    assert p['fill_ins'] == []
+    assert 'Comment: Increased risk' in p['report_text']
+
+
+def test_implant_disclaimer_plain_text_becomes_placeholder():
+    p = {'report_text': "LR6 site.\nComment: ...\n" + _EST, 'fill_ins': []}
+    v.enforce_implant_disclaimers(p, 'Implant planning LR6 site please', 'LR6 absent.')
+    assert '[' + _EST + ']' in p['report_text']
+    assert p['fill_ins'][0]['options'] == [_EST]
+
+
+def test_implant_disclaimer_placeholder_kept_in_implant_case():
+    rt = "LR6 site.\n[" + _EST + "]"
+    p = {'report_text': rt, 'fill_ins': [{'placeholder': '[' + _EST + ']', 'type': 'options',
+                                          'options': [_EST]}]}
+    v.enforce_implant_disclaimers(p, 'Implant planning LR6 site please', 'LR6 absent.')
+    assert p['report_text'] == rt and len(p['fill_ins']) == 1
+
+
+def test_canal_label_in_placeholder_is_not_a_measurement():
+    rt = ("[The root filling in the MB1 canal extends to approximately __ mm short of the apex | "
+          "The root filling in the MB1 canal appears to approximate the apex]")
+    assert not v.check_measurements(rt, is_output=True)
+    assert v.check_measurements("[The root filling ends 2 mm short of the apex]", is_output=True)

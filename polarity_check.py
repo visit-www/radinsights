@@ -339,20 +339,32 @@ _POLARITY_WORD = re.compile(
 
 def demote_polarity_corrections(parsed):
     """When a density/signal chip is in the report, a correction that differs
-    from its original ONLY by a polarity word duplicates the chip (and, typed
-    'consistency', raised a red contradiction overlay over the same point).
-    Retype it 'terminology': the frontend auto-accepts it and the unfilled chip
-    stays the gate."""
-    has_chip = any(isinstance(f, dict) and f.get('type') == 'options'
-                   and len([o for o in (f.get('options') or []) if _POLARITY_WORD.search(str(o))]) >= 2
-                   for f in parsed.get('fill_ins') or [])
-    if not has_chip:
+    from its original ONLY by a polarity word AND whose suggested text carries
+    that chip's placeholder duplicates the chip (typed 'consistency' it raised a
+    red contradiction overlay over the same point). Retype only that correction
+    'terminology': the unfilled chip stays the copy gate. A direct word-to-word
+    polarity flip (no chip placeholder in 'suggested') keeps its type and its
+    hard blocker."""
+    report = parsed.get('report_text') or ''
+    chips = [f for f in parsed.get('fill_ins') or []
+             if isinstance(f, dict) and f.get('type') == 'options'
+             and (f.get('placeholder') or '') in report and f.get('placeholder')
+             and len([o for o in (f.get('options') or []) if _POLARITY_WORD.search(str(o))]) >= 2]
+    if not chips:
         return
+
+    def rest(t):  # the text with every polarity word, slash and bracket removed
+        return _POLARITY_WORD.sub(' ', re.sub(r'[\[\]/]', ' ', t)).lower().split()
+
     for c in parsed.get('corrections') or []:
         if not isinstance(c, dict) or c.get('type') == 'terminology':
             continue
         o, g = (c.get('original') or ''), (c.get('suggested') or '')
-        def rest(t):  # the text with every polarity word, slash and bracket removed
-            return _POLARITY_WORD.sub(' ', re.sub(r'[\[\]/]', ' ', t)).lower().split()
-        if _POLARITY_WORD.search(o) and rest(o) == rest(g):
-            c['type'] = 'terminology'
+        words = {m.group(0).lower() for m in _POLARITY_WORD.finditer(o)}
+        if not words or rest(o) != rest(g):
+            continue
+        for f in chips:
+            opts = {str(x).lower() for x in f.get('options') or []}
+            if f['placeholder'] in g and words & opts:
+                c['type'] = 'terminology'
+                break

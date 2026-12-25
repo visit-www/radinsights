@@ -182,7 +182,17 @@ IMPLANT = (
     "proximity, septa or PSA artery; pathology at or next to the site — a lesion at a "
     "neighbour's apex, sclerosis or dysplasia in the ridge — as a hedged healing / "
     "osseointegration consideration). Then collateral findings in order of clinical urgency. "
-    "State the limitation, never the remedy. Then both implant disclaimers verbatim.\n"
+    "State the limitation, never the remedy.\n"
+    "  11. IMPLANT DISCLAIMERS (this report type only): after the Comment and before the image "
+    "disclaimer, two ACCEPT/REMOVE placeholder lines, each a bracketed token with a matching "
+    "'options' fill_in whose single option is the line without the brackets and whose hint is "
+    "'Insert to include, or Remove to omit.'. Write the site(s) in words or notation, never a "
+    "nested bracket: '[Some estimate bone measurements are shown in the <site(s)>, accurate bone "
+    "measurements are to be confirmed by the referring clinician with respect to optimal implant "
+    "planning in the designated site and angulation of interest.]' and '[It is suggested that the "
+    "surgeon planning implant placement takes accurate measurements along the path of intended "
+    "implant insertion using the appropriate software. The measurements given in the images below "
+    "are for illustrative purposes.]'\n"
     "  Measurements the trainee gave keep their values and axis labels; key-image captions are "
     "kept."
 )
@@ -299,6 +309,16 @@ def implant_planning_mode(clinical_question='', draft=''):
     return bool(_EDENTULOUS_SITE_RE.search(text) and _PLANNING_MEASURE_RE.search(text))
 
 
+def implant_framework_applies(clinical_question='', draft=''):
+    """The IMPLANT block (and its disclaimers) belongs to this case: implant
+    planning mode, or a referral that itself asks about the ridge / graft /
+    bone. 'socket' or 'ridge' in a draft about another question does not count."""
+    if 'implant' not in select_frameworks(clinical_question, draft):
+        return False
+    return implant_planning_mode(clinical_question, draft) or \
+        bool(_TRIGGER_RE['implant'].search(clinical_question or ''))
+
+
 def framework_section(clinical_question='', draft=''):
     """Text block for the user prompt: the frameworks that apply to this case, or a note."""
     keys = select_frameworks(clinical_question, draft)
@@ -308,8 +328,7 @@ def framework_section(clinical_question='', draft=''):
     # IMPLANT block then made the model announce that it "does not apply".
     # Keep it only in implant mode or when the referral itself asks about the
     # ridge / graft / bone (e.g. "ridge augmentation assessment").
-    if 'implant' in keys and not implant_mode and \
-            not _TRIGGER_RE['implant'].search(clinical_question or ''):
+    if 'implant' in keys and not implant_framework_applies(clinical_question, draft):
         keys = [k for k in keys if k != 'implant']
     if not keys:
         return ("CASE-TYPE FRAMEWORK FOR THIS CASE: none; apply the general rules only and "

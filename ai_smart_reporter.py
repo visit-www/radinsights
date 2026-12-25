@@ -1017,14 +1017,8 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "- Images not to scale — output as the LAST-LINE ACCEPT/REJECT PLACEHOLDER per convention 10b "
     "(bracketed token + matching fill_in), NOT as plain always-on text. Line text: \"Please note: "
     "Images seen here are for illustrative purposes only and are not 'to scale'.\"\n"
-    "- Implant planning (estimates) — ONLY for implant/planning scans: \"Some estimate bone "
-    "measurements are shown in the [site]; accurate bone measurements are to be confirmed by the "
-    "referring clinician with respect to optimal implant planning in the designated site and "
-    "angulation of interest.\"\n"
-    "- Implant planning (surgeon to measure) — ONLY for implant/planning scans: \"It is suggested "
-    "that the surgeon planning implant placement takes accurate measurements along the path of "
-    "intended implant insertion using the appropriate software. The measurements given in the "
-    "images below are for illustrative purposes.\"\n"
+    "- Implant planning disclaimers: only inside the IMPLANT PLANNING framework block, which "
+    "gives their text and format.\n"
     "OBSERVATION-DEPENDENT (these ASSERT something about the images — include ONLY if the trainee "
     "actually stated the underlying observation; NEVER auto-add):\n"
     "- Artefact/caries (ONLY if the trainee noted artefact / caries-assessment limitation): "
@@ -2273,12 +2267,21 @@ def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
     # CBCT: the answer must explain every terminology/notation fix, so words
     # like "incorrect" appear routinely and raised a false "Interpretation
     # concern". Keep only the signals that describe a diagnostic problem.
-    _signals = [s for s in _ANSWER_CONCERN_SIGNALS
-                if s not in ('incorrect', 'erroneous', 'misinterpret')]
-    if not is_cbct and re.search(
-            r'\b(?:incorrect|erroneous|misinterpret\w*)\b[^.]{0,40}\b(?:diagnos\w*|impression|'
-            r'interpretation|conclusion)', answer):
-        _signals = ['incorrect', 'erroneous', 'misinterpret'] + _signals
+    _signals = _ANSWER_CONCERN_SIGNALS
+    if is_cbct:
+        _signals = [s for s in _ANSWER_CONCERN_SIGNALS
+                    if s not in ('incorrect', 'erroneous', 'misinterpret')]
+    else:
+        # General path: 'incorrect'/'erroneous' about a WORD ("corrected incorrect
+        # term ...") is routine proofreading, not a diagnostic concern. Suppress
+        # only those phrasings; any other use (incl. "the impression was
+        # incorrect") and every 'misinterpret' still warns.
+        _wordfix = re.compile(
+            r'\b(?:incorrect|erroneous)\s+(?:\w+\s+)?(?:term\w*|spelling|word\w*|abbreviation\w*|'
+            r'notation|phras\w*|capitali[sz]ation|grammar|punctuation|unit\w*|format\w*|'
+            r'typo\w*|tense|plural)\b')
+        if not re.search(r'\b(?:incorrect|erroneous)\b', _wordfix.sub(' ', answer)):
+            _signals = [s for s in _ANSWER_CONCERN_SIGNALS if s not in ('incorrect', 'erroneous')]
     for signal in _signals:
         if signal in answer:
             # Extract a short excerpt around the signal for context

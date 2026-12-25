@@ -206,7 +206,8 @@ def test_safety_block_is_in_both_general_prompts():
 
 
 def test_polarity_only_correction_is_demoted_when_chip_exists():
-    p = {'fill_ins': [{'placeholder': '[Hypodense/Hyperdense]', 'type': 'options',
+    p = {'report_text': '[Hypodense/Hyperdense] areas suggestive of gliosis.',
+         'fill_ins': [{'placeholder': '[Hypodense/Hyperdense]', 'type': 'options',
                        'options': ['Hypodense', 'Hyperdense']}],
          'corrections': [{'original': 'Hyperdense areas', 'suggested': '[Hypodense/Hyperdense] areas',
                           'type': 'consistency', 'reason': 'gliosis is hypodense'},
@@ -221,3 +222,24 @@ def test_polarity_correction_kept_without_chip():
                                           'suggested': 'Hypodense areas', 'type': 'consistency'}]}
     pc.demote_polarity_corrections(p)
     assert p['corrections'][0]['type'] == 'consistency'
+
+
+def test_direct_polarity_flip_keeps_hard_blocker_even_with_unrelated_chip():
+    p = {'report_text': '[Hypodense/Hyperdense] areas suggestive of gliosis. Hypodense liver lesion.',
+         'fill_ins': [{'placeholder': '[Hypodense/Hyperdense]', 'type': 'options',
+                       'options': ['Hypodense', 'Hyperdense']}],
+         'corrections': [{'original': 'Hyperdense liver lesion', 'suggested': 'Hypodense liver lesion',
+                          'type': 'consistency'}]}
+    pc.demote_polarity_corrections(p)
+    assert p['corrections'][0]['type'] == 'consistency'
+
+
+@pytest.mark.parametrize('answer', [
+    '- The impression was incorrect and has been revised.',
+    '- Findings were misinterpreted as consolidation.',
+    '- Erroneous conclusion of appendicitis removed.',
+])
+def test_interpretation_concern_still_raised(answer):
+    p = {'answer': answer, 'corrections': []}
+    asr._detect_safety_blockers(p)
+    assert any('Interpretation' in w for w in p['soft_warnings'])

@@ -304,3 +304,15 @@ def test_endo_socket_no_implant_talk(results):
     blob = ((r.get('answer') or '') + ' ' + ' '.join((r.get('insights') or {}).get('must_check') or [])
             + ' ' + (r.get('report_text') or '')).lower()
     assert 'implant' not in blob, 'implant framework talk in a non-implant case'
+
+
+def test_implant_disclaimers_only_in_implant_case(results):
+    for name, r in results.items():
+        rt = r.get('report_text') or ''
+        has = bool(re.search(r'some estimated? bone measurements|surgeon planning implant placement', rt, re.I))
+        if name == 'implant_control':
+            assert has, 'implant disclaimers missing from the implant case'
+            for m in re.finditer(r'(\[?)(Some estimated? bone measurements|It is suggested that the surgeon)', rt):
+                assert m.group(1) == '[', 'implant disclaimer is plain text, not an accept/remove placeholder'
+        else:
+            assert not has, f'implant disclaimer in non-implant case {name}'
