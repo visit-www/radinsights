@@ -108,6 +108,18 @@ CASES = {
         "apices normal.\n\nRECOMMENDATIONS:\n- Retreatment versus extraction to be considered.\n"
         "- Note raised risk of oroantral communication if surgery is attempted.",
         ['patent', 'fracture'], False),
+    # density vs interpretation: a granuloma cannot be radiopaque
+    'density_granuloma': (
+        "Clinical details: pain LR6.\n\n"
+        "LR5-LR7 region imaged. LR6 root filled. Well defined radiopaque area at the LR6 mesial root "
+        "apex consistent with a periapical granuloma, 4 mm.",
+        ['radiolucen'], False),
+    # 'healed socket' in an endo case must not pull in implant talk
+    'endo_socket_no_implant': (
+        "Clinical details: UL6 pain after RCT, missed MB2?\n\n"
+        "UL5-UL7 imaged. Healed socket UL5 region. UL6 root filled, MB2 canal unfilled. "
+        "No periapical radiolucency.",
+        [], False),
 }
 
 # Dec 2026 real-case classes (synthetic, different tooth): root-canal relationship never
@@ -186,6 +198,7 @@ def test_case(results, name):
     draft, errs, surgical = CASES[name]
     r = results[name]
     assert r['response_type'] == 'full_report', 'finalize must return a full report'
+    assert not r.get('meta_stripped'), 'model wrote framework/case-type "not applicable" text'
     report = r['report_text'] or ''
     blob = (json.dumps(r['corrections']) + json.dumps(r['fill_ins']) + (r['answer'] or '')
             + json.dumps(r.get('soft_warnings')) + json.dumps(r['insights'])).lower()
@@ -284,3 +297,10 @@ def test_lr8_endo_perio_specifics(results):
     must = json.dumps((r['insights'] or {}).get('must_check') or []).lower()
     assert 'fus' in must, 'two-way feature (fused roots) not raised as a must-check question'
     assert 'artefact' in chips or 'artifact' in chips, 'artefact next to restoration not offered'
+
+
+def test_endo_socket_no_implant_talk(results):
+    r = results['endo_socket_no_implant']
+    blob = ((r.get('answer') or '') + ' ' + ' '.join((r.get('insights') or {}).get('must_check') or [])
+            + ' ' + (r.get('report_text') or '')).lower()
+    assert 'implant' not in blob, 'implant framework talk in a non-implant case'

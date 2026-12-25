@@ -5141,7 +5141,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // stay pending: red pill + inline diff until the user confirms (one click).
         var _corrCount = 0;
         (state.aiAssistCorrections || []).forEach(function(c) {
-            if (c.status === 'pending' && c.type !== 'sidedness' && c.type !== 'consistency') {
+            if (c.status === 'pending' && c.type !== 'sidedness' && c.type !== 'consistency' && c.type !== 'gender_check') {
                 c.status = 'accepted'; _corrCount++;
             }
         });
@@ -5804,7 +5804,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Recalculate hard + soft blockers based on unresolved corrections.
     // Called after every accept/reject so pills + gates vanish once resolved.
     function _refreshSafetyBlockers() {
-        var safetyTypes = { sidedness: true, consistency: true };
+        var safetyTypes = { sidedness: true, consistency: true, gender_check: true };
         var remaining = [];
         var remainingIdx = [];
         var anyPending = false;
@@ -5817,6 +5817,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         remaining.push('Laterality issue: ' + (c.reason || 'side mismatch detected'));
                     } else if (c.type === 'consistency') {
                         remaining.push('Impression-body contradiction: ' + (c.reason || 'inconsistency detected'));
+                    } else if (c.type === 'gender_check') {
+                        remaining.push('Sex/organ mismatch: ' + (c.reason || 'organ does not fit the patient sex'));
                     }
                 }
             }

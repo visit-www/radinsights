@@ -7,6 +7,7 @@ class is caught generically — not that one example was memorised.
 Run standalone (no app import needed):
     python3 -m pytest tests/test_cbct_validator.py --noconftest -q
 """
+import pytest
 import cbct_validator as v
 
 
@@ -425,3 +426,48 @@ def test_apply_validation_blanks_placeholder_numbers():
     p = _run("LL6 periapical radiolucency.",
              "LL6: Periapical radiolucency [measuring 3 mm]." + _CLOSE)
     assert '[measuring __ mm]' in p['report_text']
+
+
+# ---- frameworks apply silently: no "not implant planning, framework not applicable" ----
+def test_strip_framework_meta_removes_not_applicable_sentence():
+    p = {'answer': "This is not an implant planning case, so the dental implant planning "
+                   "framework is not applicable. MB2 is unfilled.",
+         'report_text': "UL5-UL7 region is imaged.\nNo further finding of note.",
+         'insights': {'must_check': ["Implant framework does not apply to this case.",
+                                     "Was the whole volume reviewed?"]}}
+    v.strip_framework_meta(p)
+    assert p['answer'] == "MB2 is unfilled."
+    assert p['insights']['must_check'] == ["Was the whole volume reviewed?"]
+    assert p['report_text'].startswith("UL5-UL7")
+
+
+def test_strip_framework_meta_keeps_clinical_negatives():
+    keep = ("The ridge is not suitable for implant placement at this width. "
+            "The UL6 is not root filled. No further finding of note.")
+    p = {'answer': keep, 'report_text': keep}
+    v.strip_framework_meta(p)
+    assert p['answer'] == keep and p['report_text'] == keep
+
+
+def test_strip_framework_meta_never_touches_referral_section():
+    rt = ("Questions for the Radiologist\nNot implant planning case, framework not applicable?\n\n"
+          "UL5-UL7 region is imaged. The implant framework is not applicable. "
+          "No further finding of note.")
+    p = {'report_text': rt}
+    v.strip_framework_meta(p)
+    assert "Not implant planning case, framework not applicable?" in p['report_text']
+    assert "The implant framework is not applicable" not in p['report_text']
+    assert "No further finding of note." in p['report_text']
+
+
+# ---- referral in FDI numbers or words is checked against the reported side ----
+@pytest.mark.parametrize('cq,report,flag', [
+    ("48 removal, relation to IDC?", "LL6-LL8 imaged. LL8 horizontal, roots contact the ID canal.", True),
+    ("lower left wisdom tooth removal", "LR6-LR8 imaged. LR8 mesioangular.", True),
+    ("Upper right canine position?", "UL1-UL4 imaged. UL3 palatal.", True),
+    ("48 removal", "LR6-LR8 imaged. LR8 mesioangular.", False),
+    ("Pain for 14 weeks, 36 year old, ?cyst", "LL5-LL7 imaged.", False),
+    ("Implant 46 site", "LR5-LR7 region imaged. LR6 absent.", False),
+])
+def test_question_laterality_fdi_and_words(cq, report, flag):
+    assert bool(v.check_question_laterality(cq, report)) == flag

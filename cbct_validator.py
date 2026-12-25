@@ -336,7 +336,48 @@ def _covered_by_range(text, tooth):
     return False
 
 
+_FDI_QUAD = {'1': 'UR', '2': 'UL', '3': 'LL', '4': 'LR', '5': 'UR', '6': 'UL', '7': 'LL', '8': 'LR'}
+_FDI_RE = re.compile(
+    r'(?<![\w.,/:-])([1-4][1-8]|[5-8][1-5])(?![\w.,/:-])'
+    r'(?!\s*(?:mm|cm|x\b|×|%|years?|yrs?|y/?o|days?|weeks?|wks?|months?|hours?|hrs?|degrees?|°))',
+    re.IGNORECASE)
+_DENTAL_CQ_WORD = re.compile(r'\b(?:tooth|teeth|molar|premolar|canine|incisor|wisdom|removal|remove|'
+                             r'extract\w*|implant|canal|rct|root|impact\w*|unerupted|ectopic|'
+                             r'position|idc|id canal|relation\w*|resorption|cyst|lesion|apex|'
+                             r'apical|endo\w*|mb2|fracture|crack)\b', re.IGNORECASE)
+_WORD_TOOTH = [
+    (r'third molars?|wisdom(?: tooth| teeth)?|eights?', 8), (r'second molars?', 7),
+    (r'first molars?', 6), (r'second premolars?', 5), (r'first premolars?', 4),
+    (r'canines?|eye ?tooth', 3), (r'lateral incisors?', 2), (r'central incisors?', 1),
+]
+_JAW_WORDS = r'(upper|lower|maxillary|mandibular)'
+_SIDE_WORDS = r'(right|left)'
+
+
+def _question_house_labels(clinical_question):
+    """House-notation labels for teeth named in the clinical question in FDI
+    ('48', '53') or in words ('lower left wisdom tooth'). The question only:
+    the report itself is already in house notation."""
+    cq = clinical_question or ''
+    labels = []
+    if _DENTAL_CQ_WORD.search(cq):
+        for m in _FDI_RE.finditer(cq):
+            q, n = m.group(1)[0], int(m.group(1)[1])
+            labels.append(_FDI_QUAD[q] + (str(n) if q in '1234' else 'ABCDE'[n - 1]))
+    for rx, pos in _WORD_TOOTH:
+        for m in re.finditer(r'\b(?:' + _JAW_WORDS + r'\s+' + _SIDE_WORDS + r'|' + _SIDE_WORDS + r'\s+'
+                             + _JAW_WORDS + r')\s+(?:' + rx + r')\b', cq, re.IGNORECASE):
+            jaw = (m.group(1) or m.group(4)).lower()
+            side = (m.group(2) or m.group(3)).lower()
+            labels.append(('U' if jaw in ('upper', 'maxillary') else 'L')
+                          + ('R' if side == 'right' else 'L') + str(pos))
+    return labels
+
+
 def check_question_laterality(clinical_question, report_text):
+    extra = _question_house_labels(clinical_question)
+    if extra:
+        clinical_question = (clinical_question or '') + '\n' + ' '.join(extra)
     q_teeth = {t.key(): t for t in find_teeth(clinical_question)}
     if not q_teeth:
         return []
@@ -1365,6 +1406,60 @@ def dropped_measurements(draft, report, fill_ins):
     return out
 
 
+# A sentence that only announces that a framework / case type does NOT apply
+# ("This is not implant planning, so the implant framework is not applicable").
+# The frameworks are applied silently; this is noise for the trainee.
+_META_NOT_APPLICABLE = re.compile(
+    r"\b(?:framework|checklist|completion mode)\b[^.\n]{0,80}\b(?:not applicable|does not apply|"
+    r"doesn't apply|not apply|not relevant|not required|n/a)\b|"
+    r"\b(?:not applicable|does not apply|not relevant)\b[^.\n]{0,60}\bframework\b|"
+    r"\bnot\s+(?:an?\s+)?(?:implant|surgical|endodontic|third[- ]molar|orthognathic)"
+    r"(?:[- ]planning)?\s+(?:case|scan|referral|request|study)\b|"
+    r"\bnot\s+(?:an?\s+)?implant[- ]planning\s+(?:case|scan|referral|request|study)\b"
+    r"[^.\n]{0,80}\b(?:not applicable|does not apply|not apply|not relevant|not used|not needed)\b",
+    re.IGNORECASE)
+_SENTENCE_SPLIT = re.compile(r'(?<=[.!?])\s+')
+
+
+def _drop_meta_sentences(text):
+    if not text or not _META_NOT_APPLICABLE.search(text):
+        return text
+    out_lines = []
+    for line in text.split('\n'):
+        if not _META_NOT_APPLICABLE.search(line):
+            out_lines.append(line)
+            continue
+        kept = [s for s in _SENTENCE_SPLIT.split(line) if not _META_NOT_APPLICABLE.search(s)]
+        if kept:
+            out_lines.append(' '.join(kept))
+    return '\n'.join(out_lines).strip() if text.strip() else text
+
+
+def strip_framework_meta(parsed):
+    """Remove sentences that announce a framework or case type does not apply,
+    from the answer, report_text and must_check. Frameworks apply silently.
+    Records how many fields were changed in parsed['meta_stripped'] (live tests
+    use it to check the prompt itself no longer produces this text)."""
+    before = (parsed.get('answer'), parsed.get('report_text'),
+              list((parsed.get('insights') or {}).get('must_check') or []))
+    if parsed.get('answer'):
+        parsed['answer'] = _drop_meta_sentences(parsed['answer'])
+    if parsed.get('report_text'):
+        # Only the findings body: the kept referral section is the referrer's
+        # own words and is never altered.
+        head, body = split_referral(parsed['report_text'])
+        new_body = _drop_meta_sentences(body)
+        if new_body != body:
+            parsed['report_text'] = (head.rstrip('\n') + '\n\n' + new_body) if head.strip() else new_body
+    ins = parsed.get('insights')
+    if isinstance(ins, dict) and isinstance(ins.get('must_check'), list):
+        ins['must_check'] = [m for m in ins['must_check']
+                             if not (isinstance(m, str) and _META_NOT_APPLICABLE.search(m))]
+    after = (parsed.get('answer'), parsed.get('report_text'),
+             list((parsed.get('insights') or {}).get('must_check') or []))
+    parsed['meta_stripped'] = sum(1 for a, b in zip(before, after) if a != b)
+
+
 def apply_validation(parsed, draft='', clinical_question=''):
     """Run the deterministic net over the draft and the AI output; mutate parsed.
 
@@ -1375,6 +1470,7 @@ def apply_validation(parsed, draft='', clinical_question=''):
     parsed['insights']['must_check'] and listed in parsed['validator_advisories'].
     Returns the list of issues.
     """
+    strip_framework_meta(parsed)
     full_report = parsed.get('report_text') or ''
     report_head, report = split_referral(full_report)
     report_head, report = _courtesy_below_referral(report_head, report)

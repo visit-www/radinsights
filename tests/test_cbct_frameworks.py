@@ -21,7 +21,7 @@ def test_supernumerary():
 def test_endo_question_not_surgical():
     k = select_frameworks('?missed canal LL6 persistent pain post RCT', 'LL6 root filled')
     assert k == ['endodontic']
-    assert 'leave review.surgeon_checklist empty' in framework_section(
+    assert 'Leave review.surgeon_checklist empty' in framework_section(
         '?missed canal LL6 persistent pain post RCT', 'LL6 root filled')
 
 
@@ -44,7 +44,7 @@ def test_no_question_draft_drives_selection():
 
 
 def test_unknown_case_has_none_note():
-    assert 'none recognised' in framework_section('please report', 'scan reviewed')
+    assert 'FRAMEWORK FOR THIS CASE: none' in framework_section('please report', 'scan reviewed')
 
 
 def test_max_four():
@@ -103,3 +103,17 @@ def test_implant_mode_off_for_impacted_tooth_with_absent_neighbour():
     from cbct_frameworks import implant_planning_mode
     assert not implant_planning_mode('', "UR3 unerupted palatal. UR4 absent. Bone height adequate, buccolingual width noted.")
     assert not implant_planning_mode('', "LR8 mesioangular, roots contact the ID canal. Healed LR7 socket noted.")
+
+
+def test_implant_block_not_sent_for_non_implant_case():
+    # 'healed socket' in an endo case used to pull in the whole IMPLANT block,
+    # and the model then wrote "this is not implant planning ... not applicable".
+    s = framework_section('UL6 pain after RCT, missed MB2?',
+                          'UL5-UL7 imaged. Healed socket UL5 region. UL6 root filled')
+    assert 'IMPLANT' not in s
+    assert 'ENDODONTIC' in s.upper()
+
+
+def test_implant_block_kept_when_referral_asks_about_ridge():
+    assert 'IMPLANT PLANNING' in framework_section('Ridge augmentation assessment UL6 site', '')
+    assert 'COMPLETION MODE' in framework_section('Implant planning UL6 please', 'UL6 absent')

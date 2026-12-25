@@ -235,6 +235,35 @@ place must NOT be said again in another, even reworded.
   escalation exists, it is stated once -- in answer (and as a correction), not again in insights.
 """
 
+
+GENERAL_SAFETY_CHECKS_RULES = """
+SAFETY CHECKS -- RUN ON EVERY DRAFT (apply silently: never write that a check, guideline or
+section does not apply to this case):
+- DESCRIPTOR vs INTERPRETATION: test every density, signal, echogenicity, lucency and diffusion
+  word against the interpretation it is given in the same sentence (e.g. "hyperdense ... suggestive
+  of gliosis": gliosis is hypodense on CT; "T2 hypointense simple cyst"; "anechoic gallstone";
+  "lucency in keeping with consolidation"). One of the two words is wrong and you cannot see the
+  images, so never choose and never silently change either. In report_text replace the descriptor
+  with a bracketed placeholder and add an options fill_in: the expected word first, the trainee's
+  word last; the hint says that if the trainee's word is right, the interpretation must change.
+  ONE chip, on the descriptor only: the interpretation stays as written, there is no correction
+  entry for it (the chip already blocks copy), and report_text never refers to the chip ("as
+  above", "see fill-in", "correlate with the descriptor"). This is not contradicting or removing the trainee's finding. Chip ONLY a pair that is impossible
+  by definition. When the descriptor is a recognised form of the stated entity (e.g. a hyperdense
+  Bosniak II cyst, a hypodense filling defect, a hypodense chronic subdural), it is correct: no chip,
+  no bullet. Where a recognised exception lets both be true (calcified, haemorrhagic or proteinaceous
+  content, hyperacute blood or anaemia, fat-suppressed sequence, T2 shine-through, mixed-density
+  lesion), keep the text and ask in one answer bullet.
+- DICTATION SLIPS: a real word that does not fit its sentence (ilium/ileum, peroneal/perineal,
+  pleural/plural, prostate/prostrate, fascial/facial, discrete/discreet) is corrected when the
+  context leaves one meaning (type "terminology"). When either reading changes the meaning
+  (hypo/hyper, left/right, no/now, a number), do not choose: options placeholder.
+- NEVER RECORD A COMMUNICATION THAT DID NOT HAPPEN: never write that a finding was discussed,
+  telephoned or communicated unless the draft says so. For an urgent finding with no documented
+  communication, recommend it ("Urgent discussion with the referring team is recommended.") and
+  list it in the answer.
+"""
+
 UNIFIED_ASSIST_SYSTEM_PROMPT = (
     "You are an expert subspecialty consultant radiologist mentoring a trainee at "
     "the PACS workstation. You review their draft report, answer their question, "
@@ -513,7 +542,7 @@ RULES FOR INSIGHTS:
    ruptured AAA, ectopic pregnancy) lack appropriate escalation language or verbal communication
    documentation. Flag if follow-up recommendations are missing specific timeframes.
 
-""" + GENERAL_OUTPUT_OWNERSHIP_RULES + """
+""" + GENERAL_OUTPUT_OWNERSHIP_RULES + GENERAL_SAFETY_CHECKS_RULES + """
 FINAL CHECK — BEFORE YOU OUTPUT:
 1. If REPORT STATUS is ALREADY_FINALIZED and the trainee did NOT say "finalize", "rewrite", or "redo":
    → response_type MUST be "advisory", report_text MUST be "", fill_ins MUST be []
@@ -841,7 +870,12 @@ CBCT_ASSIST_SYSTEM_PROMPT = (
     "root called straight in one sentence and dilacerated in another; a root lying within a cortex "
     "that is also called intact over it). Statements about DIFFERENT tissues (bone vs root, canal "
     "wall vs root surface, lamina dura vs cementum) are NOT contradictions and must not be flagged "
-    "as such. Body, Comment and clinical question agree.\n"
+    "as such. Body, Comment and clinical question agree. Density and interpretation are the "
+    "same claim: a stated density that cannot fit the stated entity (a cyst, granuloma or abscess "
+    "called radiopaque; enostosis or condensing osteitis called radiolucent; a radiolucent root "
+    "filling) is a conflict, handled as one options chip offering the corrected density or a "
+    "reconsidered interpretation. A lucent rim or halo, a sclerotic margin and mixed-density "
+    "entities are not conflicts.\n"
     "  (8) MODALITY VISIBILITY: CBCT shows mineralised tissue only. A claim that a soft-tissue "
     "structure (nerve, vessel, muscle, mucosal content, PDL fibres) is SEEN, or that a root touches "
     "it, cannot be made from the images. Re-express it as its bony correlate (the canal, groove, "
@@ -1050,7 +1084,7 @@ Return a JSON object with EXACTLY this structure:
   "review": {{
     "must_check": ["Max 5 items, max 25 words each, most important first: what the trainee must look at or answer before signing (questions about unstated framework items, whole-volume review, unclear referral, what CBCT cannot answer here). Never repeat a correction or fill_in already shown."],
     "surgeon_checklist": [{{"item": "short item name", "status": "stated|not stated", "note": "trainee's finding in a few words, or a short question (max 15 words)", "how": "ONLY for 'not stated': max 35 words teaching how to assess it on CBCT (plane/reconstruction, landmarks, what to compare); for a classification, the class definitions copied from the reference tables. Empty for 'stated'."}}],
-    "differentials": ["Max 3, each max 20 words, ONLY when the trainee described a lesion/abnormality with a differential: '<described pattern> -> <entity>; <alternative> if <discriminating feature>'. Derive from THIS case."],
+    "differentials": ["Max 3, each max 20 words, ONLY when the trainee described a lesion or abnormality (whether or not they offered a differential): '<described pattern> -> <entity>; <alternative> if <discriminating feature>'. Most likely first; if a more serious entity (malignancy, OKC or ameloblastoma, osteomyelitis or MRONJ) or a normal anatomical mimic at that site is compatible with the STATED features, name it last with its discriminating feature. Derive from THIS case."],
     "teaching_point": "Max 2 sentences: a decision-relevant pearl about the specific finding, relationship or decision in THIS case."
   }}
 }}
@@ -1102,7 +1136,8 @@ FINAL CHECK — BEFORE YOU OUTPUT:
 3. VERIFICATION SWEEP: every atomic claim in the ORIGINAL draft passed all eight error classes; each failure has a correction and an options fill_in in report_text (advisory mode: correction + one sentence in answer); no observation or risk in the draft was dropped, only re-worded.
 4. CLINICAL QUESTION: if the draft contains a referral/question section, you used it as the clinical question and kept it at the top of report_text.
 5. ONE PLACE PER POINT: nothing in answer repeats a correction, fill_in or review item.
-6. IMPLANT PLANNING: every site has all framework items, stated or blank (contiguous sites share the span items once); number blanks have the single 'not measured' option; no option contains '__' or a digit; neighbour findings sit on the site-facing surface; the trainee's numbers passed the plausibility and arithmetic checks; the Comment opens with one answer line per site; every placeholder is unique and has its fill_in.
+6. IMPLANT PLANNING (only when the framework block switches on IMPLANT PLANNING COMPLETION MODE; otherwise skip this check): every site has all framework items, stated or blank (contiguous sites share the span items once); number blanks have the single 'not measured' option; no option contains '__' or a digit; neighbour findings sit on the site-facing surface; the trainee's numbers passed the plausibility and arithmetic checks; the Comment opens with one answer line per site; every placeholder is unique and has its fill_in.
+7. APPLY FRAMEWORKS SILENTLY: never write anywhere (answer, report_text, review) which framework, mode or check does or does not apply to this case (e.g. never 'this is not implant planning, so the implant framework is not applicable'). Apply what fits and say nothing about the rest.
 
 Output ONLY the JSON object. No markdown. No explanation."""
 
@@ -2035,7 +2070,13 @@ def _has_urgency_kw(kw, text, exact):
     if not exact:
         return kw in text
     pattern = r'\b' + re.escape(kw) + (r'\b' if kw == 'stat' else '')
-    return re.search(pattern, text) is not None
+    for m in re.finditer(pattern, text):
+        before = text[max(0, m.start() - 30):m.start()]
+        # "non-urgent", "no immediate complication", "not urgent": not escalation
+        if re.search(r'(?:\bnon-?\s?|\b(?:no|not|without|nor)\s+(?:\w+\s+){0,2})$', before):
+            continue
+        return True
+    return False
 
 
 # ---- General-path de-duplication (non-CBCT only) ----
@@ -2124,6 +2165,33 @@ def _tidy_general_output(parsed):
     return parsed
 
 
+_SIDE_TOKEN = re.compile(r'\b(?:left|right|lt|rt)\b', re.IGNORECASE)
+_NEG_TOKEN = re.compile(r'\b(?:no|not|without|nil)\b\s*', re.IGNORECASE)
+
+
+def _retype_safety_corrections(parsed):
+    """Type a correction by WHAT CHANGED, not by the model's label (general path).
+
+    A fix that only swaps left/right is a laterality fix; one that only adds or
+    removes a negation flips presence/absence. Both must be confirmed by the
+    trainee (red pill + copy gate), but the model sometimes labels them
+    'anatomy_check' or 'terminology', which the frontend auto-accepts."""
+    for c in parsed.get('corrections') or []:
+        if not isinstance(c, dict) or c.get('type') in ('sidedness', 'consistency', 'gender_check'):
+            continue
+        o = ' '.join((c.get('original') or '').lower().split())
+        g = ' '.join((c.get('suggested') or '').lower().split())
+        if not o or not g or o == g:
+            continue
+        if _SIDE_TOKEN.search(o) and _SIDE_TOKEN.search(g) and \
+                _SIDE_TOKEN.sub('SIDE', o) == _SIDE_TOKEN.sub('SIDE', g) and \
+                [m.group(0) for m in _SIDE_TOKEN.finditer(o)] != [m.group(0) for m in _SIDE_TOKEN.finditer(g)]:
+            c['type'] = 'sidedness'
+        elif _NEG_TOKEN.sub('', o).strip() == _NEG_TOKEN.sub('', g).strip() and \
+                bool(_NEG_TOKEN.search(o)) != bool(_NEG_TOKEN.search(g)):
+            c['type'] = 'consistency'
+
+
 def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
     """Post-process parsed AI response to detect hard blockers and soft warnings.
 
@@ -2154,6 +2222,10 @@ def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
         elif ctype == 'consistency':
             hard_blockers.append(
                 f"Impression-body contradiction: {c.get('reason', 'inconsistency detected')}"
+            )
+        elif ctype == 'gender_check':
+            hard_blockers.append(
+                f"Sex/organ mismatch: {c.get('reason', 'organ does not fit the patient sex')}"
             )
 
     # --- Soft: escalation added by correction ---
@@ -2201,10 +2273,12 @@ def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
     # CBCT: the answer must explain every terminology/notation fix, so words
     # like "incorrect" appear routinely and raised a false "Interpretation
     # concern". Keep only the signals that describe a diagnostic problem.
-    _signals = _ANSWER_CONCERN_SIGNALS
-    if is_cbct:
-        _signals = [s for s in _ANSWER_CONCERN_SIGNALS
-                    if s not in ('incorrect', 'erroneous', 'misinterpret')]
+    _signals = [s for s in _ANSWER_CONCERN_SIGNALS
+                if s not in ('incorrect', 'erroneous', 'misinterpret')]
+    if not is_cbct and re.search(
+            r'\b(?:incorrect|erroneous|misinterpret\w*)\b[^.]{0,40}\b(?:diagnos\w*|impression|'
+            r'interpretation|conclusion)', answer):
+        _signals = ['incorrect', 'erroneous', 'misinterpret'] + _signals
     for signal in _signals:
         if signal in answer:
             # Extract a short excerpt around the signal for context
@@ -2444,8 +2518,26 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
             raw_insights.setdefault('cognitive_traps', '')
 
     if not effective_cbct:
+        # Retype first: tidy drops non-safety corrections whose text is not
+        # verbatim in report_text, which could delete a mislabelled side fix.
+        _retype_safety_corrections(parsed)
+        try:
+            from polarity_check import demote_polarity_corrections
+            demote_polarity_corrections(parsed)
+        except Exception as exc:
+            logger.warning("Polarity demotion failed (non-blocking): %s", exc)
         _tidy_general_output(parsed)
     _detect_safety_blockers(parsed, original_draft=report_text, is_cbct=effective_cbct)
+
+    # Density / signal / echogenicity polarity vs the stated interpretation
+    # ("hyperdense ... suggestive of gliosis"): never-guess options chip.
+    # Runs after _detect_safety_blockers, which rebuilds soft_warnings.
+    if not effective_cbct and parsed.get('response_type') == 'full_report':
+        try:
+            from polarity_check import apply_polarity
+            apply_polarity(parsed, draft=report_text, is_cbct=False)
+        except Exception as exc:
+            logger.warning("Polarity check failed (non-blocking): %s", exc)
 
     if _truncated:
         parsed.setdefault('soft_warnings', []).append(
@@ -2462,6 +2554,15 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
             apply_validation(parsed, draft=report_text, clinical_question=clinical_question)
         except Exception as exc:
             logger.warning("CBCT validator failed (non-blocking): %s", exc)
+        if parsed.get('response_type') == 'full_report':
+            try:
+                from cbct_validator import split_referral
+                from polarity_check import apply_polarity
+                _head, _ = split_referral(parsed.get('report_text') or '')
+                _, _draft_body = split_referral(report_text or '')
+                apply_polarity(parsed, draft=_draft_body, is_cbct=True, body_start=len(_head))
+            except Exception as exc:
+                logger.warning("CBCT polarity check failed (non-blocking): %s", exc)
     return parsed
 
 
@@ -2498,10 +2599,12 @@ UNIFIED_ASSIST_V3_SYSTEM_PROMPT = (
     "- NEVER add findings the trainee didn't describe — you cannot see the images\n"
     "- NEVER fabricate or hallucinate imaging findings\n"
     "- NEVER assert imaging characteristics (margins, enhancement, attenuation) unless "
-    "the trainee stated them\n"
+    "the trainee stated them (offering the trainee's descriptor and its opposite as an options "
+    "chip, per DESCRIPTOR vs INTERPRETATION, is not asserting one)\n"
     "- NEVER suggest the trainee add findings they didn't observe\n"
     "- NEVER remove or contradict findings the trainee DID describe "
-    "(they saw the images, you didn't)\n"
+    "(they saw the images, you didn't). A descriptor that conflicts with its own interpretation "
+    "is not protected: it becomes an options chip, never a silent change\n"
     "- NEVER pad a report with generic normal findings the trainee didn't mention\n"
     "- If shorthand is ambiguous, expand conservatively and flag the ambiguity\n"
     "- Measurements: ALWAYS preserve trainee-provided values. Only add placeholders "
@@ -2653,7 +2756,7 @@ RULES FOR INSIGHTS:
 5. If the report is excellent, do not invent criticisms — leave the critique fields empty. Still provide a meaningful teaching point.
 6. Fill an insight field ONLY when it adds something not already in report_text, answer or corrections. Empty string is the correct value otherwise.
 
-""" + GENERAL_OUTPUT_OWNERSHIP_RULES + """
+""" + GENERAL_OUTPUT_OWNERSHIP_RULES + GENERAL_SAFETY_CHECKS_RULES + """
 FINAL CHECK — BEFORE YOU OUTPUT:
 1. If REPORT STATUS is ALREADY_FINALIZED and trainee did NOT say "finalize"/"rewrite"/"redo":
    → response_type MUST be "advisory", report_text MUST be "", fill_ins MUST be []

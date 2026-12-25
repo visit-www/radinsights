@@ -60,7 +60,7 @@ CHECK EVERY STATEMENT in the FINAL REPORT and the AI's other fields against thes
 6. CLASSIFICATION — any class/type/grade matches the described pattern per the tables above.
 7. FACTS — any stated fact, normal range, threshold, prevalence or guideline claim (in the report, answer, hints or teaching point) is correct.
 8. MEASUREMENT — values and axis labels unchanged from the draft; no invented numbers.
-9. INTERNAL LOGIC — no mutually exclusive findings (two statements conflict only if both cannot be true of the SAME tissue at the SAME site; statements about different tissues, e.g. bone vs root, do not conflict). Also flag a correction or contradiction the AI raised that is not actually a contradiction. Comment agrees with findings and answers the clinical question.
+9. INTERNAL LOGIC — no mutually exclusive findings (two statements conflict only if both cannot be true of the SAME tissue at the SAME site; statements about different tissues, e.g. bone vs root, do not conflict). Also flag a correction or contradiction the AI raised that is not actually a contradiction. Comment agrees with findings and answers the clinical question. Includes a stated density that cannot fit the stated entity (e.g. a cyst called radiopaque, an enostosis called radiolucent); a lucent rim, sclerotic margin or mixed-density lesion is not a conflict.
 
 Only flag real problems you are confident about. Do not flag style, wording preferences, or things that are merely brief. If there are no problems, return an empty list.
 

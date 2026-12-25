@@ -302,10 +302,18 @@ def implant_planning_mode(clinical_question='', draft=''):
 def framework_section(clinical_question='', draft=''):
     """Text block for the user prompt: the frameworks that apply to this case, or a note."""
     keys = select_frameworks(clinical_question, draft)
-    if not keys:
-        return ("CASE-TYPE FRAMEWORK FOR THIS CASE: none recognised — apply the general rules; "
-                "leave review.surgeon_checklist empty.\n")
     implant_mode = implant_planning_mode(clinical_question, draft)
+    # 'socket', 'ridge', 'healed' etc. in a draft about another question (endo,
+    # third molar) pull in 'implant' without implant planning. Sending the
+    # IMPLANT block then made the model announce that it "does not apply".
+    # Keep it only in implant mode or when the referral itself asks about the
+    # ridge / graft / bone (e.g. "ridge augmentation assessment").
+    if 'implant' in keys and not implant_mode and \
+            not _TRIGGER_RE['implant'].search(clinical_question or ''):
+        keys = [k for k in keys if k != 'implant']
+    if not keys:
+        return ("CASE-TYPE FRAMEWORK FOR THIS CASE: none; apply the general rules only and "
+                "leave review.surgeon_checklist empty.\n")
     body = "\n\n".join(FRAMEWORKS[k] for k in keys)
     where = ("review.surgeon_checklist" if 'surgical' in keys
              else "review.must_check (short questions)")
@@ -365,5 +373,5 @@ def framework_section(clinical_question='', draft=''):
             "VERIFICATION PASS class 6.\n")
     head += "Never describe a tooth, site or structure the trainee did not mention" + (
         " (implant checklist blanks excepted).\n\n" if implant_mode else ".\n\n")
-    tail = "" if 'surgical' in keys else "\nThis is not a surgical referral: leave review.surgeon_checklist empty.\n"
+    tail = "" if 'surgical' in keys else "\nLeave review.surgeon_checklist empty.\n"
     return head + body + "\n" + tail
