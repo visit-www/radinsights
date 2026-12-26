@@ -6399,23 +6399,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!fi || fi.status !== 'pending') return;
         var output = document.getElementById('editorOutput');
         if (output && output.value) {
-            // Remove the placeholder and any surrounding whitespace that would leave double spaces
-            var text = output.value;
-            var pos = text.indexOf(fi.placeholder);
-            if (pos >= 0) {
-                // Remove placeholder, trim extra whitespace/newlines left behind
-                var before = text.substring(0, pos);
-                var after = text.substring(pos + fi.placeholder.length);
-                // If placeholder was on its own line, remove the whole line
-                if (before.endsWith('\n') && (after.startsWith('\n') || after === '')) {
-                    before = before.replace(/\n$/, '');
-                } else {
-                    // Just collapse any double spaces
-                    if (before.endsWith(' ') && after.startsWith(' ')) {
-                        after = after.substring(1);
-                    }
-                }
-                output.value = before + after;
+            // Remove every copy of the placeholder, tidying whitespace left behind
+            if (output.value.indexOf(fi.placeholder) >= 0) {
+                output.value = _stripPlaceholderAll(output.value, fi.placeholder);
                 state.outputText = output.value;
             }
         }
@@ -6469,15 +6455,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (fi.status === 'pending') {
                     // Remove placeholder from PACS
                     if (output && output.value && output.value.indexOf(fi.placeholder) >= 0) {
-                        var text = output.value;
-                        var before = text.substring(0, text.indexOf(fi.placeholder));
-                        var after = text.substring(text.indexOf(fi.placeholder) + fi.placeholder.length);
-                        if (before.endsWith('\n') && (after.startsWith('\n') || after === '')) {
-                            before = before.replace(/\n$/, '');
-                        } else if (before.endsWith(' ') && after.startsWith(' ')) {
-                            after = after.substring(1);
-                        }
-                        output.value = before + after;
+                        output.value = _stripPlaceholderAll(output.value, fi.placeholder);
                         state.outputText = output.value;
                     }
                     fi.status = 'rejected';
@@ -6704,10 +6682,38 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!el || !findStr) return false;
         var text = el.value;
         if (text.indexOf(findStr) >= 0) {
-            el.value = text.split(findStr).join(replaceStr);
+            if (findStr.charAt(0) === '[' && replaceStr) {
+                // A placeholder used at a sentence start and mid-sentence: fill
+                // every copy, capitalising the copy that starts a sentence.
+                var parts = text.split(findStr), out = parts[0];
+                for (var i = 1; i < parts.length; i++) {
+                    var startsSentence = /(^|\n|[.:]\s+)\s*$/.test(out);
+                    var val = startsSentence ? replaceStr.charAt(0).toUpperCase() + replaceStr.slice(1) : replaceStr;
+                    out += val + parts[i];
+                }
+                el.value = out;
+            } else {
+                el.value = text.split(findStr).join(replaceStr);
+            }
             return true;
         }
         return false;
+    }
+
+    // Remove EVERY copy of a placeholder (findings and impression), tidying the gap.
+    function _stripPlaceholderAll(text, ph) {
+        var guard = 0, pos;
+        while (ph && (pos = text.indexOf(ph)) >= 0 && guard++ < 50) {
+            var before = text.substring(0, pos);
+            var after = text.substring(pos + ph.length);
+            if (before.endsWith('\n') && (after.startsWith('\n') || after === '')) {
+                before = before.replace(/\n$/, '');
+            } else if (before.endsWith(' ') && after.startsWith(' ')) {
+                after = after.substring(1);
+            }
+            text = before + after;
+        }
+        return text;
     }
 
     // ==================== FILL-IN CHIPS ====================

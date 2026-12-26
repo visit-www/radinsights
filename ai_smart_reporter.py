@@ -2310,6 +2310,44 @@ def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
 
 # ==================== UNIFIED AI ASSIST (Layers 1+2+3) ====================
 
+def unify_placeholder_case(parsed):
+    """A placeholder written twice with different capitals ('[Hypodense/Hyperdense]'
+    at a sentence start, '[hypodense/hyperdense]' mid-sentence) gets one chip, which
+    fills only its exact text, leaving the other copy unfillable. Rewrite each
+    case-variant copy to the chip's exact placeholder (the page capitalises the
+    filled value at a sentence start)."""
+    report = parsed.get('report_text') or ''
+    fis = parsed.get('fill_ins') or []
+    if not report or not fis:
+        return
+    in_text = set(re.findall(r'\[[^\[\]\n]{1,300}\]', report))
+
+    def low1(t):
+        return t[:1].lower() + t[1:] if t else t
+    by_lower = {}
+    for fi in fis:
+        ph = fi.get('placeholder') or ''
+        if not ph.startswith('['):
+            continue
+        # The chip text is capitalised but a mid-sentence copy is not: use the
+        # lower-case copy as the chip text (the page capitalises at a sentence start).
+        lower_copy = next((v for v in in_text if v != ph and v.lower() == ph.lower()
+                           and v[1:2].islower() and ph[1:2].isupper()), None)
+        if lower_copy:
+            fi['placeholder'] = ph = lower_copy
+            if fi.get('options'):
+                fi['options'] = [low1(o) if isinstance(o, str) else o for o in fi['options']]
+        by_lower.setdefault(ph.lower(), ph)
+    have = set(by_lower.values())
+
+    def fix(m):
+        ph = m.group(0)
+        if ph in have:
+            return ph
+        return by_lower.get(ph.lower(), ph)
+    parsed['report_text'] = re.sub(r'\[[^\[\]\n]{1,300}\]', fix, report)
+
+
 def _stems(text):
     return {w[:5] for w in re.findall(r'[a-z]{5,}', (text or '').lower())}
 
@@ -2614,6 +2652,7 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
     # Density / signal / echogenicity polarity vs the stated interpretation
     # ("hyperdense ... suggestive of gliosis"): never-guess options chip.
     # Runs after _detect_safety_blockers, which rebuilds soft_warnings.
+    unify_placeholder_case(parsed)
     if not effective_cbct and parsed.get('response_type') == 'full_report':
         try:
             from polarity_check import apply_polarity
@@ -2650,6 +2689,7 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
                 apply_polarity(parsed, draft=_draft_body, is_cbct=True, body_start=len(_head))
             except Exception as exc:
                 logger.warning("CBCT polarity check failed (non-blocking): %s", exc)
+    unify_placeholder_case(parsed)   # polarity chips may have added placeholders
     return parsed
 
 

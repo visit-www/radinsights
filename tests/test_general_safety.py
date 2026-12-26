@@ -296,3 +296,24 @@ def test_must_check_about_other_side_or_tooth_is_kept():
              'Body states mesial penetration; conclusions state buccal; check the lingual cortex.']}}
     _drop_must_check_repeating_blockers(p)
     assert len(p['insights']['must_check']) == 2
+
+
+def test_case_variant_placeholders_share_one_chip():
+    from ai_smart_reporter import unify_placeholder_case
+    p = {'report_text': "[Left upper lobe (lingula)/left lower lobe] consolidation.\n"
+                        "Consolidation in the [left upper lobe (lingula)/left lower lobe].",
+         'fill_ins': [{'placeholder': '[left upper lobe (lingula)/left lower lobe]',
+                       'type': 'options', 'options': ['left upper lobe (lingula)', 'left lower lobe']}]}
+    unify_placeholder_case(p)
+    assert p['report_text'].count('[left upper lobe (lingula)/left lower lobe]') == 2
+
+
+def test_capitalised_chip_becomes_lower_case_when_used_mid_sentence():
+    from ai_smart_reporter import unify_placeholder_case
+    p = {'report_text': "Brain: [Hypodense/Hyperdense] areas.\nLeft frontal [hypodense/hyperdense] areas.",
+         'fill_ins': [{'placeholder': '[Hypodense/Hyperdense]', 'type': 'options',
+                       'options': ['Hypodense', 'Hyperdense']}]}
+    unify_placeholder_case(p)
+    assert p['fill_ins'][0]['placeholder'] == '[hypodense/hyperdense]'
+    assert p['fill_ins'][0]['options'] == ['hypodense', 'hyperdense']
+    assert p['report_text'].count('[hypodense/hyperdense]') == 2
