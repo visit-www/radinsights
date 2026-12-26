@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 {% from 'partials/_schema_medical.html' import medical_web_page %}
+{% block tool_active_articles %}active{% endblock %}
+{% block mobile_active_articles %}active{% endblock %}
 
 {% block title %}Skeletal Class Measurements: SNA, SNB, ANB and Wits Explained | RadInsights{% endblock %}
 {% block meta_description %}A plain-language guide to cephalometric skeletal class: the S, N, A and B landmarks, normal SNA, SNB and ANB values, the Wits appraisal, their limits, and when these numbers belong in a CBCT report (rarely).{% endblock %}
@@ -10,7 +12,7 @@
 {{ medical_web_page(
     "Skeletal Class Measurements: SNA, SNB, ANB and Wits",
     "Cephalometric skeletal class landmarks, normal values and limitations, explained for trainees.",
-    'https://www.radinsights.xyz/case-library/articles/skeletal-class-cephalometric-measurements',
+    'https://www.radinsights.xyz/articles/skeletal-class-cephalometric-measurements',
     'Dentomaxillofacial Radiology'
 ) }}
 <script type="application/ld+json">
@@ -19,15 +21,15 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.radinsights.xyz/" },
-    { "@type": "ListItem", "position": 2, "name": "Case Library", "item": "https://www.radinsights.xyz/case-library" },
-    { "@type": "ListItem", "position": 3, "name": "Skeletal Class Measurements", "item": "https://www.radinsights.xyz/case-library/articles/skeletal-class-cephalometric-measurements" }
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://www.radinsights.xyz/articles" },
+    { "@type": "ListItem", "position": 3, "name": "Skeletal Class Measurements", "item": "https://www.radinsights.xyz/articles/skeletal-class-cephalometric-measurements" }
   ]
 }
 </script>
 {% endblock %}
 
 {% block mobile_breadcrumb %}
-<li class="breadcrumb-item"><a href="/case-library" class="text-white text-decoration-none">Case Library</a></li>
+<li class="breadcrumb-item"><a href="/articles" class="text-white text-decoration-none">Articles</a></li>
 <li class="breadcrumb-item active text-white-50">Skeletal Class Measurements</li>
 {% endblock %}
 
@@ -38,14 +40,14 @@
     <nav aria-label="breadcrumb" class="mb-3">
       <ol class="breadcrumb small mb-0">
         <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
-        <li class="breadcrumb-item"><a href="/case-library" class="text-decoration-none">Case Library</a></li>
+        <li class="breadcrumb-item"><a href="/articles" class="text-decoration-none">Articles</a></li>
         <li class="breadcrumb-item active" aria-current="page">Skeletal Class Measurements</li>
       </ol>
     </nav>
 
     <p class="ri-kicker">Cephalometrics · Reference</p>
     <h1>Skeletal class measurements: SNA, SNB, ANB and Wits</h1>
-    <p class="lead">These are the classic numbers orthodontists and surgeons use to grade how the upper and lower jaws sit against each other. Know what they mean. On a CBCT report, though, you describe the class by eye and leave the numbers to the planning software: see <a href="/case-library/articles/cbct-visual-skeletal-class">Skeletal class on CBCT: describe it, don't measure it</a>.</p>
+    <p class="lead">These are the classic numbers orthodontists and surgeons use to grade how the upper and lower jaws sit against each other. Know what they mean. On a CBCT report, though, you describe the class by eye and leave the numbers to the planning software: see <a href="/articles/cbct-visual-skeletal-class">Skeletal class on CBCT: describe it, don't measure it</a>.</p>
 
     <h2>1. The four landmarks</h2>
     <table class="table table-sm ri-table">
@@ -100,7 +102,7 @@
     <ul>
       <li>These measurements need a <strong>large field of view</strong> that includes sella and nasion. A small dentoalveolar volume does not, so they can't be made.</li>
       <li>They are made on a <strong>synthesised lateral cephalogram</strong> or with <strong>3D landmarks</strong> in cephalometric or virtual surgical planning software, not by measuring off an arbitrary slice.</li>
-      <li>In the radiology report, state the class by eye in one hedged sentence and report the surgical hazards. <a href="/case-library/articles/cbct-visual-skeletal-class">Here is how, and why.</a></li>
+      <li>In the radiology report, state the class by eye in one hedged sentence and report the surgical hazards. <a href="/articles/cbct-visual-skeletal-class">Here is how, and why.</a></li>
     </ul>
 
     <div class="ri-box mt-4">

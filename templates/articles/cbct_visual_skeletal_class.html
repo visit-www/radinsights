@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 {% from 'partials/_schema_medical.html' import medical_web_page %}
+{% block tool_active_articles %}active{% endblock %}
+{% block mobile_active_articles %}active{% endblock %}
 
 {% block title %}Skeletal Class on CBCT: Describe It, Don't Measure It | RadInsights{% endblock %}
 {% block meta_description %}How to call skeletal Class I, II or III by eye on a CBCT using A-point and B-point, why cephalometric numbers (SNA, SNB, ANB, Wits) do not belong in a genioplasty or orthognathic CBCT report, and the surgical hazards to report instead.{% endblock %}
@@ -10,7 +12,7 @@
 {{ medical_web_page(
     "Skeletal Class on CBCT: Describe It, Don't Measure It",
     'How to call skeletal class by eye on CBCT with A-point and B-point, and why cephalometric measurements stay out of the report.',
-    'https://www.radinsights.xyz/case-library/articles/cbct-visual-skeletal-class',
+    'https://www.radinsights.xyz/articles/cbct-visual-skeletal-class',
     'Dentomaxillofacial Radiology'
 ) }}
 <script type="application/ld+json">
@@ -19,15 +21,15 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.radinsights.xyz/" },
-    { "@type": "ListItem", "position": 2, "name": "Case Library", "item": "https://www.radinsights.xyz/case-library" },
-    { "@type": "ListItem", "position": 3, "name": "Skeletal Class on CBCT", "item": "https://www.radinsights.xyz/case-library/articles/cbct-visual-skeletal-class" }
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://www.radinsights.xyz/articles" },
+    { "@type": "ListItem", "position": 3, "name": "Skeletal Class on CBCT", "item": "https://www.radinsights.xyz/articles/cbct-visual-skeletal-class" }
   ]
 }
 </script>
 {% endblock %}
 
 {% block mobile_breadcrumb %}
-<li class="breadcrumb-item"><a href="/case-library" class="text-white text-decoration-none">Case Library</a></li>
+<li class="breadcrumb-item"><a href="/articles" class="text-white text-decoration-none">Articles</a></li>
 <li class="breadcrumb-item active text-white-50">Skeletal Class on CBCT</li>
 {% endblock %}
 
@@ -38,7 +40,7 @@
     <nav aria-label="breadcrumb" class="mb-3">
       <ol class="breadcrumb small mb-0">
         <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
-        <li class="breadcrumb-item"><a href="/case-library" class="text-decoration-none">Case Library</a></li>
+        <li class="breadcrumb-item"><a href="/articles" class="text-decoration-none">Articles</a></li>
         <li class="breadcrumb-item active" aria-current="page">Skeletal Class on CBCT</li>
       </ol>
     </nav>
@@ -108,7 +110,7 @@
       <li><strong>The eye is fast and good enough.</strong> On the mid-sagittal slice and the 3D render an experienced reader can call Class I, II or III, and the vertical pattern (high angle, open bite, asymmetry), in seconds. Plotting landmarks by hand takes much longer and is hard to repeat consistently without dedicated tools.</li>
       <li><strong>A wrong number is worse than no number.</strong> A hand-measured SNA or ANB in a signed report invites someone to rely on it. Many dentoalveolar volumes don't even include sella and nasion, so the measurement isn't possible at all.</li>
     </ol>
-    <p>Want the numbers themselves, and what they mean? See <a href="/case-library/articles/skeletal-class-cephalometric-measurements">Skeletal class measurements: SNA, SNB, ANB and Wits</a>.</p>
+    <p>Want the numbers themselves, and what they mean? See <a href="/articles/skeletal-class-cephalometric-measurements">Skeletal class measurements: SNA, SNB, ANB and Wits</a>.</p>
 
     <h2>5. What to measure instead</h2>
     <p>For a Le Fort I and genioplasty scan, measure what can injure the patient or spoil the operation:</p>

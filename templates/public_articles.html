@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from 'partials/_schema_medical.html' import collection_page %}
+
+{% block tool_active_articles %}active{% endblock %}
+{% block mobile_active_articles %}active{% endblock %}
+
+{% block title %}Radiology Articles — Practical Reporting Guides | RadInsights{% endblock %}
+{% block meta_description %}Short, practical radiology reporting guides: what to look for, what to put in the report and what to leave out. Free for radiologists, dentists and trainees.{% endblock %}
+
+{% block og_title %}Radiology Articles | RadInsights{% endblock %}
+{% block og_description %}Short, practical radiology reporting guides: what to look for, what to put in the report and what to leave out.{% endblock %}
+
+{% block extra_schema %}
+{{ collection_page(
+    'Radiology Articles',
+    'Short, practical radiology reporting guides for radiologists, dentists and trainees.',
+    'https://www.radinsights.xyz/articles',
+    articles|length
+) }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "itemListElement": [
+    {% for slug, art in articles.items() %}
+    { "@type": "ListItem", "position": {{ loop.index }}, "name": {{ art.title|tojson }}, "url": "https://www.radinsights.xyz/articles/{{ slug }}" }{{ "," if not loop.last }}
+    {% endfor %}
+  ]
+}
+</script>
+{% endblock %}
+
+{% block mobile_breadcrumb %}
+<li class="breadcrumb-item active text-white-50">Articles</li>
+{% endblock %}
+
+{% block content %}
+<style>
+  .ri-articles-head .ri-articles-icon { width:56px; height:56px; background: var(--brand-neutral); }
+  .ri-article-card { border-left: 3px solid var(--brand-primary); transition: box-shadow .15s ease; }
+  .ri-article-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  .ri-article-card .ri-article-title { color: var(--brand-primary); }
+  .ri-article-card .ri-article-topic { color: var(--brand-neutral); letter-spacing: .05em; }
+</style>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+
+      <div class="text-center mb-4 ri-articles-head">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2 ri-articles-icon">
+          <i class="fas fa-newspaper text-white" style="font-size:1.4rem;"></i>
+        </div>
+        <h1 class="h2 mt-1 mb-1">Articles</h1>
+        <p class="text-muted mb-0 mx-auto" style="max-width:560px;">
+          Short, practical reporting guides: what to look for, what to put in the report and what to leave out.
+        </p>
+      </div>
+
+      <div class="row g-3">
+        {% for slug, art in articles.items() %}
+        <div class="col-12 col-md-6">
+          <a href="/articles/{{ slug }}" class="card h-100 text-decoration-none ri-article-card">
+            <div class="card-body">
+              <div class="small text-uppercase fw-semibold mb-1 ri-article-topic">{{ art.topic }}</div>
+              <h2 class="h5 fw-semibold mb-2 ri-article-title">{{ art.title }}</h2>
+              <p class="small text-muted mb-0">{{ art.summary }}</p>
+            </div>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center mt-4 small text-muted">
+        Looking for patient cases? <a href="/case-library">Browse the Case Library</a>.
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

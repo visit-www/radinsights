@@ -156,6 +156,9 @@
                             <a href="/cases" class="list-group-item list-group-item-action border-0 py-1 mobile-sub-item {% block mobile_active_cases %}{% endblock %}">
                                 <i class="fas fa-book-medical me-2" style="color: #5E899E; width: 16px; text-align: center;"></i>Cases
                             </a>
+                            <a href="/articles" class="list-group-item list-group-item-action border-0 py-1 mobile-sub-item {% block mobile_active_articles %}{% endblock %}">
+                                <i class="fas fa-newspaper me-2" style="color: #5E899E; width: 16px; text-align: center;"></i>Articles
+                            </a>
                             <a href="/tnm" class="list-group-item list-group-item-action border-0 py-1 mobile-sub-item {% block mobile_active_tnm_staging %}{% endblock %}">
                                 <i class="fas fa-layer-group me-2" style="color: #6b46c1; width: 16px; text-align: center;"></i>Oncology
                             </a>
@@ -330,6 +333,11 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="/articles" title="Radiology reporting articles">
+                            <i class="fas fa-newspaper me-1"></i><span class="d-none d-md-inline">Articles</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="/osce-radiology-guide" title="OSCE Radiology Guide">
                             <i class="fas fa-x-ray me-1"></i><span class="d-none d-md-inline">OSCE Radiology</span>
                         </a>
@@ -367,11 +375,11 @@
     </div>
 
     <!-- Hidden block definitions for self.tool_active_*() lookups -->
-    <span class="d-none" aria-hidden="true">{% block tool_active_cases %}{% endblock %}{% block tool_active_tnm %}{% endblock %}{% block tool_active_tnm_staging %}{% endblock %}{% block tool_active_if %}{% endblock %}{% block tool_active_templates %}{% endblock %}{% block tool_active_algorithms %}{% endblock %}{% block tool_active_knowledge_hub %}{% endblock %}{% block tool_active_anatomy %}{% endblock %}{% block tool_active_pearls %}{% endblock %}{% block tool_active_protocols %}{% endblock %}{% block tool_active_reporter %}{% endblock %}{% block tool_active_study %}{% endblock %}{% block tool_active_radiq %}{% endblock %}{% block tool_active_sba %}{% endblock %}{% block tool_active_viva %}{% endblock %}{% block tool_active_practice %}{% endblock %}{% block tool_active_vetting %}{% endblock %}{% block tool_active_mdt %}{% endblock %}{% block tool_active_osce_guide %}{% endblock %}</span>
+    <span class="d-none" aria-hidden="true">{% block tool_active_cases %}{% endblock %}{% block tool_active_tnm %}{% endblock %}{% block tool_active_tnm_staging %}{% endblock %}{% block tool_active_if %}{% endblock %}{% block tool_active_templates %}{% endblock %}{% block tool_active_algorithms %}{% endblock %}{% block tool_active_knowledge_hub %}{% endblock %}{% block tool_active_anatomy %}{% endblock %}{% block tool_active_pearls %}{% endblock %}{% block tool_active_protocols %}{% endblock %}{% block tool_active_reporter %}{% endblock %}{% block tool_active_study %}{% endblock %}{% block tool_active_radiq %}{% endblock %}{% block tool_active_sba %}{% endblock %}{% block tool_active_viva %}{% endblock %}{% block tool_active_practice %}{% endblock %}{% block tool_active_vetting %}{% endblock %}{% block tool_active_mdt %}{% endblock %}{% block tool_active_osce_guide %}{% endblock %}{% block tool_active_articles %}{% endblock %}</span>
 
     {% if current_user.is_authenticated %}
     {% set _practice_active = 'active' in (self.tool_active_practice() ~ self.tool_active_study() ~ self.tool_active_sba() ~ self.tool_active_viva()) %}
-    {% set _learn_active = 'active' in (self.tool_active_cases() ~ self.tool_active_tnm_staging() ~ self.tool_active_knowledge_hub() ~ self.tool_active_anatomy() ~ self.tool_active_pearls() ~ self.tool_active_osce_guide()) %}
+    {% set _learn_active = 'active' in (self.tool_active_cases() ~ self.tool_active_tnm_staging() ~ self.tool_active_knowledge_hub() ~ self.tool_active_anatomy() ~ self.tool_active_pearls() ~ self.tool_active_osce_guide() ~ self.tool_active_articles()) %}
     {% set _report_active = 'active' in (self.tool_active_reporter() ~ self.tool_active_templates() ~ self.tool_active_algorithms()) %}
     {% set _radiq_active = 'active' in self.tool_active_radiq() %}
     {% set _reference_active = 'active' in (self.tool_active_if() ~ self.tool_active_protocols() ~ self.tool_active_tnm() ~ self.tool_active_vetting() ~ self.tool_active_mdt()) %}
@@ -392,6 +400,7 @@
                     </a>
                     <ul class="dropdown-menu tool-nav-dropdown-menu">
                         <li><a class="dropdown-item {{ 'fw-bold' if 'active' in self.tool_active_cases() }}" href="/cases"><i class="fas fa-book-medical me-2" style="color: #5E899E; width: 16px; text-align: center;"></i>Cases</a></li>
+                        <li><a class="dropdown-item {{ 'fw-bold' if 'active' in self.tool_active_articles() }}" href="/articles"><i class="fas fa-newspaper me-2" style="color: #5E899E; width: 16px; text-align: center;"></i>Articles</a></li>
                         <li><a class="dropdown-item {{ 'fw-bold' if 'active' in self.tool_active_tnm_staging() }}" href="/tnm"><i class="fas fa-layer-group me-2" style="color: #6b46c1; width: 16px; text-align: center;"></i>Oncology</a></li>
                         <li><a class="dropdown-item {{ 'fw-bold' if 'active' in (self.tool_active_knowledge_hub() ~ self.tool_active_anatomy() ~ self.tool_active_pearls()) }}" href="/knowledge-hub"><i class="fas fa-book-open me-2" style="color: #5E899E; width: 16px; text-align: center;"></i>Knowledge Hub</a></li>
                         <li><a class="dropdown-item {{ 'fw-bold' if 'active' in self.tool_active_osce_guide() }}" href="/osce-radiology-guide"><i class="fas fa-x-ray me-2" style="color: #e96304; width: 16px; text-align: center;"></i>OSCE Radiology</a></li>

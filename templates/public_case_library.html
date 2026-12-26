@@ -38,11 +38,12 @@
             <div class="mb-4">
                 <h6 class="text-uppercase small fw-semibold mb-2" style="color: var(--brand-neutral); letter-spacing: .05em;">
                     <i class="fas fa-newspaper me-1"></i>Articles
+                    <a href="/articles" class="ms-2 text-decoration-none text-lowercase fw-normal" style="color: var(--brand-primary);">all articles &rarr;</a>
                 </h6>
                 <div class="row g-2">
                     {% for slug, art in articles.items() %}
                     <div class="col-12 col-md-6">
-                        <a href="/case-library/articles/{{ slug }}" class="card h-100 text-decoration-none">
+                        <a href="/articles/{{ slug }}" class="card h-100 text-decoration-none">
                             <div class="card-body py-2 px-3">
                                 <div class="fw-semibold" style="color: var(--brand-primary);">{{ art.title }}</div>
                                 <div class="small text-muted">{{ art.summary }}</div>

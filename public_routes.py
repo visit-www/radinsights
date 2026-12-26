@@ -12,7 +12,7 @@ URL structure:
 
 import json
 import os
-from flask import Blueprint, render_template, abort
+from flask import Blueprint, render_template, abort, redirect
 
 from models import db, Case, CaseImage, CaseStatus
 
@@ -87,28 +87,46 @@ def case_preview(case_id):
                            question_count=question_count)
 
 
-# Public teaching articles in the Case Library section (static templates).
-CASE_LIBRARY_ARTICLES = {
+# Public teaching articles (static templates), listed at /articles and
+# under Learn > Articles in the menu.
+ARTICLES = {
     'cbct-visual-skeletal-class': {
         'template': 'articles/cbct_visual_skeletal_class.html',
         'title': "Skeletal class on CBCT: describe it, don't measure it",
         'summary': 'A-point and B-point, the visual Class I / II / III guide, and the four genioplasty deal-breakers.',
+        'topic': 'CBCT reporting',
     },
     'skeletal-class-cephalometric-measurements': {
         'template': 'articles/skeletal_class_measurements.html',
         'title': 'Skeletal class measurements: SNA, SNB, ANB and Wits',
         'summary': 'The landmarks, normal values and limits of the classic cephalometric numbers.',
+        'topic': 'CBCT reporting',
     },
 }
+CASE_LIBRARY_ARTICLES = ARTICLES  # Case Library page still shows a short strip
+
+
+@public_bp.route('/articles')
+def articles_index():
+    """Public index of teaching articles (SEO)."""
+    return render_template('public_articles.html', articles=ARTICLES)
+
+
+@public_bp.route('/articles/<slug>')
+def article_page(slug):
+    """Public teaching article (SEO)."""
+    art = ARTICLES.get(slug)
+    if not art:
+        abort(404)
+    return render_template(art['template'])
 
 
 @public_bp.route('/case-library/articles/<slug>')
 def case_library_article(slug):
-    """Public teaching article (SEO)."""
-    art = CASE_LIBRARY_ARTICLES.get(slug)
-    if not art:
+    """Old article address: permanent redirect to /articles/<slug>."""
+    if slug not in ARTICLES:
         abort(404)
-    return render_template(art['template'])
+    return redirect(f'/articles/{slug}', code=301)
 
 
 @public_bp.route('/contrast-reaction-card')
