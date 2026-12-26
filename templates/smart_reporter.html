@@ -670,12 +670,13 @@
                                     <strong>Shorthand accepted</strong> &mdash; type abbreviated notes and click <em>Review &amp; finalize</em> to auto-convert to a consultant-grade report.
                                     To include normal findings, type <strong>rest normal</strong> or click the chip below.
                                 </div>
-                                <!-- CBCT only: the trainee decides whether the implant planning framework runs -->
-                                <div id="implantChoiceBar" class="implant-choice-bar implant-choice-pending d-none" role="group" aria-label="Implant planning report?">
-                                    <span class="implant-choice-label"><span id="implantChoiceIcon" class="implant-choice-icon me-1"><i class="fas fa-tooth"></i></span><strong>Is this an implant planning report?</strong></span>
-                                    <button type="button" id="btnImplantYes" class="btn btn-sm btn-outline-secondary" onclick="_setImplantChoice(true)">Yes, implant planning</button>
-                                    <button type="button" id="btnImplantNo" class="btn btn-sm btn-outline-secondary" onclick="_setImplantChoice(false)">No</button>
-                                    <span id="implantChoiceHint" class="implant-choice-hint">Choose before Review &amp; finalize</span>
+                                <!-- CBCT only: report type. Normal by default; Implant / Genioplasty switch on their templates. Never blocks Finalize. -->
+                                <div id="implantChoiceBar" class="implant-choice-bar implant-choice-pending d-none" role="group" aria-label="CBCT report type">
+                                    <span class="implant-choice-label"><span id="implantChoiceIcon" class="implant-choice-icon me-1"><i class="fas fa-tooth"></i></span><strong>Report type:</strong></span>
+                                    <button type="button" id="btnTypeNormal" class="btn btn-sm btn-brand-neutral" aria-pressed="true" onclick="_setCbctReportType('normal', true)">Normal CBCT</button>
+                                    <button type="button" id="btnTypeImplant" class="btn btn-sm btn-outline-secondary" aria-pressed="false" onclick="_setCbctReportType('implant', true)">Implant planning</button>
+                                    <button type="button" id="btnTypeGenio" class="btn btn-sm btn-outline-secondary" aria-pressed="false" onclick="_setCbctReportType('genioplasty', true)">Genioplasty planning</button>
+                                    <span id="implantChoiceHint" class="implant-choice-hint">Normal CBCT unless you choose a planning template</span>
                                 </div>
                                 <div id="implantNotice" class="alert alert-warning py-2 px-3 mb-2 d-none" role="status" style="font-size:0.82rem;"></div>
                                 <textarea class="form-control" id="editorInput" spellcheck="true"
@@ -1105,6 +1106,36 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div id="insightGenio" class="d-none mt-2">
+                                            <div class="d-flex align-items-start">
+                                                <i class="fas fa-graduation-cap me-2 mt-1" style="color: var(--brand-primary); font-size: 0.7rem;"></i>
+                                                <div class="flex-grow-1 small">
+                                                    <strong>Genioplasty planning: quick guide</strong>
+                                                    <details class="mt-1"><summary><strong>Skeletal class by eye</strong> (no measurements in the report)</summary>
+                                                        <div class="mt-1">Use the mid-sagittal slice or the 3D profile, head in natural position. <strong>A-point</strong> is the deepest point of the front curve of the upper jaw, between the base of the nose and the upper incisor roots. <strong>B-point</strong> is the deepest point of the front curve of the lower jaw, between the lower incisor roots and the chin.
+                                                        <ul class="mb-1 ps-3">
+                                                            <li><strong>Class I</strong> (straight profile): B-point just behind A-point, about 2&ndash;4 mm.</li>
+                                                            <li><strong>Class II</strong> (convex): B-point and chin clearly well behind A-point.</li>
+                                                            <li><strong>Class III</strong> (concave): B-point level with, or ahead of, A-point.</li>
+                                                        </ul>
+                                                        Judge the jaw bases, not the teeth: incisors tip to hide a jaw mismatch (dental compensation), and the molar bite is the <em>dental</em> class. Write only &ldquo;appears grossly Class __ (visual assessment only; formal 3D cephalometric analysis deferred to the surgical/orthodontic team)&rdquo;. No SNA, SNB, ANB or Wits.</div>
+                                                    </details>
+                                                    <details class="mt-1"><summary><strong>Genial tubercles and lingual foramina</strong></summary>
+                                                        <div class="mt-1"><strong>Genial tubercles</strong>: small bony bumps on the inner (tongue-side) surface of the chin, in the midline, in its lower half. The upper pair anchors genioglossus, the lower pair geniohyoid. On CBCT: a small spike on the lingual cortex on the mid-sagittal slice; paired bumps either side of the midline on the axial slice.<br>
+                                                        <strong>Lingual foramina</strong>: small holes in the lingual cortex, usually in the midline just above (and sometimes below) the genial tubercles, carrying branches of the sublingual and submental arteries into the bone. On CBCT: a thin dark corticated canal running from the lingual cortex into the symphysis on the mid-sagittal slice; a dark dot in the midline on the axial slice. Measure its width: over about 1.5&ndash;2 mm means a floor-of-mouth bleeding risk at the chin cut.</div>
+                                                    </details>
+                                                    <details class="mt-1"><summary><strong>The four deal-breakers (never miss)</strong></summary>
+                                                        <ol class="mb-1 ps-3 mt-1">
+                                                            <li><strong>Anterior loop of the mental nerve</strong>: a 3&ndash;4 mm loop missed at the chin cut means permanent lower-lip numbness.</li>
+                                                            <li><strong>Sinus fluid or blocked OMC</strong>: flag before a Le Fort I, or post-op sinus infection follows.</li>
+                                                            <li><strong>Prominent lingual canal</strong> (&gt;1.5&ndash;2 mm): floor-of-mouth haematoma risk.</li>
+                                                            <li><strong>Condylar erosion or resorption</strong>: a major cause of relapse after surgery.</li>
+                                                        </ol>
+                                                    </details>
+                                                    <div class="mt-1"><a href="/case-library/articles/cbct-visual-skeletal-class" target="_blank" rel="noopener">Why skeletal class is described, not measured</a> &middot; <a href="/case-library/articles/skeletal-class-cephalometric-measurements" target="_blank" rel="noopener">The measurements (SNA, SNB, ANB, Wits)</a></div>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <div id="insightTeaching" class="d-none">
                                             <div class="d-flex align-items-start">
                                                 <i class="fas fa-lightbulb me-2 mt-1" style="color: #e96304; font-size: 0.7rem;"></i>
@@ -1246,7 +1277,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const _currentUserId = {{ current_user.id | default(0) }};
     const state = {
         scene: 'landing',
-        implantPlanning: null,   // CBCT: trainee's answer, true/false; null = not chosen yet
+        cbctReportType: 'normal',   // CBCT report type: 'normal' | 'implant' | 'genioplasty'
+        cbctTypeTouched: false,     // bar blinks until the trainee touches it (no gate)
         algorithmTree: null,
         // Walkthrough tracking
         stepHistory: [],        // Array of step IDs in visit order
@@ -1474,97 +1506,62 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // CBCT implant planning choice: the ONLY switch for the implant framework.
-    // Blinks until answered; reset when the draft is cleared (new patient).
-    // Inline SVG: Font Awesome (free) has no dental-implant icon. currentColor.
+    // CBCT report type: the ONLY switch for the implant and genioplasty
+    // templates. Normal by default; the bar blinks until touched, never blocks.
+    // Reset to Normal when the draft is cleared or replaced (new patient).
+    // Inline SVGs: Font Awesome (free) has no implant or jaw icon. currentColor.
     var _IMPLANT_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-0.125em;">' +
         '<path d="M7 1.5h10a2 2 0 0 1 2 2V5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 5V3.5a2 2 0 0 1 2-2z"/>' +
         '<rect x="10" y="8" width="4" height="2" rx="0.5"/>' +
         '<path d="M8.4 10.6h7.2l-.7 9.6a2 2 0 0 1-1 1.6L12 22.8l-1.9-1a2 2 0 0 1-1-1.6z"/>' +
         '<path d="M8.2 13h7.6M8.4 15.6h7.2M8.6 18.2h6.8" style="stroke: var(--bs-body-bg, white); stroke-width: 1.1;"/></svg>';
-    // Small Yes/No pop-up anchored to the button the trainee clicked.
-    window._showImplantPopover = function(anchor) {
-        _closeImplantPopover();
-        var pop = document.createElement('div');
-        pop.id = 'implantPopover';
-        pop.className = 'implant-popover';
-        pop.setAttribute('role', 'dialog');
-        pop.setAttribute('aria-label', 'Is this an implant planning report?');
-        pop.innerHTML = '<div class="implant-popover-q"><strong>Is this an implant planning report?</strong></div>' +
-            '<div class="d-flex gap-2 mt-2">' +
-            '<button type="button" class="btn btn-sm btn-brand-primary" data-ip="1">Yes, implant planning</button>' +
-            '<button type="button" class="btn btn-sm btn-outline-secondary" data-ip="0">No</button></div>';
-        document.body.appendChild(pop);
-        var r = (anchor || document.body).getBoundingClientRect();
-        var w = pop.offsetWidth, h = pop.offsetHeight;
-        var left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-        var top = r.bottom + 8;
-        if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
-        pop.style.left = (left + window.scrollX) + 'px';
-        pop.style.top = (top + window.scrollY) + 'px';
-        pop.querySelectorAll('button[data-ip]').forEach(function(b) {
-            b.addEventListener('click', function() {
-                _closeImplantPopover();
-                _setImplantChoice(b.getAttribute('data-ip') === '1');
-                window.askClaude();
-            });
-        });
-        setTimeout(function() {
-            document.addEventListener('mousedown', _implantPopoverOutside, true);
-            document.addEventListener('keydown', _implantPopoverKey, true);
-        }, 0);
-        var first = pop.querySelector('button'); if (first) first.focus();
+    var _JAW_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.125em;">' +
+        '<path d="M4 3v9.5c0 3.6 2.6 6.5 6.4 7.6l5.2 1.4c1.7.4 3.4-.6 3.9-2.3l.4-1.6c.3-1.2-.4-2.4-1.6-2.7L13 13.5c-1.3-.3-2.2-1.5-2.2-2.8V9"/>' +
+        '<path d="M4 3h3.5"/></svg>';
+    var _CBCT_TYPE_HINT = {
+        normal: 'Normal CBCT unless you choose a planning template',
+        implant: 'Implant planning template will be applied',
+        genioplasty: 'Genioplasty planning template will be applied'
     };
-    function _implantPopoverOutside(e) {
-        var pop = document.getElementById('implantPopover');
-        if (pop && !pop.contains(e.target)) _closeImplantPopover();
-    }
-    function _implantPopoverKey(e) { if (e.key === 'Escape') _closeImplantPopover(); }
-    window._closeImplantPopover = function() {
-        var pop = document.getElementById('implantPopover');
-        if (pop) pop.remove();
-        document.removeEventListener('mousedown', _implantPopoverOutside, true);
-        document.removeEventListener('keydown', _implantPopoverKey, true);
-    };
-    window._setImplantChoice = function(val) {
-        state.implantPlanning = (val === null || val === undefined) ? null : !!val;
+    window._setCbctReportType = function(type, touched) {
+        if (['normal', 'implant', 'genioplasty'].indexOf(type) < 0) type = 'normal';
+        state.cbctReportType = type;
+        state.cbctTypeTouched = !!touched;
         var icon = document.getElementById('implantChoiceIcon');
         if (icon) {
-            icon.innerHTML = state.implantPlanning === true ? _IMPLANT_SVG : '<i class="fas fa-tooth"></i>';
-            icon.title = state.implantPlanning === true ? 'Implant planning report' : '';
+            icon.innerHTML = type === 'implant' ? _IMPLANT_SVG : (type === 'genioplasty' ? _JAW_SVG : '<i class="fas fa-tooth"></i>');
+            icon.title = type === 'normal' ? '' : (type === 'implant' ? 'Implant planning report' : 'Genioplasty planning report');
         }
+        var map = { normal: ['btnTypeNormal', 'btn-brand-neutral'], implant: ['btnTypeImplant', 'btn-brand-primary'],
+                    genioplasty: ['btnTypeGenio', 'btn-brand-primary'] };
+        Object.keys(map).forEach(function(k) {
+            var b = document.getElementById(map[k][0]);
+            if (!b) return;
+            b.classList.remove('btn-brand-neutral', 'btn-brand-primary', 'btn-outline-secondary');
+            b.classList.add(k === type ? map[k][1] : 'btn-outline-secondary');
+            b.setAttribute('aria-pressed', k === type ? 'true' : 'false');
+        });
         var bar = document.getElementById('implantChoiceBar');
-        var yes = document.getElementById('btnImplantYes');
-        var no = document.getElementById('btnImplantNo');
+        if (bar) bar.classList.toggle('implant-choice-pending', !state.cbctTypeTouched);
         var hint = document.getElementById('implantChoiceHint');
-        if (bar) bar.classList.toggle('implant-choice-pending', state.implantPlanning === null);
-        if (yes) {
-            yes.classList.toggle('btn-brand-primary', state.implantPlanning === true);
-            yes.classList.toggle('btn-outline-secondary', state.implantPlanning !== true);
-            yes.setAttribute('aria-pressed', state.implantPlanning === true ? 'true' : 'false');
-        }
-        if (no) {
-            no.classList.toggle('btn-brand-neutral', state.implantPlanning === false);
-            no.classList.toggle('btn-outline-secondary', state.implantPlanning !== false);
-            no.setAttribute('aria-pressed', state.implantPlanning === false ? 'true' : 'false');
-        }
-        if (hint) hint.textContent = state.implantPlanning === null ? 'Choose before Review & finalize'
-            : (state.implantPlanning ? 'Implant planning framework will be applied' : 'Implant framework off');
+        if (hint) hint.textContent = _CBCT_TYPE_HINT[type];
         var n = document.getElementById('implantNotice');
         if (n) n.classList.add('d-none');
     };
     document.addEventListener('input', function(e) {
-        if (e.target && e.target.id === 'editorInput' && !e.target.value.trim() && state.implantPlanning !== null) {
-            _setImplantChoice(null);
+        if (e.target && e.target.id === 'editorInput' && !e.target.value.trim() &&
+            (state.cbctReportType !== 'normal' || state.cbctTypeTouched)) {
+            _setCbctReportType('normal', false);
         }
     });
-    // A paste that replaces the whole draft (or fills an empty box) is a new
-    // patient: the previous answer must not carry over.
+    // A paste that replaces a whole existing draft is a new patient: the
+    // previous choice must not carry over. A paste into an EMPTY box keeps the
+    // choice (pick the type first, then paste); clearing the box already reset it.
     document.addEventListener('paste', function(e) {
         var t = e.target;
-        if (!t || t.id !== 'editorInput' || state.implantPlanning === null) return;
-        var whole = !t.value.trim() || (t.selectionStart === 0 && t.selectionEnd >= t.value.length);
-        if (whole) _setImplantChoice(null);
+        if (!t || t.id !== 'editorInput' || (state.cbctReportType === 'normal' && !state.cbctTypeTouched)) return;
+        var whole = !!t.value.trim() && t.selectionStart === 0 && t.selectionEnd >= t.value.length;
+        if (whole) _setCbctReportType('normal', false);
     });
 
     // Single source of truth for CBCT mode. ON: tick checkbox + set modality
@@ -4068,21 +4065,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // After finalization: only Opus for explicit re-generation (finalize/redo/rewrite)
         // Before finalization: Opus for any report-generation or review action
         var _useOpus = _isRegenMode || _isReportGen || (_isReviewAction && !state.hasReceivedFinalizedReport);
-        // CBCT: the trainee must say whether this is an implant planning report
-        // before any report is written or reviewed.
-        if (ctx.isCbct && _useOpus && state.implantPlanning === null) {
-            // Undo the loading state started above, then ask right at the button:
-            // one click answers and runs the request.
-            _btnStopLoading(btn);
-            if (_isFinalize) _btnStopLoading(_finBtn);
-            loadingEl.classList.add('d-none');
-            if (_isRegenMode) { state._regenerateMode = true; }
-            var _ipBar = document.getElementById('implantChoiceBar');
-            if (_ipBar) { _ipBar.classList.remove('d-none'); _ipBar.classList.add('implant-choice-pending'); }
-            var _anchor = (_finBtn && _finBtn.offsetParent && (_isFinalize || _isRegenMode)) ? _finBtn : btn;
-            _showImplantPopover(_anchor);
-            return;
-        }
         // In regen mode, prefix the question so the prompt treats it as a rewrite request
         var _effectiveQuestion = _isRegenMode
             ? 'Rewrite and finalize the full report with the following changes: ' + question
@@ -4101,7 +4083,10 @@ document.addEventListener('DOMContentLoaded', function() {
             use_opus: _useOpus,
             is_cbct: ctx.isCbct,
         };
-        if (ctx.isCbct) assistPayload.implant_planning = (state.implantPlanning === true);
+        if (ctx.isCbct) {
+            assistPayload.cbct_report_type = state.cbctReportType || 'normal';
+            assistPayload.implant_planning = (state.cbctReportType === 'implant');
+        }
         // Include external context if user arrived from another tool
         if (state.externalContext) {
             assistPayload.external_context = state.externalContext;
@@ -4231,6 +4216,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 must_check: (newIns.must_check && newIns.must_check.length)
                     ? newIns.must_check
                     : (data.response_type === 'full_report' ? [] : (oldIns.must_check || [])),
+                // CBCT genioplasty template applied -> fixed teaching card (no AI tokens)
+                genioplasty: data.response_type === 'full_report' ? !!data.genioplasty_applied : !!oldIns.genioplasty,
             };
 
             // Safety blockers (replace on each response — not accumulated)
@@ -4246,10 +4233,13 @@ document.addEventListener('DOMContentLoaded', function() {
             var _ipNotice = document.getElementById('implantNotice');
             if (_ipNotice) {
                 if (ctx.isCbct && data.implant_notice) {
-                    _ipNotice.innerHTML = '<i class="fas fa-info-circle me-1"></i><strong>Implant framework not applied.</strong> ' +
+                    var _isGenioPick = state.cbctReportType === 'genioplasty';
+                    _ipNotice.innerHTML = '<i class="fas fa-info-circle me-1"></i><strong>' +
+                        (_isGenioPick ? 'Genioplasty template not applied.' : 'Implant framework not applied.') + '</strong> ' +
                         String(data.implant_notice).replace(/</g, '&lt;');
                     _ipNotice.classList.remove('d-none');
-                    showToast('Not an implant planning case: implant framework not applied.', 'warning', 6000);
+                    showToast(_isGenioPick ? 'Not a genioplasty planning case: template not applied.'
+                                           : 'Not an implant planning case: implant framework not applied.', 'warning', 6000);
                 } else {
                     _ipNotice.classList.add('d-none');
                 }
@@ -5507,7 +5497,7 @@ document.addEventListener('DOMContentLoaded', function() {
             (ins.differentials_to_consider && ins.differentials_to_consider.length) ||
             ins.recommendation_check || ins.teaching_point ||
             (ins.surgeon_checklist && ins.surgeon_checklist.length) ||
-            (ins.must_check && ins.must_check.length);
+            (ins.must_check && ins.must_check.length) || ins.genioplasty;
 
         if (hasInsights) {
             // CBCT: ranked "check before signing" list (replaces overlapping paragraphs)
@@ -5550,6 +5540,8 @@ document.addEventListener('DOMContentLoaded', function() {
             renderInsight('insightQuality', 'insightQualityText', ins.quality_assessment);
             renderInsight('insightRecommendation', 'insightRecommendationText', ins.recommendation_check);
             renderInsight('insightTeaching', 'insightTeachingText', ins.teaching_point);
+            var genioEl = document.getElementById('insightGenio');
+            if (genioEl) genioEl.classList.toggle('d-none', !ins.genioplasty);
 
             // Reset pearl save button when new teaching point arrives
             var pearlBtn = document.getElementById('savePearlBtn');
@@ -7233,7 +7225,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Restore CBCT module state (explicit flag or auto-detected from modality/region)
             var _rCbct = document.getElementById('inputCbctMode');
             if (_rCbct) _rCbct.checked = !!savedData.isCbct || _isCbctActive(savedData.modality || '', savedData.bodySection || '');
-            if (window._setImplantChoice) _setImplantChoice(null);   // restored session: ask again
+            if (window._setCbctReportType) _setCbctReportType('normal', false);   // restored session: back to Normal
             _updateCbctBadge();
             _clearAutosave();
             updateActionButtonState();
@@ -8703,13 +8695,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 <style>
-/* CBCT implant planning choice (above the draft box) */
-.implant-popover {
-    position: absolute; z-index: 1080; max-width: 320px;
-    background: var(--bs-body-bg); border: 2px solid var(--brand-primary);
-    border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
-    font-size: 0.85rem;
-}
+/* CBCT report type bar (above the draft box) */
 .implant-choice-bar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
     padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; border-radius: 8px;

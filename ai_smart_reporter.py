@@ -2314,7 +2314,7 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
                       body_section='', external_context=None, resources=None,
                       has_finalized_report=False, previous_insights=None,
                       model_override=None, is_cbct=False, implant_planning=None,
-                      report_mode=None):
+                      report_mode=None, cbct_report_type=None):
     """
     Unified AI assistant: corrections + direct answer + clinical insights.
     Single API call returns all three layers.
@@ -2433,12 +2433,24 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
             except Exception as exc:
                 logger.warning("Implant planning check failed: %s", exc)
 
+    # Genioplasty planning: also the trainee's choice (report-type bar), checked
+    # against the draft; a mismatch -> template NOT applied + notice.
+    _genio = False
+    if effective_cbct and cbct_report_type == 'genioplasty':
+        _implant = False
+        try:
+            from cbct_frameworks import genioplasty_check
+            _genio, _implant_notice = genioplasty_check(clinical_question, report_text)
+        except Exception as exc:
+            logger.warning("Genioplasty check failed: %s", exc)
+
     # Case-type frameworks: only those relevant to this referral are sent (CBCT only).
     _framework_section = ''
     if effective_cbct:
         try:
             from cbct_frameworks import framework_section
-            _framework_section = framework_section(clinical_question, report_text, implant=_implant)
+            _framework_section = framework_section(clinical_question, report_text, implant=_implant,
+                                                   report_type='genioplasty' if _genio else None)
         except Exception as exc:
             logger.warning("CBCT framework selection failed: %s", exc)
 
@@ -2573,6 +2585,7 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
         parsed['detected_clinical_question'] = detected_cq
         parsed['implant_notice'] = _implant_notice
         parsed['implant_applied'] = _implant
+        parsed['genioplasty_applied'] = _genio
         # Deterministic error-detection net (direction, anatomy/jaw, identity,
         # laterality vs question, classification tables, measurement form,
         # orphan placeholders). Runs on the draft AND the output. Never blocks.

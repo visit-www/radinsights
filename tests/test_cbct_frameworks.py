@@ -155,3 +155,42 @@ def test_choice_forces_framework_in_or_out():
     assert 'COMPLETION MODE' in s
     # an existing-implant complication case never gets the block when the answer is No
     assert 'IMPLANT PLANNING' not in framework_section('LL6 implant mobile?', _EXISTING, implant=False)
+
+
+# ---- Genioplasty planning (report-type bar) ----
+from cbct_frameworks import genioplasty_check, framework_section as _fs
+
+
+def test_genioplasty_check_accepts_planning_wording():
+    assert genioplasty_check('', 'Planned Le Fort I and genioplasty. Chin deviated to the left.')[0]
+    assert genioplasty_check('Orthognathic work-up, skeletal class III', '')[0]
+
+
+def test_genioplasty_check_refuses_unrelated_draft():
+    ok, notice = genioplasty_check('LL8 removal', 'LL8 mesioangular, close to the ID canal.')
+    assert not ok and 'NOT applied' in notice
+
+
+def test_genioplasty_mode_sends_only_its_template():
+    out = _fs('Planned genioplasty', 'LL8 impacted. Remove LL8. Implant planning LR6 site.',
+              report_type='genioplasty')
+    assert 'GENIOPLASTY / ORTHOGNATHIC PRE-SURGICAL PLANNING' in out
+    for other in ("SURGEON'S CHECKLIST", 'THIRD MOLAR:', 'IMPLANT PLANNING —', 'ORTHOGNATHIC / DENTOFACIAL'):
+        assert other not in out
+    assert 'NEVER write SNA, SNB, ANB, Wits' in out
+
+
+def test_report_type_none_keeps_old_output():
+    d = 'Implant planning LR6 site. Bone height 12 mm.'
+    assert _fs('', d, implant=True) == _fs('', d, implant=True, report_type=None)
+
+
+def test_genioplasty_check_refuses_pell_gregory_class():
+    ok, _ = genioplasty_check('LL8 removal', 'LL8 mesioangular, Pell and Gregory Class II, position B.')
+    assert not ok
+    assert not genioplasty_check('', 'Lesion in the symphysis region. Kennedy class III.')[0]
+
+
+def test_genioplasty_check_accepts_skeletal_class():
+    assert genioplasty_check('', 'Class II skeletal pattern, retrognathic mandible.')[0]
+    assert genioplasty_check('', 'Skeletal class III for bimaxillary surgery.')[0]

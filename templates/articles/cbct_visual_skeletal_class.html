@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% from 'partials/_schema_medical.html' import medical_web_page %}
+
+{% block title %}Skeletal Class on CBCT: Describe It, Don't Measure It | RadInsights{% endblock %}
+{% block meta_description %}How to call skeletal Class I, II or III by eye on a CBCT using A-point and B-point, why cephalometric numbers (SNA, SNB, ANB, Wits) do not belong in a genioplasty or orthognathic CBCT report, and the surgical hazards to report instead.{% endblock %}
+{% block og_title %}Skeletal Class on CBCT: Describe It, Don't Measure It{% endblock %}
+{% block og_description %}A-point and B-point made simple, the 3-line visual skeletal class guide, why ceph numbers stay out of the report, and the four genioplasty deal-breakers.{% endblock %}
+
+{% block extra_schema %}
+{{ medical_web_page(
+    "Skeletal Class on CBCT: Describe It, Don't Measure It",
+    'How to call skeletal class by eye on CBCT with A-point and B-point, and why cephalometric measurements stay out of the report.',
+    'https://www.radinsights.xyz/case-library/articles/cbct-visual-skeletal-class',
+    'Dentomaxillofacial Radiology'
+) }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.radinsights.xyz/" },
+    { "@type": "ListItem", "position": 2, "name": "Case Library", "item": "https://www.radinsights.xyz/case-library" },
+    { "@type": "ListItem", "position": 3, "name": "Skeletal Class on CBCT", "item": "https://www.radinsights.xyz/case-library/articles/cbct-visual-skeletal-class" }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block mobile_breadcrumb %}
+<li class="breadcrumb-item"><a href="/case-library" class="text-white text-decoration-none">Case Library</a></li>
+<li class="breadcrumb-item active text-white-50">Skeletal Class on CBCT</li>
+{% endblock %}
+
+{% block content %}
+{% include 'articles/_article_style.html' %}
+<div class="container py-4">
+  <div class="row justify-content-center"><div class="col-12 col-lg-9 col-xl-8 ri-article">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item"><a href="/case-library" class="text-decoration-none">Case Library</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Skeletal Class on CBCT</li>
+      </ol>
+    </nav>
+
+    <p class="ri-kicker">CBCT reporting · Genioplasty and orthognathic planning</p>
+    <h1>Skeletal class on CBCT: describe it, don't measure it</h1>
+    <p class="lead">On a genioplasty or orthognathic planning scan, say which skeletal class the patient looks like, in one hedged sentence. Leave the cephalometric numbers to the surgical team's planning software. Spend your time on the findings that can hurt the patient.</p>
+
+    <div class="ri-box">
+      <strong>The sentence to use</strong>
+      <p class="mb-0 mt-1"><em>"Sagittal skeletal relationship appears grossly Class [I / II / III] (visual assessment only; formal 3D cephalometric analysis deferred to the surgical/orthodontic team)."</em></p>
+    </div>
+
+    <h2>1. What A-point and B-point are</h2>
+    <p>Look at the face from the side. The front of the upper jaw and the front of the lower jaw each curve inwards a little, just in front of the incisor roots. The deepest point of each curve is the landmark.</p>
+    <ul>
+      <li><strong>A-point</strong> (upper jaw): the deepest point of the front curve of the maxilla, between the base of the nose (anterior nasal spine) and the bump over the upper incisor roots.</li>
+      <li><strong>B-point</strong> (lower jaw): the deepest point of the front curve of the mandible, between the bump over the lower incisor roots and the chin (pogonion).</li>
+    </ul>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="abTitle" class="w-100">
+        <title id="abTitle">Side profiles of Class I, II and III jaws with A-point and B-point marked</title>
+        {% for cx, label, bx, chin, caption in [(105, 'Class I', 92, 96, 'Straight: B just behind A'), (320, 'Class II', 72, 74, 'Convex: B well behind A'), (535, 'Class III', 112, 120, 'Concave: B level or ahead')] %}
+        <g transform="translate({{ cx - 105 }},0)">
+          <path d="M60 20 C 90 26, 100 40, 108 58 C 100 66, 98 76, 104 92 C 112 104, 110 112, 96 118" class="ri-bone"/>
+          <path d="M{{ bx + 6 }} 128 C {{ bx + 18 }} 138, {{ bx + 14 }} 150, {{ bx }} 160 C {{ bx - 6 }} 172, {{ chin + 6 }} 186, {{ chin + 12 }} 198 C {{ chin + 8 }} 212, {{ chin - 20 }} 216, 50 210" class="ri-bone"/>
+          <line x1="102" y1="70" x2="102" y2="205" class="ri-guide"/>
+          <circle cx="99" cy="78" r="5" class="ri-pt-a"/><text x="112" y="82" class="ri-lbl">A</text>
+          <circle cx="{{ bx - 3 }}" cy="160" r="5" class="ri-pt-b"/><text x="{{ bx - 22 }}" y="164" class="ri-lbl">B</text>
+          <text x="105" y="14" text-anchor="middle" class="ri-h">{{ label }}</text>
+          <text x="105" y="228" text-anchor="middle" class="ri-cap">{{ caption }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Schematic only. The dashed line drops straight down from A-point; see where B-point sits against it.</figcaption>
+    </figure>
+    <p><strong>Finding them on CBCT:</strong> open the mid-sagittal slice (or the 3D surface render seen from the side) with the head in natural head position. Follow the front surface of the maxilla down from the nose to the incisors and mark the deepest point: that is A. Do the same on the mandible, from the lower incisors down to the chin: that is B.</p>
+
+    <h2>2. Reading the class by eye</h2>
+    <p>Ignore the teeth. Compare only where B-point sits front-to-back against A-point:</p>
+    <table class="table table-sm ri-table">
+      <thead><tr><th>Class</th><th>What you see</th><th>Profile</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Class I</strong></td><td>B-point sits just slightly behind A-point (roughly 2–4 mm)</td><td>Straight, balanced</td></tr>
+        <tr><td><strong>Class II</strong></td><td>B-point and chin sit clearly well behind A-point</td><td>Convex: small or set-back lower jaw</td></tr>
+        <tr><td><strong>Class III</strong></td><td>B-point sits directly below, or ahead of, A-point</td><td>Concave: prominent lower jaw</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Jaws or teeth: which decides the class?</h2>
+    <p><strong>The jaws (A and B), not the bite.</strong> Skeletal class describes how the two jaw bases sit against each other. The way the teeth meet (Angle's molar relationship, incisor overjet) is the <em>dental</em> class, and the two can disagree.</p>
+    <ul>
+      <li><strong>Dental compensation hides the jaw problem.</strong> In a Class III patient the upper incisors often tip forwards and the lower incisors tip back, so the front teeth can meet almost normally while the jaws are clearly mismatched. In Class II the opposite happens. Judge by the teeth and you will call it wrong.</li>
+      <li><strong>Orthodontic treatment changes the bite</strong>, and many planning patients are mid-way through it (pre-surgical decompensation), so the bite is in a deliberately abnormal position.</li>
+      <li><strong>Use the bite as a separate line</strong>: report an anterior open bite, crossbite or midline shift on its own. It is useful, but it is not the skeletal class.</li>
+    </ul>
+    <p><strong>Pitfalls with A and B:</strong></p>
+    <ul>
+      <li><strong>Head position.</strong> A tilted head moves B forwards or backwards against A. Judge in natural head position, or mentally correct for the tilt; say so if the scan is tilted.</li>
+      <li><strong>A long, steep lower face</strong> (high-angle, open bite) rotates the chin down and back, so B sits further back than the jaw length alone would suggest. That is still a real Class II look; describe the vertical pattern too.</li>
+      <li><strong>Very tipped incisors</strong> slightly move the curve that B-point sits on. When the picture is borderline, say "appears" and let the planning team measure.</li>
+    </ul>
+
+    <h2>4. Why cephalometric numbers stay out of the report</h2>
+    <ol>
+      <li><strong>The surgeons don't use your numbers.</strong> Orthodontists and maxillofacial surgeons load the scan straight into virtual surgical planning or 3D cephalometric software, with their own preferred analysis and landmark rules. Your job is not to repeat their software: it is to clear the scan for disease, anatomy and surgical hazards.</li>
+      <li><strong>The eye is fast and good enough.</strong> On the mid-sagittal slice and the 3D render an experienced reader can call Class I, II or III, and the vertical pattern (high angle, open bite, asymmetry), in seconds. Plotting landmarks by hand takes much longer and is hard to repeat consistently without dedicated tools.</li>
+      <li><strong>A wrong number is worse than no number.</strong> A hand-measured SNA or ANB in a signed report invites someone to rely on it. Many dentoalveolar volumes don't even include sella and nasion, so the measurement isn't possible at all.</li>
+    </ol>
+    <p>Want the numbers themselves, and what they mean? See <a href="/case-library/articles/skeletal-class-cephalometric-measurements">Skeletal class measurements: SNA, SNB, ANB and Wits</a>.</p>
+
+    <h2>5. What to measure instead</h2>
+    <p>For a Le Fort I and genioplasty scan, measure what can injure the patient or spoil the operation:</p>
+    <ul>
+      <li><strong>Bone below the lower front root tips</strong>, down to the lower border of the mandible (about 5 mm is usually wanted below the apices for the chin cut).</li>
+      <li><strong>The anterior loop of the mental nerve</strong>: how far it runs forward of the mental foramen, if visible.</li>
+      <li><strong>The maxillary sinuses</strong>: mucosal thickening and whether the osteomeatal complexes are open.</li>
+      <li><strong>The width of a prominent midline lingual canal</strong> (over about 1.5 mm).</li>
+    </ul>
+
+    <h2>6. Genial tubercles and lingual foramina</h2>
+    <ul>
+      <li><strong>Genial tubercles</strong> are small bony bumps on the inner (tongue-side) surface of the chin, in the midline, in its lower half. The upper pair anchors the genioglossus muscle, the lower pair the geniohyoid. <em>On CBCT:</em> a small spike on the inner cortex on the mid-sagittal slice; two small bumps either side of the midline on the axial slice.</li>
+      <li><strong>Lingual foramina</strong> are small holes in the inner cortex of the chin, usually in the midline just above (and sometimes below) the genial tubercles. They carry branches of the sublingual and submental arteries into the bone. <em>On CBCT:</em> a thin dark canal with a bright rim, running from the inner cortex into the chin bone on the mid-sagittal slice; a dark dot in the midline on the axial slice. If it is wider than about 1.5–2 mm, report the width: cutting it can cause a floor-of-mouth haematoma.</li>
+    </ul>
+
+    <h2>7. The four deal-breakers: never miss these</h2>
+    <ol>
+      <li><strong>Anterior loop of the mental nerve.</strong> A 3–4 mm loop missed at the chin cut causes permanent lower-lip numbness.</li>
+      <li><strong>Sinus fluid or a blocked osteomeatal complex.</strong> Flag it before a Le Fort I osteotomy, or a post-operative sinus infection can follow.</li>
+      <li><strong>A prominent lingual canal</strong> (over about 1.5–2 mm): real risk of floor-of-mouth haematoma during genioplasty.</li>
+      <li><strong>Condylar erosion or resorption.</strong> Pre-existing condylar damage is a major cause of the jaw slipping back after surgery (relapse).</li>
+    </ol>
+
+    <div class="ri-box mt-4">
+      <strong>In one line:</strong> call the class from A and B by eye, hedge it, skip the numbers, and report the four deal-breakers.
+    </div>
+    <p class="small text-muted mt-3">Educational content for radiology and dental trainees; not a substitute for local guidance or the surgical team's planning analysis.</p>
+  </div></div>
+</div>
+{% endblock %}

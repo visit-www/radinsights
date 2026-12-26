@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% from 'partials/_schema_medical.html' import medical_web_page %}
+
+{% block title %}Skeletal Class Measurements: SNA, SNB, ANB and Wits Explained | RadInsights{% endblock %}
+{% block meta_description %}A plain-language guide to cephalometric skeletal class: the S, N, A and B landmarks, normal SNA, SNB and ANB values, the Wits appraisal, their limits, and when these numbers belong in a CBCT report (rarely).{% endblock %}
+{% block og_title %}Skeletal Class Measurements: SNA, SNB, ANB and Wits{% endblock %}
+{% block og_description %}Landmarks, normal values and limits of SNA, SNB, ANB and the Wits appraisal, explained simply for radiology and dental trainees.{% endblock %}
+
+{% block extra_schema %}
+{{ medical_web_page(
+    "Skeletal Class Measurements: SNA, SNB, ANB and Wits",
+    "Cephalometric skeletal class landmarks, normal values and limitations, explained for trainees.",
+    'https://www.radinsights.xyz/case-library/articles/skeletal-class-cephalometric-measurements',
+    'Dentomaxillofacial Radiology'
+) }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.radinsights.xyz/" },
+    { "@type": "ListItem", "position": 2, "name": "Case Library", "item": "https://www.radinsights.xyz/case-library" },
+    { "@type": "ListItem", "position": 3, "name": "Skeletal Class Measurements", "item": "https://www.radinsights.xyz/case-library/articles/skeletal-class-cephalometric-measurements" }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block mobile_breadcrumb %}
+<li class="breadcrumb-item"><a href="/case-library" class="text-white text-decoration-none">Case Library</a></li>
+<li class="breadcrumb-item active text-white-50">Skeletal Class Measurements</li>
+{% endblock %}
+
+{% block content %}
+{% include 'articles/_article_style.html' %}
+<div class="container py-4">
+  <div class="row justify-content-center"><div class="col-12 col-lg-9 col-xl-8 ri-article">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item"><a href="/case-library" class="text-decoration-none">Case Library</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Skeletal Class Measurements</li>
+      </ol>
+    </nav>
+
+    <p class="ri-kicker">Cephalometrics · Reference</p>
+    <h1>Skeletal class measurements: SNA, SNB, ANB and Wits</h1>
+    <p class="lead">These are the classic numbers orthodontists and surgeons use to grade how the upper and lower jaws sit against each other. Know what they mean. On a CBCT report, though, you describe the class by eye and leave the numbers to the planning software: see <a href="/case-library/articles/cbct-visual-skeletal-class">Skeletal class on CBCT: describe it, don't measure it</a>.</p>
+
+    <h2>1. The four landmarks</h2>
+    <table class="table table-sm ri-table">
+      <thead><tr><th>Landmark</th><th>Where it is</th></tr></thead>
+      <tbody>
+        <tr><td><strong>S</strong> (sella)</td><td>The centre of the pituitary fossa (sella turcica) in the skull base.</td></tr>
+        <tr><td><strong>N</strong> (nasion)</td><td>The front of the suture between the frontal and nasal bones, at the top of the nose.</td></tr>
+        <tr><td><strong>A</strong> (A-point)</td><td>The deepest point of the front curve of the upper jaw, between the base of the nose and the upper incisor roots.</td></tr>
+        <tr><td><strong>B</strong> (B-point)</td><td>The deepest point of the front curve of the lower jaw, between the lower incisor roots and the chin.</td></tr>
+      </tbody>
+    </table>
+    <p>The line from S to N (the <strong>SN line</strong>) is the reference: it stands for the skull base, which the jaws are measured against.</p>
+
+    <h2>2. The angles</h2>
+    <table class="table table-sm ri-table">
+      <thead><tr><th>Measure</th><th>What it tells you</th><th>Typical value</th></tr></thead>
+      <tbody>
+        <tr><td><strong>SNA</strong></td><td>How far forward the upper jaw sits under the skull base</td><td>About 82° (± 3°)</td></tr>
+        <tr><td><strong>SNB</strong></td><td>How far forward the lower jaw sits</td><td>About 80° (± 3°)</td></tr>
+        <tr><td><strong>ANB</strong> = SNA − SNB</td><td>How the two jaws sit against each other</td><td>About 2–4°</td></tr>
+      </tbody>
+    </table>
+    <table class="table table-sm ri-table">
+      <thead><tr><th>ANB</th><th>Skeletal class</th></tr></thead>
+      <tbody>
+        <tr><td>2–4°</td><td><strong>Class I</strong>: jaws balanced</td></tr>
+        <tr><td>More than 4°</td><td><strong>Class II</strong>: lower jaw behind the upper (or upper jaw forward)</td></tr>
+        <tr><td>Less than 2°, or negative</td><td><strong>Class III</strong>: lower jaw level with or ahead of the upper</td></tr>
+      </tbody>
+    </table>
+    <p>SNA and SNB tell you <em>which</em> jaw is at fault. ANB of 7° could be a normal lower jaw with a forward upper jaw, or a normal upper jaw with a small lower jaw: the operation is completely different.</p>
+
+    <h2>3. The Wits appraisal</h2>
+    <p>The Wits appraisal avoids the skull base. Draw the <strong>functional occlusal plane</strong> (the line through the overlapping back teeth). Drop a perpendicular onto it from A-point (meeting it at <strong>AO</strong>) and from B-point (at <strong>BO</strong>), then measure the distance from AO to BO.</p>
+    <ul>
+      <li><strong>Normal:</strong> AO and BO about the same point in women (about 0 mm); BO about 1 mm ahead of AO in men (about −1 mm).</li>
+      <li><strong>Class II:</strong> AO clearly ahead of BO (a larger positive value).</li>
+      <li><strong>Class III:</strong> BO clearly ahead of AO (a negative value).</li>
+    </ul>
+    <p>Use it to check ANB, especially when the skull base looks unusual.</p>
+
+    <h2>4. Why these numbers can mislead</h2>
+    <ul>
+      <li><strong>The skull base varies.</strong> If the SN line is unusually steep, or nasion sits far forward or back, SNA, SNB and ANB all shift although the jaws haven't changed.</li>
+      <li><strong>Jaw rotation.</strong> A long, steep lower face rotates the chin back, which changes ANB without any change in jaw length.</li>
+      <li><strong>The occlusal plane moves.</strong> Wits depends on where you draw it, and orthodontic treatment changes it.</li>
+      <li><strong>Landmarks are hard to place repeatably</strong>, especially A-point and B-point, which sit on gentle curves.</li>
+    </ul>
+    <p>That is why planning teams use several measurements together, plus the soft-tissue profile and the clinical examination, in dedicated software.</p>
+
+    <h2>5. On CBCT</h2>
+    <ul>
+      <li>These measurements need a <strong>large field of view</strong> that includes sella and nasion. A small dentoalveolar volume does not, so they can't be made.</li>
+      <li>They are made on a <strong>synthesised lateral cephalogram</strong> or with <strong>3D landmarks</strong> in cephalometric or virtual surgical planning software, not by measuring off an arbitrary slice.</li>
+      <li>In the radiology report, state the class by eye in one hedged sentence and report the surgical hazards. <a href="/case-library/articles/cbct-visual-skeletal-class">Here is how, and why.</a></li>
+    </ul>
+
+    <div class="ri-box mt-4">
+      <strong>In one line:</strong> ANB 2–4° is Class I, over 4° Class II, under 2° Class III; SNA and SNB show which jaw is responsible; Wits checks it against the bite. These are planning-software numbers, not report numbers.
+    </div>
+    <p class="small text-muted mt-3">Educational reference. Normal values vary with ethnicity, age and the analysis used; follow the planning team's chosen analysis.</p>
+  </div></div>
+</div>
+{% endblock %}

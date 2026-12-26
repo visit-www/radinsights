@@ -33,6 +33,27 @@
                 <span class="badge bg-light text-dark border mt-2">{{ cases|length }} published cases</span>
             </div>
 
+            {% if articles %}
+            <!-- Teaching articles -->
+            <div class="mb-4">
+                <h6 class="text-uppercase small fw-semibold mb-2" style="color: var(--brand-neutral); letter-spacing: .05em;">
+                    <i class="fas fa-newspaper me-1"></i>Articles
+                </h6>
+                <div class="row g-2">
+                    {% for slug, art in articles.items() %}
+                    <div class="col-12 col-md-6">
+                        <a href="/case-library/articles/{{ slug }}" class="card h-100 text-decoration-none">
+                            <div class="card-body py-2 px-3">
+                                <div class="fw-semibold" style="color: var(--brand-primary);">{{ art.title }}</div>
+                                <div class="small text-muted">{{ art.summary }}</div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Search & Filter -->
             <div class="mb-4" style="max-width:560px;margin:0 auto;">
                 <div class="input-group">

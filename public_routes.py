@@ -12,7 +12,7 @@ URL structure:
 
 import json
 import os
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, abort
 
 from models import db, Case, CaseImage, CaseStatus
 
@@ -58,7 +58,8 @@ def case_library():
         first_img = CaseImage.query.filter_by(case_id=case.id).first()
         case._thumb = first_img.image_thumbnail_url if first_img and first_img.image_thumbnail_url else None
 
-    return render_template('public_case_library.html', cases=cases)
+    return render_template('public_case_library.html', cases=cases,
+                           articles=CASE_LIBRARY_ARTICLES)
 
 
 @public_bp.route('/case-library/<int:case_id>')
@@ -84,6 +85,30 @@ def case_preview(case_id):
                            images=images,
                            discussion_html=discussion_html,
                            question_count=question_count)
+
+
+# Public teaching articles in the Case Library section (static templates).
+CASE_LIBRARY_ARTICLES = {
+    'cbct-visual-skeletal-class': {
+        'template': 'articles/cbct_visual_skeletal_class.html',
+        'title': "Skeletal class on CBCT: describe it, don't measure it",
+        'summary': 'A-point and B-point, the visual Class I / II / III guide, and the four genioplasty deal-breakers.',
+    },
+    'skeletal-class-cephalometric-measurements': {
+        'template': 'articles/skeletal_class_measurements.html',
+        'title': 'Skeletal class measurements: SNA, SNB, ANB and Wits',
+        'summary': 'The landmarks, normal values and limits of the classic cephalometric numbers.',
+    },
+}
+
+
+@public_bp.route('/case-library/articles/<slug>')
+def case_library_article(slug):
+    """Public teaching article (SEO)."""
+    art = CASE_LIBRARY_ARTICLES.get(slug)
+    if not art:
+        abort(404)
+    return render_template(art['template'])
 
 
 @public_bp.route('/contrast-reaction-card')

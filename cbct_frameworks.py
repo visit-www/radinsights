@@ -218,6 +218,83 @@ ORTHOGNATHIC = (
     "the synthesised cephalogram; derive ANB) — never the patient's angle."
 )
 
+GENIOPLASTY = (
+    "GENIOPLASTY / ORTHOGNATHIC PRE-SURGICAL PLANNING (virtual surgical planning, VSP) — the "
+    "trainee chose this report type. Read the case as the MAXILLOFACIAL SURGEON planning the "
+    "osteotomy cuts: what can injure the patient or ruin the operation. This block REPLACES the "
+    "house findings order: build report_text in the headed structure below, in this order. Keep "
+    "the referral section (verbatim-in-content, as the draft gave it) and the courtesy line "
+    "above it, and the image disclaimer placeholder at the end. NEVER copy example wording into "
+    "the CLINICAL HISTORY or anywhere else: the history is the trainee's own (none -> no history "
+    "section).\n"
+    "  Headings (plain text, each on its own line): 'TECHNIQUE AND SCAN QUALITY:', 'FINDINGS:', "
+    "'1. Maxilla and Le Fort I osteotomy zone:', '2. Mandible and genioplasty zone:', "
+    "'3. Temporomandibular joints:', '4. Dentition, third molars and skeletal pattern:', "
+    "'5. Upper airway and soft tissues (screen):', 'CONCLUSION:'. A section whose region is "
+    "outside the field of view is one line saying so; nothing is blanked for it.\n"
+    "  Items, with a run-in label each (one choice chip per bracket for an item the draft does "
+    "not state; the states listed are the chip options):\n"
+    "  TECHNIQUE: field of view and coverage — adequate / suboptimal with infraorbital rims, "
+    "glenoid fossae or chin soft tissues clipped (name which); occlusion — teeth in occlusion / "
+    "open bite / slight separation; head position — natural head position maintained / head "
+    "tilted; image quality — diagnostic / beam-hardening artefact from orthodontic brackets or "
+    "restorations; motion artefact — none / mild / severe.\n"
+    "  1. MAXILLA: infraorbital foramina — symmetrical, not low-lying / low-lying foramen "
+    "(R/L); maxillary sinus, right and left separately — clear / mucosal thickening (type the "
+    "thickness after choosing) / retention cyst / opacified / fluid level; osteomeatal "
+    "complexes — patent bilaterally / obstructed on the right / on the left; pterygoid plates "
+    "and pterygomaxillary junctions — intact, no aberrant fusion / variant (describe); nasal "
+    "septum — midline / deviated to the right / to the left (with or without spur); inferior "
+    "turbinates — normal / hypertrophied; nasal floor — symmetrical / higher on the R/L; "
+    "anterior maxillary bone over the root apices — adequate / thin, roots close to the nasal "
+    "floor or pyriform rim; nasopalatine canal — normal size and position / dilated / close to "
+    "the central incisor roots.\n"
+    "  2. MANDIBLE: symphysis labial and lingual cortices — intact / thinned / breached; chin "
+    "— symmetrical / deviated to the R/L (type the mm); genial tubercles and lingual foramina — "
+    "unremarkable / prominent midline lingual canal or foramen (type the diameter); bone below "
+    "the anterior root apices — NUMBER blank: vertical height from the incisor/canine apices to "
+    "the inferior border [__ mm]; mental foramen, right and left — position: below the first premolar "
+    "apex / between the premolar apices / below the second premolar apex / distal to the second "
+    "premolar; anterior loop — not identified / "
+    "present (type the mm it extends anterior to the foramen); ID canals — symmetrical and "
+    "corticated / variant (lingual or buccal course, bifid canal: name the side); mandibular "
+    "body and ramus — normal cortical and trabecular pattern / lesion or fracture (describe).\n"
+    "  3. TMJs, right and left separately: condylar head — normal / flattening / osteophyte / "
+    "subchondral sclerosis / erosion / bifid; glenoid fossa and articular eminence — smooth and "
+    "well-corticated / degenerative change; joint space — normal, condyle concentric / narrowed "
+    "superiorly / narrowed posteriorly. Condylar symmetry — symmetrical / R/L hypoplasia / R/L "
+    "hyperplasia.\n"
+    "  4. DENTITION AND SKELETAL PATTERN: skeletal relationship — ALWAYS this sentence with one "
+    "chip: 'Sagittal skeletal relationship appears grossly [skeletal class] (visual assessment "
+    "only; formal 3D cephalometric analysis deferred to the surgical/orthodontic team).' with "
+    "options Class I / Class II / Class III. NEVER write SNA, SNB, ANB, Wits or any cephalometric "
+    "angle or distance in report_text, even if the trainee measured one (move it to review."
+    "must_check: 'Cephalometric values are left to the planning software; remove from the "
+    "report?'). Vertical / transverse discrepancy — none evident / anterior open bite / "
+    "crossbite / midline shift; orthodontic hardware, implants, restorations — present (name) / "
+    "absent; third molars — absent / present (position, and whether near the osteotomy line or "
+    "ID canal); other dental pathology — none / list.\n"
+    "  5. AIRWAY AND SOFT TISSUES: pharyngeal airway — patent / narrowed retropalatal / "
+    "narrowed retroglossal (only if visually striking); incidental findings — none / list "
+    "(e.g. carotid calcification, stylohyoid ligament calcification, tonsilloliths).\n"
+    "  CONCLUSION, numbered: 1 'Suitability for VSP:' coverage and positioning adequate / "
+    "suboptimal (reason). 2 'Key surgical considerations:' one line each for Maxilla, "
+    "Genioplasty, TMJs, summarising ONLY what the findings above state (a still-blank item is "
+    "referred to as 'as above', never a second blank). 3 'Dental / incidental findings:' or "
+    "'None requiring pre-operative attention' only when the findings support it. No 'No "
+    "further finding of note.' line and no separate Comment in this report type.\n"
+    "  Never pre-choose a state or write a normal the trainee did not give: every unstated item "
+    "is a chip, every option a complete phrase with no digit and no '__'. Labels '<section> · "
+    "<item>' (max 5 words); hints max 30 words on HOW to assess it (plane, landmark, pitfall), "
+    "never a value. Hints may carry the surgical thresholds as teaching: about 5 mm of bone is "
+    "usually wanted below the apices for the chin cut; a lingual canal over about 1.5-2 mm "
+    "carries floor-of-mouth bleeding risk; a nasopalatine canal over about 4 mm is dilated. Do "
+    "not put any cheat sheet, teaching text or thresholds in report_text. Flag in review.must_check "
+    "(hedged, one line each) any stated finding among the four deal-breakers: an anterior loop "
+    "near the chin cut, sinus fluid level or blocked OMC before Le Fort I, a prominent lingual "
+    "canal, condylar erosion or resorption (relapse risk)."
+)
+
 FRAMEWORKS = {
     'surgical': SURGICAL,
     'third_molar': THIRD_MOLAR,
@@ -228,6 +305,7 @@ FRAMEWORKS = {
     'sinus': SINUS,
     'implant': IMPLANT,
     'orthognathic': ORTHOGNATHIC,
+    'genioplasty': GENIOPLASTY,
 }
 
 # ---------------------------------------------------------------------------
@@ -373,9 +451,47 @@ def implant_framework_applies(clinical_question='', draft='', implant=None):
         bool(_TRIGGER_RE['implant'].search(clinical_question or ''))
 
 
-def framework_section(clinical_question='', draft='', implant=None):
+# Genioplasty / orthognathic planning is also the trainee's choice (report-type
+# bar above the draft). A "Genioplasty" pick is checked against the draft: a
+# draft with no orthognathic / chin / surgical-planning wording gets the
+# template NOT applied and a notice.
+_GENIO_RE = re.compile(
+    r'\b(?:genioplast\w*|orthognathic|le\s?fort|bsso|bimax\w*|sagittal\s+split|'
+    r'(?:maxillary|mandibular|chin|segmental)\s+osteotom\w*|'
+    r'virtual\s+surgical\s+planning|vsp|chin\s+(?:surgery|advancement|reduction|deviat\w*|asymmetr\w*)|'
+    r'mentoplast\w*|skeletal\s+(?:class|pattern|relationship|discrepanc\w*)|'
+    r'(?:skeletal|angle\W?s?|malocclusion)\s+class\s+(?:i{1,3}|[123])\b|class\s+(?:i{1,3}|[123])\s+(?:skeletal|malocclusion)|'
+    r'retrognath\w*|prognath\w*|micrognath\w*|mandibular\s+(?:advancement|setback|asymmetr\w*)|'
+    r'maxillary\s+(?:advancement|impaction)|dentofacial|facial\s+asymmetr\w*|'
+    r'genial\s+tubercl\w*|cephalometr\w*|anterior\s+open\s+bite)', re.IGNORECASE)
+
+
+def genioplasty_check(clinical_question='', draft=''):
+    """When the trainee chose genioplasty planning, does the case read as one?
+    Returns (ok, notice)."""
+    text = (clinical_question or '') + '\n' + (draft or '')
+    if _GENIO_RE.search(text):
+        return True, ''
+    return False, ("You selected genioplasty planning, but this draft has no genioplasty, "
+                   "orthognathic or surgical-planning wording (chin, osteotomy, skeletal "
+                   "pattern, VSP). The genioplasty template was NOT applied; the report was "
+                   "reviewed with the checks that fit the case.")
+
+
+def framework_section(clinical_question='', draft='', implant=None, report_type=None):
     """Text block for the user prompt: the frameworks that apply to this case, or a note.
-    implant=True/False (the trainee's checked answer) forces the IMPLANT block in or out."""
+    implant=True/False (the trainee's checked answer) forces the IMPLANT block in or out.
+    report_type='genioplasty' (checked choice) sends ONLY the genioplasty template."""
+    if report_type == 'genioplasty':
+        return ("CASE-TYPE FRAMEWORK FOR THIS CASE — GENIOPLASTY PLANNING COMPLETION MODE: a "
+                "REPORT TEMPLATE, not only a checklist. It overrides the house findings order, "
+                "the 'No further finding of note' and Comment rules, and the questions-only rule "
+                "for placeholders: every template item the draft does not state goes INTO "
+                "report_text as a choice chip (or a number blank where marked), never as a "
+                "must_check question. Items the draft states are written in house style with the "
+                "trainee's own values. Never describe a tooth or structure with a finding the "
+                "trainee did not give (template chips excepted).\n\n"
+                + FRAMEWORKS['genioplasty'] + "\n\nLeave review.surgeon_checklist empty.\n")
     keys = select_frameworks(clinical_question, draft)
     if implant is True and 'implant' not in keys:
         keys = [k for k in _PRIORITY if k in set(keys) | {'implant'}][:MAX_FRAMEWORKS]
