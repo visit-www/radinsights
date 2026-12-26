@@ -2226,7 +2226,7 @@ def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
     # If the AI's suggested text introduces urgency words that weren't in
     # the original, the draft was missing critical escalation language.
     escalation_found = False
-    _exact = not is_cbct  # word-boundary matching on the general path only
+    _exact = True  # word-boundary matching (CBCT too: 'stat' hit 'stated', 'status')
     for c in parsed.get('corrections', []):
         original = (c.get('original') or '').lower()
         suggested = (c.get('suggested') or '').lower()
@@ -2309,6 +2309,27 @@ def _detect_safety_blockers(parsed, original_draft='', is_cbct=False):
 
 
 # ==================== UNIFIED AI ASSIST (Layers 1+2+3) ====================
+
+def _stems(text):
+    return {w[:5] for w in re.findall(r'[a-z]{5,}', (text or '').lower())}
+
+
+def _drop_must_check_repeating_blockers(parsed):
+    """A 'check before signing' item that restates a red blocker is a second
+    copy of the same alert: the blocker already has to be acknowledged."""
+    ins = parsed.get('insights')
+    blockers = parsed.get('hard_blockers') or []
+    if not isinstance(ins, dict) or not blockers or not ins.get('must_check'):
+        return
+    bstems = [_stems(b if isinstance(b, str) else str(b)) for b in blockers]
+    keep = []
+    for item in ins['must_check']:
+        st = _stems(item)
+        dup = any(len(bs & st) >= 3 and len(bs & st) >= 0.6 * len(bs) for bs in bstems if bs)
+        if not dup:
+            keep.append(item)
+    ins['must_check'] = keep
+
 
 def unified_ai_assist(report_text, question, clinical_question='', modality='',
                       body_section='', external_context=None, resources=None,
@@ -2595,6 +2616,7 @@ def unified_ai_assist(report_text, question, clinical_question='', modality='',
                              implant=_implant)
         except Exception as exc:
             logger.warning("CBCT validator failed (non-blocking): %s", exc)
+        _drop_must_check_repeating_blockers(parsed)
         if parsed.get('response_type') == 'full_report':
             try:
                 from cbct_validator import split_referral

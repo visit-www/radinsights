@@ -273,6 +273,7 @@ _ABSENT_BEFORE = re.compile(r'\babsen(?:t|ce)\s+of\s+(?:the\s+)?' + _TOOTH_LIST,
 # Words anywhere near the mention that mean "this is about the gap, not a tooth".
 _ABSENT_CONTEXT = re.compile(
     r'\b(absent|absence|missing|edentulous|extract\w*|implant|healed|infill|pontic|'
+    r'root\s+fragment|retained\s+root|residual\s+root|root\s+remnant|'
     r'replacement|not (?:within|in|included)|field[- ]of[- ]view|FOV)\b',
     re.IGNORECASE)
 # Site nouns count only when directly attached to the tooth ("the LR4 site",
@@ -297,6 +298,9 @@ def check_absent_then_described(text):
                 continue
             for t in find_teeth(sent):
                 if t.key() != key:
+                    continue
+                # A tooth named inside a [placeholder label] is not a description.
+                if not _outside_brackets(sent, t.start):
                     continue
                 # Text right around the mention — skip if it is about the site/space.
                 window = sent[max(0, t.start - 30):t.end + 30]
@@ -1188,7 +1192,8 @@ def validate_text(text, clinical_question='', is_output=False, implant=None):
     issues = []
     issues += check_directions(text)
     issues += check_structure_jaw(text)
-    issues += check_absent_then_described(text)
+    if implant is not True:   # implant sites are absent teeth by definition
+        issues += check_absent_then_described(text)
     issues += check_vertucci(text)
     issues += check_measurements(text, is_output=is_output)
     if clinical_question:
@@ -1201,6 +1206,21 @@ def validate_text(text, clinical_question='', is_output=False, implant=None):
 
 
 _ACCEPT_REJECT_HINT = 'Insert to include, or Remove to omit.'
+
+
+def dedupe_fill_ins(parsed):
+    """Two chips with the same placeholder text are one choice: the page
+    replaces every copy of a placeholder at once, so the second chip only
+    duplicates the first (and its hint, e.g. 'must match the body', is moot)."""
+    seen, out = set(), []
+    for fi in parsed.get('fill_ins') or []:
+        ph = fi.get('placeholder')
+        if ph and ph in seen:
+            continue
+        seen.add(ph)
+        out.append(fi)
+    if 'fill_ins' in parsed:
+        parsed['fill_ins'] = out
 
 
 def _ensure_orphan_fill_ins(parsed):
@@ -1691,6 +1711,7 @@ def apply_validation(parsed, draft='', clinical_question='', implant=None):
         mc += [a for a in advisories if a not in mc]
         ins['must_check'] = mc
         parsed['validator_advisories'] = advisories
+    dedupe_fill_ins(parsed)
     _ensure_orphan_fill_ins(parsed)
     parsed['validator_issues'] = [{'class': i['class'], 'message': i['message']} for i in all_issues]
     return all_issues

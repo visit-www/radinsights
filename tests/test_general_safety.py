@@ -268,3 +268,20 @@ def test_report_mode_selects_v3_prompt_independent_of_model(monkeypatch):
     assert seen['system'] is a.UNIFIED_ASSIST_V3_SYSTEM_PROMPT
     assert seen['model'] == 'claude-sonnet-4-6'
     assert r.get('version') == 'opus'
+
+
+def test_must_check_repeating_a_blocker_is_dropped():
+    from ai_smart_reporter import _drop_must_check_repeating_blockers
+    p = {'hard_blockers': ['Impression-body contradiction: Body states lingual penetration; '
+                           'Conclusions state buccal. Direct contradiction.'],
+         'insights': {'must_check': [
+             'The body states LL8 roots penetrate the lingual cortex; the conclusions state '
+             'buccal cortex. This must be resolved on axial images before signing.',
+             'Has previous imaging been obtained for comparison?']}}
+    _drop_must_check_repeating_blockers(p)
+    assert p['insights']['must_check'] == ['Has previous imaging been obtained for comparison?']
+
+
+def test_cbct_escalation_ignores_stat_inside_words():
+    from ai_smart_reporter import _has_urgency_kw
+    assert not _has_urgency_kw('stat', 'ul4 is stated to be absent', True)

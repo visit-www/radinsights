@@ -550,3 +550,29 @@ def test_implant_headings_normalised_only_in_implant_case():
     q = {'report_text': rt, 'fill_ins': []}
     v.enforce_implant_disclaimers(q, 'LR8 removal', 'LR8 mesioangular', implant=False)
     assert q['report_text'] == rt
+
+
+def test_absent_tooth_in_placeholder_label_is_not_a_description():
+    from cbct_validator import check_absent_then_described
+    t = "UL4 is absent. Ridge form: [UL4 concavity]; [UL4 cortices]."
+    assert check_absent_then_described(t) == []
+
+
+def test_absent_tooth_root_fragment_is_not_flagged():
+    from cbct_validator import check_absent_then_described
+    t = "UL5 is absent. A retained UL5 root fragment lies between the sites."
+    assert check_absent_then_described(t) == []
+
+
+def test_absent_tooth_still_caught_when_described():
+    from cbct_validator import check_absent_then_described
+    t = "LL6 is absent. LL6 shows a deep distal caries lesion."
+    assert check_absent_then_described(t)
+
+
+def test_duplicate_placeholder_chips_merged():
+    from cbct_validator import dedupe_fill_ins
+    p = {'fill_ins': [{'placeholder': '[lingual / buccal]'}, {'placeholder': '[x]'},
+                      {'placeholder': '[lingual / buccal]'}]}
+    dedupe_fill_ins(p)
+    assert [f['placeholder'] for f in p['fill_ins']] == ['[lingual / buccal]', '[x]']
