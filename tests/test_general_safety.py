@@ -317,3 +317,22 @@ def test_capitalised_chip_becomes_lower_case_when_used_mid_sentence():
     assert p['fill_ins'][0]['placeholder'] == '[hypodense/hyperdense]'
     assert p['fill_ins'][0]['options'] == ['hypodense', 'hyperdense']
     assert p['report_text'].count('[hypodense/hyperdense]') == 2
+
+
+def test_case_variants_owned_by_two_chips_stay_separate():
+    from ai_smart_reporter import unify_placeholder_case
+    p = {'report_text': "[Hypodense/Hyperdense] focus A. Second [hypodense/hyperdense] focus B.",
+         'fill_ins': [{'placeholder': '[Hypodense/Hyperdense]', 'options': ['Hypodense']},
+                      {'placeholder': '[hypodense/hyperdense]', 'options': ['hyperdense']}]}
+    unify_placeholder_case(p)
+    assert '[Hypodense/Hyperdense]' in p['report_text'] and '[hypodense/hyperdense]' in p['report_text']
+    assert len(p['fill_ins']) == 2
+
+
+def test_case_unify_updates_corrections():
+    from ai_smart_reporter import unify_placeholder_case
+    p = {'report_text': "[Hypodense/Hyperdense] areas.\nLeft [hypodense/hyperdense] areas.",
+         'fill_ins': [{'placeholder': '[Hypodense/Hyperdense]', 'options': ['Hypodense']}],
+         'corrections': [{'original': 'Hyperdense areas', 'suggested': '[Hypodense/Hyperdense] areas'}]}
+    unify_placeholder_case(p)
+    assert p['corrections'][0]['suggested'] == '[hypodense/hyperdense] areas'

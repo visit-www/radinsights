@@ -2315,37 +2315,54 @@ def unify_placeholder_case(parsed):
     at a sentence start, '[hypodense/hyperdense]' mid-sentence) gets one chip, which
     fills only its exact text, leaving the other copy unfillable. Rewrite each
     case-variant copy to the chip's exact placeholder (the page capitalises the
-    filled value at a sentence start)."""
+    filled value at a sentence start). A variant that another chip owns is a
+    separate finding and is never merged. Chips with identical placeholders are
+    merged first (the page fills every copy at once)."""
+    try:
+        from cbct_validator import dedupe_fill_ins
+        dedupe_fill_ins(parsed)
+    except Exception as exc:
+        logger.warning("Fill-in dedupe failed: %s", exc)
     report = parsed.get('report_text') or ''
     fis = parsed.get('fill_ins') or []
     if not report or not fis:
         return
+    owned = {fi.get('placeholder') for fi in fis if fi.get('placeholder')}
     in_text = set(re.findall(r'\[[^\[\]\n]{1,300}\]', report))
 
     def low1(t):
         return t[:1].lower() + t[1:] if t else t
+    rename = {}
     by_lower = {}
     for fi in fis:
         ph = fi.get('placeholder') or ''
         if not ph.startswith('['):
             continue
-        # The chip text is capitalised but a mid-sentence copy is not: use the
-        # lower-case copy as the chip text (the page capitalises at a sentence start).
+        # Another chip owns a case variant: two findings, leave both alone.
+        if any(o != ph and o.lower() == ph.lower() for o in owned):
+            continue
         lower_copy = next((v for v in in_text if v != ph and v.lower() == ph.lower()
                            and v[1:2].islower() and ph[1:2].isupper()), None)
         if lower_copy:
+            rename[ph] = lower_copy
             fi['placeholder'] = ph = lower_copy
             if fi.get('options'):
                 fi['options'] = [low1(o) if isinstance(o, str) else o for o in fi['options']]
-        by_lower.setdefault(ph.lower(), ph)
-    have = set(by_lower.values())
+        by_lower[ph.lower()] = ph
+    owned = {fi.get('placeholder') for fi in fis if fi.get('placeholder')}
 
     def fix(m):
         ph = m.group(0)
-        if ph in have:
+        if ph in owned:
             return ph
         return by_lower.get(ph.lower(), ph)
-    parsed['report_text'] = re.sub(r'\[[^\[\]\n]{1,300}\]', fix, report)
+    rx = re.compile(r'\[[^\[\]\n]{1,300}\]')
+    parsed['report_text'] = rx.sub(fix, report)
+    # Corrections are located in the report by their text: keep them in step.
+    for c in parsed.get('corrections') or []:
+        for k in ('suggested', 'original'):
+            if isinstance(c.get(k), str) and '[' in c[k]:
+                c[k] = rx.sub(fix, c[k])
 
 
 def _stems(text):

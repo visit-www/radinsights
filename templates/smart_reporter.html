@@ -6399,9 +6399,13 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!fi || fi.status !== 'pending') return;
         var output = document.getElementById('editorOutput');
         if (output && output.value) {
-            // Remove every copy of the placeholder, tidying whitespace left behind
+            // Remove every copy of the placeholder, tidying whitespace left behind,
+            // unless another pending chip shares it (then only the first copy).
             if (output.value.indexOf(fi.placeholder) >= 0) {
-                output.value = _stripPlaceholderAll(output.value, fi.placeholder);
+                var _shared = (state.aiAssistFillIns || []).some(function(o, j) {
+                    return j !== idx && o.status === 'pending' && o.placeholder === fi.placeholder;
+                });
+                output.value = _stripPlaceholderAll(output.value, fi.placeholder, _shared ? 1 : 50);
                 state.outputText = output.value;
             }
         }
@@ -6701,9 +6705,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Remove EVERY copy of a placeholder (findings and impression), tidying the gap.
-    function _stripPlaceholderAll(text, ph) {
-        var guard = 0, pos;
-        while (ph && (pos = text.indexOf(ph)) >= 0 && guard++ < 50) {
+    function _stripPlaceholderAll(text, ph, maxCopies) {
+        var guard = 0, pos, limit = maxCopies || 50;
+        while (ph && (pos = text.indexOf(ph)) >= 0 && guard++ < limit) {
             var before = text.substring(0, pos);
             var after = text.substring(pos + ph.length);
             if (before.endsWith('\n') && (after.startsWith('\n') || after === '')) {
