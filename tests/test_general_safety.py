@@ -285,3 +285,14 @@ def test_must_check_repeating_a_blocker_is_dropped():
 def test_cbct_escalation_ignores_stat_inside_words():
     from ai_smart_reporter import _has_urgency_kw
     assert not _has_urgency_kw('stat', 'ul4 is stated to be absent', True)
+
+
+def test_must_check_about_other_side_or_tooth_is_kept():
+    from ai_smart_reporter import _drop_must_check_repeating_blockers
+    p = {'hard_blockers': ['Impression-body contradiction: LL8 body states lingual penetration; '
+                           'conclusions state buccal.'],
+         'insights': {'must_check': [
+             'LR8 body states lingual penetration; conclusions state buccal — check LR8.',
+             'Body states mesial penetration; conclusions state buccal; check the lingual cortex.']}}
+    _drop_must_check_repeating_blockers(p)
+    assert len(p['insights']['must_check']) == 2

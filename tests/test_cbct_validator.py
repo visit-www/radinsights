@@ -576,3 +576,18 @@ def test_duplicate_placeholder_chips_merged():
                       {'placeholder': '[lingual / buccal]'}]}
     dedupe_fill_ins(p)
     assert [f['placeholder'] for f in p['fill_ins']] == ['[lingual / buccal]', '[x]']
+
+
+def test_absent_check_runs_in_implant_mode_for_real_descriptions():
+    from cbct_validator import validate_text
+    t = "UL4 is absent. UL4 shows a deep distal caries lesion. UL4 site: [UL4 concavity]."
+    assert [i for i in validate_text(t, '', is_output=True, implant=True)
+            if 'stated to be absent' in i.get('message', '')]
+
+
+def test_duplicate_chips_merge_options():
+    from cbct_validator import dedupe_fill_ins
+    p = {'fill_ins': [{'placeholder': '[a]', 'type': 'options', 'options': ['x']},
+                      {'placeholder': '[a]', 'type': 'options', 'options': ['x', 'y']}]}
+    dedupe_fill_ins(p)
+    assert p['fill_ins'] == [{'placeholder': '[a]', 'type': 'options', 'options': ['x', 'y']}]

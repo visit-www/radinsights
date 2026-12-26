@@ -1192,8 +1192,7 @@ def validate_text(text, clinical_question='', is_output=False, implant=None):
     issues = []
     issues += check_directions(text)
     issues += check_structure_jaw(text)
-    if implant is not True:   # implant sites are absent teeth by definition
-        issues += check_absent_then_described(text)
+    issues += check_absent_then_described(text)
     issues += check_vertucci(text)
     issues += check_measurements(text, is_output=is_output)
     if clinical_question:
@@ -1212,12 +1211,21 @@ def dedupe_fill_ins(parsed):
     """Two chips with the same placeholder text are one choice: the page
     replaces every copy of a placeholder at once, so the second chip only
     duplicates the first (and its hint, e.g. 'must match the body', is moot)."""
-    seen, out = set(), []
+    seen, out = {}, []
     for fi in parsed.get('fill_ins') or []:
         ph = fi.get('placeholder')
         if ph and ph in seen:
+            first = seen[ph]
+            opts = list(first.get('options') or [])
+            for o in fi.get('options') or []:
+                if o not in opts:
+                    opts.append(o)
+            if opts:
+                first['options'] = opts
+                first['type'] = 'options'
             continue
-        seen.add(ph)
+        if ph:
+            seen[ph] = fi
         out.append(fi)
     if 'fill_ins' in parsed:
         parsed['fill_ins'] = out
@@ -1578,6 +1586,7 @@ def apply_validation(parsed, draft='', clinical_question='', implant=None):
     parsed['insights']['must_check'] and listed in parsed['validator_advisories'].
     Returns the list of issues.
     """
+    dedupe_fill_ins(parsed)
     strip_framework_meta(parsed, draft=draft)
     enforce_implant_disclaimers(parsed, clinical_question, draft, implant)
     full_report = parsed.get('report_text') or ''

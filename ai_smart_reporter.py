@@ -2321,11 +2321,35 @@ def _drop_must_check_repeating_blockers(parsed):
     blockers = parsed.get('hard_blockers') or []
     if not isinstance(ins, dict) or not blockers or not ins.get('must_check'):
         return
-    bstems = [_stems(b if isinstance(b, str) else str(b)) for b in blockers]
+    protected = set(parsed.get('validator_advisories') or [])
+    _teeth = re.compile(r'\b(?:UR|UL|LR|LL)\s?[1-8A-E]\b|\b[1-4][1-8]\b', re.I)
+    _sides = re.compile(r'\b(?:left|right|lingual|buccal|palatal|labial|mesial|distal|upper|lower|'
+                        r'superior|inferior|bilateral)\b', re.I)
+    _neg = re.compile(r"\b(?:no|not|without|absent|never)\b", re.I)
+
+    def ids(t):
+        return ({m.replace(' ', '').upper() for m in _teeth.findall(t)},
+                {m.lower() for m in _sides.findall(t)}, bool(_neg.search(t)))
+
+    blk = [(b if isinstance(b, str) else str(b)) for b in blockers]
     keep = []
     for item in ins['must_check']:
-        st = _stems(item)
-        dup = any(len(bs & st) >= 3 and len(bs & st) >= 0.6 * len(bs) for bs in bstems if bs)
+        st, (it_teeth, it_sides, it_neg) = _stems(item), ids(item)
+        dup = False
+        if item not in protected:
+            for b in blk:
+                bs = _stems(b)
+                b_teeth, b_sides, b_neg = ids(b)
+                if not (len(bs & st) >= 3 and len(bs & st) >= 0.6 * len(bs)):
+                    continue
+                # Only a true repeat: no tooth, side or negation the blocker lacks
+                # (a blocker naming no tooth may stand for the item's tooth).
+                if b_teeth and not it_teeth <= b_teeth:
+                    continue
+                if not it_sides <= b_sides or (it_neg and not b_neg):
+                    continue
+                dup = True
+                break
         if not dup:
             keep.append(item)
     ins['must_check'] = keep
