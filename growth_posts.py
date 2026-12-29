@@ -652,6 +652,40 @@ def _parse_json(raw):
     return data
 
 
+_SITE_LINK_RE = re.compile(r'(?<![@\w.\-/])(?:https?://)?(?:www\.)?radinsights\.xyz(?:/[^\s<>"\')\]]*)?', re.I)
+
+
+def ensure_tracked_links(text, channel, campaign):
+    """Add utm tags to every RadInsights link in a post that has none, so each
+    post's clicks and sign-ups are attributed to it. Links that already carry a
+    utm_source are left exactly as they are."""
+    if not text:
+        return text
+    channel = slugify(channel or 'social', 30)
+    campaign = slugify(campaign or 'post', 80)
+
+    def _tag(m):
+        url = m.group(0)
+        trail = ''
+        while url and url[-1] in '.,;:!?':
+            trail = url[-1] + trail
+            url = url[:-1]
+        if 'utm_source=' in url.lower():
+            return url + trail
+        if not url.lower().startswith('http'):
+            url = 'https://' + url
+        frag = ''
+        if '#' in url:
+            url, frag = url.split('#', 1)
+            frag = '#' + frag
+        if url.count('/') < 3:
+            url += '/'
+        sep = '&' if '?' in url else '?'
+        return f'{url}{sep}utm_source={channel}&utm_medium=social&utm_campaign={campaign}{frag}{trail}'
+
+    return _SITE_LINK_RE.sub(_tag, text)
+
+
 def assemble_post(channel, body, hashtags, link):
     """Paste-ready text built in code: body, hashtag line (LinkedIn / X), tracked link.
     For X the whole post is kept within 280 chars, counting the link as 23 (t.co)."""
@@ -795,7 +829,8 @@ def _row_dict(r):
     return {
         'id': m['id'], 'created_at': ca, 'created_by': m['created_by'],
         'channel': m['channel'], 'goal': m['goal'], 'topic': m['topic'],
-        'body': m['body'], 'utm_campaign': m['utm_campaign'],
+        'body': ensure_tracked_links(m['body'], m['channel'], m['utm_campaign'] or m['topic']),
+        'utm_campaign': m['utm_campaign'],
         'status': m['status'], 'posted_url': m['posted_url'],
     }
 
@@ -870,8 +905,11 @@ def growth_post_text(draft_id):
         return jsonify({'error': 'Draft log is unavailable right now.'}), 503
     t = post_draft_table
     try:
-        if not db.session.execute(t.select().where(t.c.id == draft_id)).fetchone():
+        cur = db.session.execute(t.select().where(t.c.id == draft_id)).fetchone()
+        if not cur:
             return jsonify({'error': 'Draft not found.'}), 404
+        cm = cur._mapping
+        body = ensure_tracked_links(body, cm['channel'], cm['utm_campaign'] or cm['topic'])
         db.session.execute(t.update().where(t.c.id == draft_id).values(body=body))
         db.session.commit()
         row = db.session.execute(t.select().where(t.c.id == draft_id)).fetchone()
