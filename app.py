@@ -9295,6 +9295,7 @@ def sitemap_xml():
         (f'{BASE}/articles', '0.7', 'weekly'),
         (f'{BASE}/articles/cbct-visual-skeletal-class', '0.7', 'monthly'),
         (f'{BASE}/articles/skeletal-class-cephalometric-measurements', '0.7', 'monthly'),
+        (f'{BASE}/articles/cbct-wisdom-tooth-ian-assessment', '0.7', 'monthly'),
         (f'{BASE}/reporting-algorithms', '0.8', 'weekly'),
         (f'{BASE}/reporting-templates', '0.7', 'weekly'),
         (f'{BASE}/incidental-findings/', '0.8', 'weekly'),     # trailing slash (Flask 308 without)

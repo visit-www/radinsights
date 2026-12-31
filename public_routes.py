@@ -90,6 +90,12 @@ def case_preview(case_id):
 # Public teaching articles (static templates), listed at /articles and
 # under Learn > Articles in the menu.
 ARTICLES = {
+    'cbct-wisdom-tooth-ian-assessment': {
+        'template': 'articles/cbct_wisdom_tooth_ian.html',
+        'title': 'Wisdom teeth on CBCT: Winter, Pell & Gregory and the IAN canal',
+        'summary': 'Angle, depth and ramus space; the 7 OPG warning signs; the CBCT nerve-risk classes; roots, the second molar, the lingual plate and upper 8s near the sinus.',
+        'topic': 'CBCT reporting',
+    },
     'cbct-visual-skeletal-class': {
         'template': 'articles/cbct_visual_skeletal_class.html',
         'title': "Skeletal class on CBCT: describe it, don't measure it",

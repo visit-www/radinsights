@@ -1,0 +1,517 @@
+{% extends 'base.html' %}
+{% from 'partials/_schema_medical.html' import medical_web_page %}
+{% block tool_active_articles %}active{% endblock %}
+{% block mobile_active_articles %}active{% endblock %}
+
+{% block title %}Wisdom Teeth on CBCT: Winter, Pell &amp; Gregory and the IAN Canal | RadInsights{% endblock %}
+{% block meta_description %}A simple, diagram-led guide to assessing third molars on CBCT: Winter angulation, Pell and Gregory depth and ramus classes, the 7 OPG warning signs, the CBCT classification of the mandibular canal (IAN) relationship, root morphology, pressure effects on the second molar, the lingual plate and upper third molars near the sinus.{% endblock %}
+{% block og_title %}Wisdom Teeth on CBCT: Winter, Pell &amp; Gregory and the IAN Canal{% endblock %}
+{% block og_description %}Line diagrams for every concept: angle, depth, ramus space, the 7 OPG signs, CBCT nerve-risk classes, roots, LR7 resorption, lingual plate and the sinus. With a one-word checklist: WINDROSE.{% endblock %}
+
+{% block extra_schema %}
+{{ medical_web_page(
+    'Wisdom Teeth on CBCT: Winter, Pell & Gregory and the IAN Canal',
+    'How to assess impacted third molars on CBCT before extraction: Winter, Pell and Gregory, OPG warning signs, the CBCT mandibular canal classification, root morphology, second molar resorption, the lingual plate and the maxillary sinus.',
+    'https://www.radinsights.xyz/articles/cbct-wisdom-tooth-ian-assessment',
+    'Dentomaxillofacial Radiology'
+) }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.radinsights.xyz/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://www.radinsights.xyz/articles" },
+    { "@type": "ListItem", "position": 3, "name": "Wisdom Teeth on CBCT", "item": "https://www.radinsights.xyz/articles/cbct-wisdom-tooth-ian-assessment" }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block mobile_breadcrumb %}
+<li class="breadcrumb-item"><a href="/articles" class="text-white text-decoration-none">Articles</a></li>
+<li class="breadcrumb-item active text-white-50">Wisdom Teeth on CBCT</li>
+{% endblock %}
+
+{% block content %}
+{% include 'articles/_article_style.html' %}
+{% set CROWN = 'M-22,-10 C-26,-24 -26,-36 -20,-42 L20,-42 C26,-36 26,-24 22,-10' %}
+<div class="container py-4">
+  <div class="row justify-content-center"><div class="col-12 col-lg-9 col-xl-8 ri-article">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="ri-molar" d="{{ CROWN }} L17,38 C15,46 9,46 7,38 L3,2 L-3,2 L-7,38 C-9,46 -15,46 -17,38 Z"/>
+        <path id="ri-molar-wide" d="M-24,-10 C-28,-24 -28,-36 -22,-42 L22,-42 C28,-36 28,-24 24,-10 L24,40 C23,48 14,48 13,40 L8,8 L-8,8 L-13,40 C-14,48 -23,48 -24,40 Z"/>
+        <path id="ri-cone" d="{{ CROWN }} L10,40 C6,48 -6,48 -10,40 Z"/>
+        <path id="ri-fused" d="M-24,-10 C-28,-24 -28,-36 -22,-42 L22,-42 C28,-36 28,-24 24,-10 L20,40 C14,52 -14,52 -20,40 Z"/>
+        <marker id="ri-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" class="ri-risk-high"/>
+        </marker>
+        <marker id="ri-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" class="ri-risk-na"/>
+        </marker>
+      </defs>
+    </svg>
+
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item"><a href="/articles" class="text-decoration-none">Articles</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Wisdom Teeth on CBCT</li>
+      </ol>
+    </nav>
+
+    <p class="ri-kicker">CBCT reporting · Third molar (wisdom tooth) surgery</p>
+    <h1>Wisdom teeth on CBCT: Winter, Pell &amp; Gregory and the IAN canal</h1>
+    <p class="lead">Before a wisdom tooth comes out, the surgeon wants to know three things. How hard will it be? Could it injure the nerve? Will it damage anything else? This guide answers each one with a line diagram and a short rule you can remember.</p>
+
+    <div class="ri-box">
+      <strong>The whole article in one word: WINDROSE</strong>
+      <p class="mb-0 mt-1"><strong>W</strong>inter angle · <strong>I</strong>AN canal · <strong>N</strong>eighbour (the 7) · <strong>D</strong>epth (A/B/C) · <strong>R</strong>oots · <strong>O</strong>ther disease · <strong>S</strong>pace (Class I/II/III) · <strong>E</strong>dges (lingual plate, sinus, thin jaw). Section 11 turns it into a checklist.</p>
+    </div>
+    <p class="small text-muted mt-2 mb-0">Notation: LR8 = lower right third molar (FDI 48). LL8 = 38, UR8 = 18, UL8 = 28. The 7 is the second molar in front of it.</p>
+
+    <h2>1. When does a wisdom tooth need a CBCT?</h2>
+    <p>Most don't. The panoramic radiograph (OPG) comes first. Ask for a CBCT only when the OPG shows the roots and the canal overlapping <em>and</em> one of the warning signs in section 5, and when the answer would change the operation (for example extraction versus coronectomy). Use a small field of view and the lowest dose that shows the canal.</p>
+    <div class="ri-box">
+      <strong>Rule to remember:</strong> OPG first. CBCT only when the OPG says "close" <em>and</em> the result would change what the surgeon does.
+    </div>
+
+    <h2>2. Winter's classification: which way is the tooth leaning?</h2>
+    <p>Winter (1926) describes the <strong>angle</strong> of the third molar's long axis against the long axis of the second molar.</p>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 640 240" role="img" aria-labelledby="winTitle" class="w-100">
+        <title id="winTitle">Winter's classification: mesioangular, vertical, horizontal and distoangular third molars beside the second molar</title>
+        {% for name, rot, cx, cy, c1, c2 in [
+            ('Mesioangular', -45, 118, 128, 'Crown tips toward the 7', 'Most common · lower: easiest'),
+            ('Vertical', 0, 112, 128, 'Long axis parallel to the 7', 'Lower: moderate'),
+            ('Horizontal', -90, 113, 138, 'Lies flat, crown faces the 7', 'Hard: usually sectioned'),
+            ('Distoangular', 35, 108, 126, 'Crown tips back, to ramus', 'Lower: hardest')] %}
+        <g transform="translate({{ loop.index0 * 160 }},0)">
+          <line x1="8" y1="100" x2="152" y2="100" class="ri-guide"/>
+          <use href="#ri-molar" class="ri-tooth" transform="translate(45,110)"/>
+          <text x="45" y="62" text-anchor="middle" class="ri-lbl">7</text>
+          <use href="#ri-molar" class="ri-tooth-8" transform="translate({{ cx }},{{ cy }}) rotate({{ rot }})"/>
+          <text x="80" y="22" text-anchor="middle" class="ri-h">{{ name }}</text>
+          <text x="80" y="208" text-anchor="middle" class="ri-cap">{{ c1 }}</text>
+          <text x="80" y="224" text-anchor="middle" class="ri-cap">{{ c2 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Schematic, side view, the 7 on the left (mesial). The dashed line is the bone crest. The shaded tooth is the 8.</figcaption>
+    </figure>
+    <ul>
+      <li>Also seen: <strong>buccoangular / linguoangular</strong> (crown tipped toward the cheek or tongue, best seen on CBCT cross-sections) and <strong>inverted</strong> (crown points down; rare).</li>
+      <li><strong>Upper 8s flip the rule:</strong> in the maxilla, distoangular is usually the easiest and mesioangular the hardest.</li>
+    </ul>
+    <div class="ri-box">
+      <strong>Memory aid:</strong> <em>"Lower: mesial is mild, distal is dreadful. Upper: the opposite."</em>
+    </div>
+
+    <h2>3. Pell &amp; Gregory: how deep, and how much room?</h2>
+    <p>Pell and Gregory (1933) grade the lower third molar on two separate scales. One letter (A, B, C) for <strong>depth</strong>, one Roman numeral (I, II, III) for <strong>space in front of the ramus</strong>. Report both, for example "Class II, level B".</p>
+    <p class="small">The original figure is reproduced in many papers; see it <a href="https://www.researchgate.net/figure/Pell-and-Gregory-classification_fig1_233891824" target="_blank" rel="noopener nofollow">on ResearchGate</a>. The diagrams below are our own redrawn schematics, after Pell &amp; Gregory (1933).</p>
+
+    <h3 class="h6 mt-3">3a. Depth: levels A, B, C (compare with the 7)</h3>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 630 260" role="img" aria-labelledby="pgDepthTitle" class="w-100">
+        <title id="pgDepthTitle">Pell and Gregory depth levels A, B and C: the top of the third molar against the occlusal plane and the cervical line of the second molar</title>
+        {% for lvl, cy, c1, c2 in [
+            ('Level A', 110, 'Top of the 8 at or above', 'the occlusal plane of the 7'),
+            ('Level B', 128, 'Top of the 8 between the', 'occlusal plane and cervical line'),
+            ('Level C', 158, 'Top of the 8 below', 'the cervical line of the 7')] %}
+        <g transform="translate({{ loop.index0 * 210 }},0)">
+          <line x1="8" y1="68" x2="200" y2="68" class="ri-guide"/>
+          <line x1="8" y1="100" x2="200" y2="100" class="ri-guide"/>
+          {% if loop.last %}
+          <text x="200" y="62" text-anchor="end" class="ri-small">occlusal plane of 7</text>
+          <text x="200" y="94" text-anchor="end" class="ri-small">cervical line (CEJ) of 7</text>
+          {% endif %}
+          <use href="#ri-molar" class="ri-tooth" transform="translate(55,110)"/>
+          <text x="55" y="176" text-anchor="middle" class="ri-lbl">7</text>
+          <use href="#ri-molar" class="ri-tooth-8" transform="translate(140,{{ cy }})"/>
+          <text x="105" y="22" text-anchor="middle" class="ri-h">{{ lvl }}</text>
+          <text x="105" y="230" text-anchor="middle" class="ri-cap">{{ c1 }}</text>
+          <text x="105" y="246" text-anchor="middle" class="ri-cap">{{ c2 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Draw two lines from the 7: its biting surface and its neck (cervical line). Where the top of the 8 sits gives the letter.</figcaption>
+    </figure>
+
+    <h3 class="h6 mt-3">3b. Ramus space: Classes I, II, III</h3>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 630 250" role="img" aria-labelledby="pgRamusTitle" class="w-100">
+        <title id="pgRamusTitle">Pell and Gregory ramus classes I, II and III: the space between the second molar and the front of the ramus against the width of the third molar crown</title>
+        {% for cls, rx, c1, c2 in [
+            ('Class I', 162, 'Space behind the 7 ≥ crown', 'width of the 8: crown clear'),
+            ('Class II', 122, 'Space < crown width:', 'part of the crown in the ramus'),
+            ('Class III', 84, 'No space: crown wholly', 'inside the ramus')] %}
+        <g transform="translate({{ loop.index0 * 210 }},0)">
+          <path d="M{{ rx }} 196 C{{ rx }} 150, {{ rx + 6 }} 100, {{ rx + 36 }} 36 L206 36 L206 196 Z" class="ri-shade"/>
+          <path d="M{{ rx }} 196 C{{ rx }} 150, {{ rx + 6 }} 100, {{ rx + 36 }} 36" class="ri-bone"/>
+          <text x="{{ rx + 30 }}" y="190" class="ri-small">ramus</text>
+          <use href="#ri-molar" class="ri-tooth" transform="translate(50,120)"/>
+          <text x="50" y="68" text-anchor="middle" class="ri-lbl">7</text>
+          <use href="#ri-molar" class="ri-tooth-8" transform="translate(120,128)"/>
+          <line x1="98" y1="72" x2="142" y2="72" class="ri-line" marker-start="url(#ri-dim)" marker-end="url(#ri-dim)"/>
+          <text x="120" y="66" text-anchor="middle" class="ri-small">crown width</text>
+          <text x="105" y="22" text-anchor="middle" class="ri-h">{{ cls }}</text>
+          <text x="105" y="220" text-anchor="middle" class="ri-cap">{{ c1 }}</text>
+          <text x="105" y="236" text-anchor="middle" class="ri-cap">{{ c2 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Measure the gap from the back of the 7 to the front edge of the ramus, then compare it with the width of the 8's crown.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Upper 8s</strong> get only the letter: A = lowest part of the crown level with the occlusal plane of the 7; B = between the occlusal plane and the cervical line; C = at or above the cervical line (high in the tuberosity, near the sinus).</li>
+      <li><strong>CBCT tip:</strong> grade on the sagittal (or panoramic) reformat through the long axis of both molars, not on an oblique slice.</li>
+    </ul>
+    <div class="ri-box">
+      <strong>Memory aid:</strong> <em>A = Above, B = Between, C = Cellar</em> (below the neck of the 7). <em>I, II, III = "in front, half in, all in"</em> the ramus.
+    </div>
+
+    <h3 class="h6 mt-3">3c. Putting Winter and Pell &amp; Gregory together: a difficulty score</h3>
+    <p>The Pederson index (1988) adds the three grades. It is easy to use, but studies show it predicts operating difficulty only modestly; treat it as a talking point, not a verdict.</p>
+    <table class="table table-sm ri-table">
+      <thead><tr><th>Feature</th><th>1 point</th><th>2 points</th><th>3 points</th><th>4 points</th></tr></thead>
+      <tbody>
+        <tr><td>Winter angle</td><td>Mesioangular</td><td>Horizontal</td><td>Vertical</td><td>Distoangular</td></tr>
+        <tr><td>Depth</td><td>Level A</td><td>Level B</td><td>Level C</td><td></td></tr>
+        <tr><td>Ramus space</td><td>Class I</td><td>Class II</td><td>Class III</td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="small">Total 3–4: slightly difficult · 5–6: moderately difficult · 7–10: very difficult.</p>
+
+    <h2>4. CBCT shows the canal, not the nerve</h2>
+    <p>The inferior alveolar nerve (IAN) cannot be seen on CBCT. What you see is the <strong>mandibular canal</strong>: a dark tube with a thin bright wall (the cortex). Every statement about "the nerve" is really about the canal. Say "canal" in the report.</p>
+    <p><strong>How to read it:</strong> trace the canal from the mandibular foramen to the mental foramen on the panoramic reformat. Then scroll the <strong>cross-sections</strong> (cuts across the jaw, cheek on one side and tongue on the other) through the whole root zone, about 1 mm apart. The cross-section is where you decide buccal, lingual, below or between the roots. Look for a second (bifid) canal or a retromolar canal on the way.</p>
+
+    <h2>5. The 7 OPG warning signs (Rood &amp; Shehab)</h2>
+    <p>Rood and Shehab (1990) described seven signs on the OPG that mean the root and canal may be truly touching. Four are in the <strong>root</strong>, three are in the <strong>canal</strong>.</p>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 630 232" role="img" aria-labelledby="rsTitle" class="w-100">
+        <title id="rsTitle">The seven Rood and Shehab panoramic signs: four root signs and three canal signs</title>
+        <text x="180" y="14" text-anchor="middle" class="ri-h">Root signs</text>
+        <text x="495" y="14" text-anchor="middle" class="ri-h">Canal signs</text>
+        <line x1="360" y1="22" x2="360" y2="200" class="ri-guide"/>
+        {% set ROOT = 'M33 20 L57 20 L54 150 Q45 162 36 150 Z' %}
+        {% set CANAL = 'M4 118 L86 118 M4 138 L86 138' %}
+        {% for n, l1, l2 in [
+            (1, 'Darkening', 'of the root'), (2, 'Deflection', 'of the root'), (3, 'Narrowing', 'of the root'), (4, 'Dark, bifid', 'apex'),
+            (5, 'White line', 'interrupted'), (6, 'Diversion', 'of the canal'), (7, 'Narrowing', 'of the canal')] %}
+        <g transform="translate({{ loop.index0 * 90 }},14)">
+          {% if n == 1 %}
+            <path d="{{ ROOT }}" class="ri-tooth"/><rect x="34" y="118" width="21" height="20" class="ri-dark"/><path d="{{ CANAL }}" class="ri-canal"/>
+          {% elif n == 2 %}
+            <path d="M33 20 L57 20 L56 110 Q60 124 70 136 Q74 150 64 156 Q54 152 47 138 Q38 124 35 110 Z" class="ri-tooth"/><path d="{{ CANAL }}" class="ri-canal"/>
+          {% elif n == 3 %}
+            <path d="M33 20 L57 20 L56 110 Q48 128 55 140 L54 150 Q45 162 36 150 L35 140 Q42 128 34 110 Z" class="ri-tooth"/><path d="{{ CANAL }}" class="ri-canal"/>
+          {% elif n == 4 %}
+            <path d="M33 20 L57 20 L55 128 L50 142 L45 132 L40 142 L35 128 Z" class="ri-tooth"/><path d="M40 134 L45 120 L50 134 Z" class="ri-dark"/><path d="{{ CANAL }}" class="ri-canal"/>
+          {% elif n == 5 %}
+            <path d="{{ ROOT }}" class="ri-tooth"/><path d="M4 118 L30 118 M60 118 L86 118 M4 138 L30 138 M60 138 L86 138" class="ri-canal"/>
+          {% elif n == 6 %}
+            <path d="{{ ROOT }}" class="ri-tooth"/><path d="M4 118 L26 118 Q45 162 64 118 L86 118 M4 138 L26 138 Q45 182 64 138 L86 138" class="ri-canal"/>
+          {% else %}
+            <path d="{{ ROOT }}" class="ri-tooth"/><path d="M4 118 L28 118 Q45 130 62 118 L86 118 M4 138 L28 138 Q45 128 62 138 L86 138" class="ri-canal"/>
+          {% endif %}
+          <text x="45" y="184" text-anchor="middle" class="ri-small">{{ n }}. {{ l1 }}</text>
+          <text x="45" y="198" text-anchor="middle" class="ri-small">{{ l2 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Schematic OPG view: one root (white) crossing the canal (the two orange lines are its bright walls).</figcaption>
+    </figure>
+    <ul>
+      <li>In their study, <strong>darkening of the root, interruption of the white line and diversion of the canal</strong> were the signs significantly linked to nerve injury. These three are the strongest triggers for a CBCT.</li>
+      <li>An <strong>"island" apex</strong> (the root tip seen inside the dark canal) is another sign often added to the list.</li>
+      <li>No sign at all on a good OPG: CBCT usually adds little.</li>
+    </ul>
+    <div class="ri-box">
+      <strong>Memory aid:</strong> the root goes <em>dark, bent, thin or split</em>; the canal goes <em>broken, bent or thin</em>. The big three: <em>dark root, broken line, bent canal</em>.
+    </div>
+
+    <h2>6. The CBCT nerve-risk classification (Maglione 2015)</h2>
+    <p>On the CBCT cross-section, Maglione and colleagues sort the canal into <strong>8 classes (0–7)</strong> by two questions: <strong>where is the canal</strong> (buccal/below, lingual, or between the roots), and <strong>does it touch the root?</strong> Six classes have an A or B subtype.</p>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 640 500" role="img" aria-labelledby="magTitle" class="w-100">
+        <title id="magTitle">Maglione CBCT classes 0 to 7 drawn on a buccolingual cross-section of the lower jaw</title>
+        {% set JAW = 'M22 52 L22 190 Q22 214 50 214 L110 214 Q138 214 138 190 L138 52' %}
+        {% for c, sub1, sub2, risk in [
+            (0, 'Canal not visible', '(plexiform canal)', 'na'),
+            (1, 'Buccal or below,', 'not touching', 'low'),
+            (2, 'Lingual,', 'not touching', 'mid'),
+            (3, 'Buccal or below,', 'touching', 'mid'),
+            (4, 'Lingual,', 'touching', 'high'),
+            (5, 'Between the roots,', 'not touching', 'mid'),
+            (6, 'Between the roots,', 'touching', 'high'),
+            (7, 'Inside fused roots', '(canal wrapped by root)', 'high')] %}
+        <g transform="translate({{ (loop.index0 % 4) * 160 }},{{ (loop.index0 // 4) * 250 }})">
+          <path d="{{ JAW }}" class="ri-bone"/>
+          <text x="10" y="128" class="ri-small">B</text>
+          <text x="144" y="128" class="ri-small">L</text>
+          {% if c in [5, 6] %}
+            <use href="#ri-molar-wide" class="ri-tooth-8" transform="translate(80,100)"/>
+          {% elif c == 7 %}
+            <use href="#ri-fused" class="ri-tooth-8" transform="translate(80,100)"/>
+          {% else %}
+            <use href="#ri-cone" class="ri-tooth-8" transform="translate(80,100)"/>
+          {% endif %}
+          {% if c == 0 %}
+            {% for dx, dy in [(64,170),(80,178),(96,168),(72,192),(90,190),(104,184)] %}<circle cx="{{ dx }}" cy="{{ dy }}" r="2.2" class="ri-canal"/>{% endfor %}
+          {% elif c == 1 %}<circle cx="56" cy="178" r="9" class="ri-canal"/>
+          {% elif c == 2 %}<circle cx="114" cy="172" r="9" class="ri-canal"/>
+          {% elif c == 3 %}<circle cx="80" cy="156" r="9" class="ri-canal"/>
+          {% elif c == 4 %}<circle cx="102" cy="128" r="9" class="ri-canal"/>
+          {% elif c == 5 %}<circle cx="80" cy="138" r="5" class="ri-canal"/>
+          {% elif c == 6 %}<circle cx="80" cy="128" r="11" class="ri-canal"/>
+          {% else %}<circle cx="80" cy="128" r="7" class="ri-canal-fill"/>
+          {% endif %}
+          <circle cx="146" cy="16" r="7" class="ri-risk-{{ risk }}"/>
+          <text x="10" y="20" class="ri-h">Class {{ c }}</text>
+          <text x="80" y="232" text-anchor="middle" class="ri-cap">{{ sub1 }}</text>
+          <text x="80" y="246" text-anchor="middle" class="ri-cap">{{ sub2 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Cross-section, cheek (B, buccal) on the left, tongue (L, lingual) on the right; orange ring = canal. Dot colour is our simplified risk guide (green low, amber moderate, red high, grey cannot assess), not part of the original classification.</figcaption>
+    </figure>
+
+    <p><strong>The A/B subtypes</strong> add one more question: how close, or how squashed?</p>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 640 220" role="img" aria-labelledby="subTitle" class="w-100">
+        <title id="subTitle">Subtypes A and B: gap more or less than 2 mm when not touching; canal round or narrowed with broken cortex when touching</title>
+        {% for t, c1, c2 in [
+            ('A · not touching', 'Gap more than 2 mm', 'Classes 1, 2, 5'),
+            ('B · not touching', 'Gap less than 2 mm', 'Classes 1, 2, 5'),
+            ('A · touching', 'Canal round, wall intact', 'Classes 3, 4, 6'),
+            ('B · touching', 'Narrowed or wall lost', 'Classes 3, 4, 6')] %}
+        <g transform="translate({{ loop.index0 * 160 }},0)">
+          <path d="M60 30 L100 30 L96 90 Q80 108 64 90 Z" class="ri-tooth-8"/>
+          <text x="80" y="20" text-anchor="middle" class="ri-h">{{ t }}</text>
+          {% if loop.index == 1 %}
+            <circle cx="80" cy="142" r="14" class="ri-canal"/>
+            <line x1="112" y1="103" x2="112" y2="127" class="ri-line" marker-start="url(#ri-dim)" marker-end="url(#ri-dim)"/>
+            <text x="118" y="119" class="ri-small">&gt; 2 mm</text>
+          {% elif loop.index == 2 %}
+            <circle cx="80" cy="120" r="14" class="ri-canal"/>
+            <text x="100" y="108" class="ri-small">&lt; 2 mm</text>
+          {% elif loop.index == 3 %}
+            <circle cx="80" cy="115" r="14" class="ri-canal"/>
+          {% else %}
+            <ellipse cx="80" cy="110" rx="19" ry="8" class="ri-canal-x"/>
+          {% endif %}
+          <text x="80" y="182" text-anchor="middle" class="ri-cap">{{ c1 }}</text>
+          <text x="80" y="198" text-anchor="middle" class="ri-cap">{{ c2 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>The dashed, flattened ring in the last panel = a narrowed canal whose bright wall is lost at the point of contact.</figcaption>
+    </figure>
+
+    <table class="table table-sm ri-table">
+      <thead><tr><th>Class</th><th>Canal position</th><th>Subtype A</th><th>Subtype B</th></tr></thead>
+      <tbody>
+        <tr><td><strong>0</strong></td><td>Not visible (plexiform)</td><td colspan="2">No subtype</td></tr>
+        <tr><td><strong>1</strong></td><td>Buccal or apical, not touching</td><td>Gap &gt; 2 mm</td><td>Gap &lt; 2 mm</td></tr>
+        <tr><td><strong>2</strong></td><td>Lingual, not touching</td><td>Gap &gt; 2 mm</td><td>Gap &lt; 2 mm</td></tr>
+        <tr><td><strong>3</strong></td><td>Buccal or apical, touching</td><td>Calibre preserved</td><td>Narrowed and/or cortex interrupted</td></tr>
+        <tr><td><strong>4</strong></td><td>Lingual, touching</td><td>Calibre preserved</td><td>Narrowed and/or cortex interrupted</td></tr>
+        <tr><td><strong>5</strong></td><td>Between the roots, not touching</td><td>Gap &gt; 2 mm</td><td>Gap &lt; 2 mm</td></tr>
+        <tr><td><strong>6</strong></td><td>Between the roots, touching</td><td>Calibre preserved</td><td>Narrowed and/or cortex interrupted</td></tr>
+        <tr><td><strong>7</strong></td><td>Between fused roots</td><td colspan="2">No subtype</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Why lingual and between the roots worry surgeons most:</strong> the surgeon works from the cheek side, so forces push the tooth toward the tongue, onto a lingual canal. In Ghaeminia's CBCT study (2009) the nerve was exposed more often when the canal was lingual or between the roots, and every patient with altered sensation had a lingual canal. Loss of the canal wall at the contact point is the other key danger sign.</p>
+    <div class="ri-box">
+      <strong>Memory aid: "Where? Touching? Squashed?"</strong> Position gives the class, touching splits odd from even, squashed (or wall lost) makes it B. Lingual, between the roots and B are the red flags.
+    </div>
+
+    <h2>7. Root morphology: why describe the roots?</h2>
+    <p>The roots decide <em>how</em> the tooth comes out: in one piece, sectioned, or not fully at all (coronectomy). They also decide how hard the surgeon must push near the canal.</p>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 630 220" role="img" aria-labelledby="rootTitle" class="w-100">
+        <title id="rootTitle">Six root patterns of third molars and what each means for surgery</title>
+        {% for d, l1, c1 in [
+            (CROWN ~ ' L12,40 C8,48 -8,48 -12,40 Z', 'Fused / conical', 'Easier: one path out'),
+            (CROWN ~ ' L34,38 C33,46 25,46 24,40 L4,6 L-4,6 L-24,40 C-25,46 -33,46 -34,38 Z', 'Divergent', 'Usually sectioned'),
+            (CROWN ~ ' L18,30 Q20,42 30,42 Q34,46 28,48 Q16,48 13,36 L3,4 L-3,4 L-8,30 Q-8,42 2,42 Q6,46 0,48 Q-14,48 -17,30 Z', 'Hooked apices', 'Tips snap off'),
+            (CROWN ~ ' L16,24 C24,34 22,48 12,48 C4,48 4,36 4,10 L-4,10 C-4,36 -4,48 -12,48 C-22,48 -24,34 -16,24 Z', 'Bulbous tips', 'Locked in bone'),
+            (CROWN ~ ' L18,40 C12,50 -12,50 -18,40 Z', 'Grooved by canal', 'High nerve risk'),
+            (CROWN ~ ' L20,14 L12,14 L6,0 L-6,0 L-12,14 L-20,14 Z', 'Roots forming', 'Young patient')] %}
+        <g transform="translate({{ loop.index0 * 105 }},0)">
+          <path d="{{ d }}" class="ri-tooth-8" transform="translate(52,88)"/>
+          {% if loop.index == 5 %}<circle cx="52" cy="128" r="8" class="ri-canal-fill"/>{% endif %}
+          {% if loop.index == 6 %}<path d="M-20,14 L-17,40 M20,14 L17,40" class="ri-guide" transform="translate(52,88)"/>{% endif %}
+          <text x="52" y="176" text-anchor="middle" class="ri-small" style="font-weight:700">{{ l1 }}</text>
+          <text x="52" y="192" text-anchor="middle" class="ri-small">{{ c1 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Schematic only. In the last panel the dashed lines show where the roots will grow.</figcaption>
+    </figure>
+    <table class="table table-sm ri-table">
+      <thead><tr><th>Describe</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Number</strong> of roots, and whether <strong>fused</strong></td><td>One fused cone can be lifted out in one piece; separate roots often need the tooth cut (sectioned).</td></tr>
+        <tr><td><strong>Divergence</strong> (splay)</td><td>Splayed roots lock the tooth in bone: more bone removal and sectioning.</td></tr>
+        <tr><td><strong>Curvature / hooked apices</strong>, and which way they hook</td><td>Root tips fracture; a retained tip near the canal is a new problem. A tip hooked around the canal is a red flag.</td></tr>
+        <tr><td><strong>Bulbous apices</strong> (hypercementosis)</td><td>The tip is wider than the socket opening: needs bone removal.</td></tr>
+        <tr><td><strong>Canal grooving or passing through the root</strong></td><td>The highest nerve risk. Moving the root moves the nerve: a key reason to consider coronectomy.</td></tr>
+        <tr><td><strong>Root development</strong> (open apices, roughly how much has formed)</td><td>Short, open roots are easier and further from the canal, and the relationship may change as they grow.</td></tr>
+        <tr><td><strong>Root length and apex position</strong> against the canal</td><td>Tells the surgeon how far the roots reach into the danger zone.</td></tr>
+      </tbody>
+    </table>
+    <div class="ri-box">
+      <strong>Memory aid: "Number, Shape, Tips, Groove, Growth".</strong> How many, how splayed, how the tips end, whether the canal grooves them, and how mature they are.
+    </div>
+
+    <h2>8. The neighbour: pressure effects on the 7 (LR7 / 47)</h2>
+    <p>A mesioangular or horizontal 8 pushes on the back of the 7. CBCT finds the damage far better than the OPG (Oenning 2014). It can change the plan: sometimes the 7 needs treatment, or even removal, too.</p>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 640 250" role="img" aria-labelledby="sevenTitle" class="w-100">
+        <title id="sevenTitle">Pressure effects of an impacted mesioangular third molar on the distal surface of the second molar: caries, external root resorption and bone loss</title>
+        <path d="M20 112 L140 112 L156 146" class="ri-guide"/>
+        <use href="#ri-molar" class="ri-tooth" transform="translate(130,120)"/>
+        <text x="130" y="72" text-anchor="middle" class="ri-lbl">7</text>
+        <use href="#ri-molar" class="ri-tooth-8" transform="translate(201,134) rotate(-50)"/>
+        <text x="232" y="96" text-anchor="middle" class="ri-lbl">8</text>
+        <ellipse cx="148" cy="104" rx="4" ry="6" class="ri-dark"/>
+        <path d="M152 116 Q143 124 150 133" class="ri-warn-line"/>
+        <line x1="148" y1="104" x2="320" y2="48" class="ri-line"/>
+        <line x1="147" y1="124" x2="320" y2="104" class="ri-line"/>
+        <line x1="154" y1="142" x2="320" y2="160" class="ri-line"/>
+        <line x1="157" y1="121" x2="320" y2="216" class="ri-line"/>
+        <text x="326" y="44" class="ri-note"><tspan font-weight="700">1. Distal cervical caries</tspan> of the 7</text>
+        <text x="326" y="60" class="ri-cap">food trap where the 8 meets the 7</text>
+        <text x="326" y="100" class="ri-note"><tspan font-weight="700">2. External root resorption</tspan> of the 7</text>
+        <text x="326" y="116" class="ri-cap">where on the root, and how deep: pulp reached?</text>
+        <text x="326" y="156" class="ri-note"><tspan font-weight="700">3. Distal bone loss</tspan> / deep pocket</text>
+        <text x="326" y="172" class="ri-cap">may not fully recover after the 8 is removed</text>
+        <text x="326" y="212" class="ri-note"><tspan font-weight="700">4. Contact point</tspan> at or below the 7's neck</text>
+        <text x="326" y="228" class="ri-cap">mesioangular and horizontal 8s: look hardest</text>
+      </svg>
+      <figcaption>Schematic side view. The red notch = resorption on the back of the 7.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Report resorption by depth:</strong> enamel/cementum only, into dentine, or reaching the pulp. Pulp involvement may mean root canal treatment or loss of the 7: the patient must be consented for that.</li>
+      <li>Look at the back of the 7 on <strong>axial and cross-sectional</strong> slices, not just the panoramic reformat: small resorption hides behind the overlap on 2D.</li>
+    </ul>
+    <div class="ri-box">
+      <strong>Memory aid: "Rot, Resorb, Recede".</strong> Caries, resorption, bone loss: check all three on the 7.
+    </div>
+
+    <h2>9. The edges: lingual plate, thin jaws and the sinus</h2>
+    <h3 class="h6 mt-3">9a. Lower 8s: the lingual plate and the lingual nerve</h3>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="lingTitle" class="w-100">
+        <title id="lingTitle">Thick versus thin or perforated lingual cortical plate over third molar roots, with the lingual nerve and the submandibular space</title>
+        {% for t, thin, c1, c2 in [
+            ('Thick lingual plate', false, 'Roots well inside bone,', 'safe margin on the tongue side'),
+            ('Thin or breached plate', true, 'A root can be pushed through;', 'lingual nerve close by')] %}
+        <g transform="translate({{ loop.index0 * 320 }},0)">
+          {% if thin %}
+            <path d="M60 50 L60 190 Q60 220 100 220 L200 220 Q240 220 240 190 L240 158" class="ri-bone"/>
+            <path d="M240 118 L240 50" class="ri-bone"/>
+            <path d="M232 140 Q262 160 268 196" class="ri-warn-line" marker-end="url(#ri-arrow)"/>
+            <text x="272" y="212" text-anchor="middle" class="ri-small">submandibular</text>
+            <text x="272" y="225" text-anchor="middle" class="ri-small">space</text>
+          {% else %}
+            <path d="M60 50 L60 190 Q60 220 100 220 L200 220 Q240 220 240 190 L240 50" class="ri-bone"/>
+            <path d="M222 56 L222 200" class="ri-guide"/>
+          {% endif %}
+          <use href="#ri-cone" class="ri-tooth-8" transform="translate({{ 205 if thin else 165 }},95) rotate(-20)"/>
+          <circle cx="252" cy="56" r="5" class="ri-pt-b"/>
+          <text x="300" y="40" text-anchor="end" class="ri-small">lingual nerve</text>
+          <text x="48" y="130" class="ri-small" text-anchor="end">B</text>
+          <text x="248" y="134" class="ri-small">L</text>
+          <text x="150" y="22" text-anchor="middle" class="ri-h">{{ t }}</text>
+          <text x="150" y="238" text-anchor="middle" class="ri-cap">{{ c1 }}</text>
+          <text x="150" y="252" text-anchor="middle" class="ri-cap">{{ c2 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Cross-section. A thin or perforated lingual cortex (especially in a lingually tipped 8) risks pushing a root below the mylohyoid into the submandibular space, and the lingual nerve runs close to the lingual crest here.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Report:</strong> lingual cortex intact, thin, or perforated over the roots; any lingual tilt of the tooth.</li>
+      <li><strong>Thin jaw, deep tooth:</strong> a deep (level C) 8 in a thin or atrophic mandible leaves little bone below it: a fracture risk during or after surgery. Measure the bone below the tooth if it looks thin.</li>
+    </ul>
+
+    <h3 class="h6 mt-3">9b. Upper 8s (UR8 / UL8): the maxillary sinus</h3>
+    <figure class="ri-figure">
+      <svg viewBox="0 0 630 230" role="img" aria-labelledby="sinTitle" class="w-100">
+        <title id="sinTitle">Upper third molar roots and the maxillary sinus floor: bone between, touching, and projecting into the sinus</title>
+        {% for t, floor, shade, c1, c2, risk in [
+            ('Bone between', 'M20 70 Q105 40 190 70', 'M20 70 Q105 40 190 70 L190 30 L20 30 Z', 'Roots below the floor,', 'bone in between', 'low'),
+            ('Touching', 'M20 112 Q105 92 190 112', 'M20 112 Q105 92 190 112 L190 30 L20 30 Z', 'Root tips meet', 'the sinus floor', 'mid'),
+            ('Projecting', 'M20 122 L66 122 Q68 86 105 84 Q142 86 144 122 L190 122', 'M20 122 L66 122 Q68 86 105 84 Q142 86 144 122 L190 122 L190 30 L20 30 Z', 'Roots bulge into the sinus,', 'only lining over them', 'high')] %}
+        <g transform="translate({{ loop.index0 * 210 }},0)">
+          <path d="{{ shade }}" class="ri-sinus"/>
+          <path d="{{ floor }}" class="ri-bone"/>
+          <text x="105" y="50" text-anchor="middle" class="ri-small">maxillary sinus</text>
+          <use href="#ri-molar" class="ri-tooth-8" transform="translate(105,150) rotate(180)"/>
+          <circle cx="196" cy="16" r="7" class="ri-risk-{{ risk }}"/>
+          <text x="10" y="20" class="ri-h">{{ t }}</text>
+          <text x="105" y="210" text-anchor="middle" class="ri-cap">{{ c1 }}</text>
+          <text x="105" y="224" text-anchor="middle" class="ri-cap">{{ c2 }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+      <figcaption>Sagittal or cross-sectional view, roots pointing up. The closer the roots, the higher the risk of an oroantral communication.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Oroantral communication:</strong> a hole from mouth to sinus when roots sit in the sinus floor.</li>
+      <li><strong>Displacement:</strong> a high (level C), distoangular upper 8 can be pushed into the sinus or backwards into the infratemporal fossa. Report a tooth sitting high and back in the tuberosity.</li>
+      <li><strong>Tuberosity fracture:</strong> a large sinus extending down into the tuberosity, or a lone upper molar, leaves thin bone that can break off with the tooth.</li>
+      <li><strong>Sinus disease:</strong> note mucosal thickening or fluid before surgery that may open the sinus.</li>
+    </ul>
+
+    <h2>10. Other disease, and the coronectomy question</h2>
+    <ul>
+      <li><strong>Around the crown:</strong> a widened follicle (more than about 3 mm) or a well-defined cyst-like lucency; resorption of nearby roots; any expansion. A lesion changes the operation and needs a histology plan.</li>
+      <li><strong>Infection:</strong> pericoronal bone loss, periapical lucency or sclerosis.</li>
+    </ul>
+    <div class="ri-box">
+      <strong>Coronectomy:</strong> the crown is removed and the roots are left in place, so the canal is not disturbed. In Renton's randomised trial (2005) it caused fewer nerve injuries than full extraction in high-risk teeth. Your CBCT helps choose it: canal touching or grooving the roots, lingual or between the roots, wall lost (the B and red classes). It is generally avoided when the tooth is infected or mobile, or when the tooth lies along the canal so that cutting the crown itself risks the nerve. Say what you see; the surgeon decides.
+    </div>
+
+    <h2>11. The WINDROSE checklist</h2>
+    <table class="table table-sm ri-table ri-mnemonic">
+      <tbody>
+        <tr><td>W</td><td><strong>Winter angle:</strong> mesioangular, vertical, horizontal, distoangular (plus bucco-/linguoangular, inverted).</td></tr>
+        <tr><td>I</td><td><strong>IAN canal:</strong> buccal, lingual, below or between the roots; touching or not; gap; calibre and wall at contact. Give the Maglione class.</td></tr>
+        <tr><td>N</td><td><strong>Neighbour (the 7):</strong> distal caries, external root resorption (site and depth), distal bone loss.</td></tr>
+        <tr><td>D</td><td><strong>Depth:</strong> Pell &amp; Gregory level A, B or C.</td></tr>
+        <tr><td>R</td><td><strong>Roots:</strong> number, fused or splayed, curved or hooked tips, bulbous tips, grooved by the canal, stage of development.</td></tr>
+        <tr><td>O</td><td><strong>Other disease:</strong> follicle or cyst, resorption, infection, any lesion.</td></tr>
+        <tr><td>S</td><td><strong>Space:</strong> Pell &amp; Gregory Class I, II or III (lower 8s).</td></tr>
+        <tr><td>E</td><td><strong>Edges:</strong> lingual plate (lower), bone below a deep 8 (fracture risk), sinus floor and tuberosity (upper), bifid or retromolar canals.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>12. A model report</h2>
+    <div class="ri-box">
+      <p class="mb-2"><em>"LR8 (48): mesioangular, Pell &amp; Gregory Class II, level B. Two divergent roots with distally hooked apices. The mandibular canal runs lingual to the roots and is in direct contact with the distal root apex, with narrowing of the canal and loss of its cortex at the point of contact (Maglione class 4B). The lingual cortical plate over the roots is thin but intact. LR7 (47): distal cervical external root resorption extending into dentine, not reaching the pulp; no distal caries; mild distal bone loss. No pericoronal cystic change."</em></p>
+      <p class="mb-0"><em>"UR8 (18): distoangular, level B. The roots project into the floor of the right maxillary sinus with no intervening bone. Sinus clear."</em></p>
+    </div>
+
+    <h2>13. References</h2>
+    <ol class="small">
+      <li>Winter GB. <em>Principles of Exodontia as Applied to the Impacted Mandibular Third Molar.</em> St Louis: American Medical Book Co; 1926.</li>
+      <li>Pell GJ, Gregory GT. Impacted mandibular third molars: classification and modified techniques for removal. <em>Dental Digest</em> 1933;39:330–338. Original figure: <a href="https://www.researchgate.net/figure/Pell-and-Gregory-classification_fig1_233891824" target="_blank" rel="noopener nofollow">Pell and Gregory classification (ResearchGate)</a>.</li>
+      <li>Pederson GW. <em>Oral Surgery.</em> Philadelphia: WB Saunders; 1988.</li>
+      <li>Rood JP, Shehab BA. The radiological prediction of inferior alveolar nerve injury during third molar surgery. <em>Br J Oral Maxillofac Surg</em> 1990;28:20–25. <a href="https://doi.org/10.1016/0266-4356(90)90005-6" target="_blank" rel="noopener">doi:10.1016/0266-4356(90)90005-6</a></li>
+      <li>Ghaeminia H, et al. Position of the impacted third molar in relation to the mandibular canal. Diagnostic accuracy of cone beam computed tomography compared with panoramic radiography. <em>Int J Oral Maxillofac Surg</em> 2009;38:964–971. <a href="https://doi.org/10.1016/j.ijom.2009.06.007" target="_blank" rel="noopener">doi:10.1016/j.ijom.2009.06.007</a></li>
+      <li>Maglione M, Costantinides F, Bazzocchi G. Classification of impacted mandibular third molars on cone-beam CT images. <em>J Clin Exp Dent</em> 2015;7(2):e224–e231. <a href="https://doi.org/10.4317/jced.51984" target="_blank" rel="noopener">doi:10.4317/jced.51984</a></li>
+      <li>Oenning ACC, et al. External root resorption of the second molar associated with third molar impaction: comparison of panoramic radiography and cone beam computed tomography. <em>J Oral Maxillofac Surg</em> 2014;72:1444–1455. <a href="https://doi.org/10.1016/j.joms.2014.03.023" target="_blank" rel="noopener">doi:10.1016/j.joms.2014.03.023</a></li>
+      <li>Renton T, Hankins M, Sproate C, McGurk M. A randomised controlled clinical trial to compare the incidence of injury to the inferior alveolar nerve as a result of coronectomy and removal of mandibular third molars. <em>Br J Oral Maxillofac Surg</em> 2005;43:7–12. <a href="https://doi.org/10.1016/j.bjoms.2004.09.002" target="_blank" rel="noopener">doi:10.1016/j.bjoms.2004.09.002</a></li>
+    </ol>
+
+    <p>Related: <a href="/articles/cbct-visual-skeletal-class">Skeletal class on CBCT: describe it, don't measure it</a>.</p>
+    <p class="small text-muted mt-3">Educational content for radiology and dental trainees. The diagrams are simplified schematics and the coloured risk dots are a teaching aid, not a validated scoring system. Not a substitute for local guidance or the surgeon's judgement.</p>
+  </div></div>
+</div>
+{% endblock %}
